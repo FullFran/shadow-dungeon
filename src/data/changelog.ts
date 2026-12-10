@@ -45,6 +45,45 @@ export function compareVersions(a: string, b: string): number {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '0.16.0',
+    date: '2026-12-10',
+    sections: {
+      new: [
+        {
+          es: 'En los tickets de rendimiento puedes adjuntar, si quieres, un resumen de cómo va el juego en tu dispositivo (fotogramas y enemigos en pantalla). La casilla viene desmarcada y puedes ver exactamente qué se envía antes de mandarlo.',
+          en: 'Performance tickets can carry, if you want, a summary of how the game runs on your device (frames and enemies on screen). The box starts unticked and you can see exactly what is sent before sending it.',
+          icon: 'wrench',
+        },
+      ],
+      improved: [
+        {
+          es: 'Los disparos enemigos vuelven a ser movimientos de verdad: unas Ascuas enemigas son las mismas llamas que las tuyas, y cada jefe dispara movimientos que un Pokémon puede aprender. El núcleo brillante sigue marcando lo que golpea.',
+          en: 'Enemy shots are real moves again: an enemy Ember is the same flame as yours, and every boss fires moves a Pokémon can learn. The bright core still marks what hits.',
+          icon: 'sparkle',
+        },
+        {
+          es: 'Más juego con mando: A pulsa el botón que tienes seleccionado, la cruceta mueve la selección en cualquier pantalla y, si el mando se desconecta en plena partida, se abre el menú. Los campos de texto avisan de que hace falta un teclado.',
+          en: 'More of the game on a controller: A presses the selected button, the D-pad moves the selection on any screen and, if the controller disconnects mid-run, the menu opens. Text fields tell you they need a keyboard.',
+          icon: 'star',
+        },
+      ],
+      multiplayer: [
+        {
+          es: 'El anfitrión ve en la sala quién se está conectando todavía, para no empezar sin ellos. Si un invitado se cae y vuelve a llamar, aparece otra vez como «conectando» en lugar de quedarse fuera.',
+          en: 'The host sees in the room who is still connecting, so the run does not start without them. If a guest drops and knocks again, they show as «connecting» again instead of being left out.',
+        },
+        {
+          es: 'Entrar en una sala tarda menos: la conexión se prepara mientras escribes el código.',
+          en: 'Joining a room is quicker: the connection gets ready while you type the code.',
+        },
+        {
+          es: 'Si caes, con la cruceta del mando cambias a qué compañero miras.',
+          en: 'If you faint, the controller\'s D-pad switches which partner you watch.',
+        },
+      ],
+    },
+  },
+  {
     version: '0.15.0',
     date: '2026-11-12',
     sections: {
