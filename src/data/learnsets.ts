@@ -6,7 +6,8 @@
  * every version group, read 2026-10-26). Keys are PokeAPI move names, the
  * same spelling as `MoveId`. `other` is PokeAPI's `train` method. Only this
  * derived table is kept; the raw learnsets (88, 84, 72 and 96 moves) are not.
- * Dreepy's line (dreepy, drakloak and dragapult) was read the same way on 2026-12-25.
+ * Dreepy's line (dreepy, drakloak and dragapult) and Torchic's (torchic, combusken
+ * and blaziken) were read the same way on 2026-12-25.
  *
  * Two moves of the original kits are not in these learnsets and stay as
  * grandfathered moves (data/tutor.ts `GRANDFATHERED`): Mimikyu's Shadow Force
@@ -17,7 +18,7 @@ export type LearnMethod = 'level' | 'tm' | 'tutor' | 'egg' | 'other';
 export type StarterId = 'mimikyu' | 'zorua' | 'litwick' | 'cubone';
 
 /** Every line with a movepool, by its first form: the starters and the gacha lines (odd/tasks/roster-parity.md). */
-export type LineId = StarterId | 'abra' | 'piplup' | 'shinx' | 'axew' | 'dreepy';
+export type LineId = StarterId | 'abra' | 'piplup' | 'shinx' | 'axew' | 'dreepy' | 'torchic';
 
 export const LEARNSETS: Readonly<Record<LineId, Readonly<Record<string, readonly LearnMethod[]>>>> = {
   mimikyu: {
@@ -259,6 +260,37 @@ export const LEARNSETS: Readonly<Record<LineId, Readonly<Record<string, readonly
     'phantom-force': ['level', 'tm'],
     thunder: ['tm', 'other'],
   },
+  torchic: {
+    'low-kick': ['tm', 'tutor', 'egg', 'other'],
+    'temper-flare': ['tm', 'other'],
+    'focus-energy': ['level', 'tm', 'other'],
+    'heat-wave': ['tm', 'tutor', 'other'],
+    'double-kick': ['level'],
+    'blaze-kick': ['level', 'tm', 'other'],
+    ember: ['level', 'other'],
+    'flame-charge': ['level', 'tm', 'other'],
+    'fire-punch': ['level', 'tm', 'tutor', 'other'],
+    'thunder-punch': ['tm', 'tutor', 'other'],
+    slash: ['level'],
+    'night-slash': ['tm', 'egg', 'other'],
+    'shadow-claw': ['tm', 'other'],
+    'knock-off': ['tm', 'tutor', 'other'],
+    'brick-break': ['tm', 'other'],
+    'flare-blitz': ['level', 'tm', 'other'],
+    'fire-blast': ['tm', 'other'],
+    'focus-punch': ['tm', 'tutor', 'other'],
+    overheat: ['tm', 'other'],
+    'double-edge': ['tm', 'tutor', 'other'],
+    'swords-dance': ['tm', 'tutor', 'other'],
+    'bulk-up': ['level', 'tm', 'other'],
+    agility: ['tm', 'egg', 'other'],
+    'will-o-wisp': ['tm', 'other'],
+    flamethrower: ['level', 'tm', 'other'],
+    earthquake: ['tm', 'other'],
+    'rock-slide': ['tm', 'tutor', 'egg', 'other'],
+    'fire-spin': ['level', 'tm', 'other'],
+    bulldoze: ['tm', 'other'],
+  },
 };
 
 /**
@@ -303,5 +335,10 @@ export const COMPETITIVE_SOURCES: Readonly<Record<LineId, readonly string[]>> = 
   dreepy: [
     'Dragapult gen8 OU Dragon Dance: Dragon Dance / Dragon Darts / Phantom Force / Fire Blast | Flamethrower',
     'Dragapult gen9 OU Boots Pivot: Dragon Darts | Draco Meteor / Hex / Will-O-Wisp | Thunder Wave / U-turn',
+  ],
+  torchic: [
+    'Blaziken gen9 OU Swords Dance: Swords Dance / Close Combat / Flare Blitz / Stone Edge | Knock Off | Protect',
+    'Blaziken gen8 OU Swords Dance + 3 Attacks: Swords Dance / Flare Blitz / Close Combat / Knock Off | Thunder Punch',
+    'Combusken gen8 NFE Swords Dance: Swords Dance / Protect / Flare Blitz / Brick Break | Thunder Punch',
   ],
 };

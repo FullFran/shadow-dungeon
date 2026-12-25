@@ -43,6 +43,8 @@ export const PLAYER_EVOLUTIONS: readonly PlayerEvolution[] = [
   { from: 'fraxure', to: 'haxorus', ...THIRD, move: 'brick-break' },
   { from: 'dreepy', to: 'drakloak', ...SECOND, move: 'dragon-pulse' },
   { from: 'drakloak', to: 'dragapult', ...THIRD, move: 'dragon-darts' },
+  { from: 'torchic', to: 'combusken', ...SECOND, move: 'double-kick' },
+  { from: 'combusken', to: 'blaziken', ...THIRD, move: 'blaze-kick' },
   // The starters' canon lines (odd/tasks/roster-parity.md): a one-step line's only evolution is its final one. Mimikyu does not evolve (PLAYER_AWAKENINGS).
   { from: 'zorua', to: 'zoroark', ...THIRD, move: 'night-slash' },
   { from: 'litwick', to: 'lampent', ...SECOND, move: 'lash-out' },

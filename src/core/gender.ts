@@ -11,17 +11,17 @@ import type { Collection } from './collection';
 
 /**
  * The species with female art, verified in SpriteCollab (2026-10-30). To add
- * one (Eevee, Combusken and Blaziken once playable, issue #33): an entry here
+ * one (Eevee once playable, issue #33): an entry here
  * and in `FEMALE_ART` of tools/fetch-sprites.mjs, then its `--only=female`.
  * A form without an entry in a line that has one draws its only sheet.
  */
-export const FEMALE_ART: readonly SpeciesId[] = ['shinx', 'luxio', 'luxray'];
+export const FEMALE_ART: readonly SpeciesId[] = ['shinx', 'luxio', 'luxray', 'combusken', 'blaziken'];
 
 /**
  * Female sheets already downloaded for species that are not in the game yet:
  * an entry moves to `FEMALE_ART` with its species (odd/tasks/roster-lines.md).
  */
-export const FEMALE_ART_AHEAD: readonly string[] = ['combusken', 'blaziken'];
+export const FEMALE_ART_AHEAD: readonly string[] = [];
 
 /** The lines with a choice, by first form. */
 export const FEMALE_LINES: readonly SpeciesId[] = [...new Set(FEMALE_ART.map(lineRoot))];

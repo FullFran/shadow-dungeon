@@ -189,7 +189,8 @@ export const RUINAS: WorldMap = {
     { kind: 'stump', x: 24, y: 14 },
     { kind: 'bush', x: 27, y: 16 },
   ],
-  npcs: [],
+  // Torchic by the road where the graves start, keeping one small patch of the path lit.
+  npcs: [{ id: 'kindler', role: 'kindler', species: 'torchic', x: 11, y: 9, lines: ['town.resident.torchic.1', 'town.resident.torchic.2'], resident: { line: 'torchic', after: ['town.resident.torchic.after.1', 'town.resident.torchic.after.2'] } }],
   links: [
     { id: 'west', x: 0, y: 10, width: 1, height: 2, to: 'refugio', toLink: 'east' },
     { id: 'east', x: 39, y: 10, width: 1, height: 2, to: 'mirador', toLink: 'west' },

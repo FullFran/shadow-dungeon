@@ -201,6 +201,11 @@ const TARGETS = [
   { dex: '0230', form: '0000', species: 'kingdra', formName: 'base' },
   { dex: '0635', form: '0000', species: 'hydreigon', formName: 'base' },
   { dex: '0697', form: '0000', species: 'tyrantrum', formName: 'base' },
+  // Torchic's Senda's shadows (docs/story-quests.md); Breloom and Toxicroak are already listed above.
+  { dex: '0219', form: '0000', species: 'magcargo', formName: 'base' },
+  { dex: '0106', form: '0000', species: 'hitmonlee', formName: 'base' },
+  { dex: '0448', form: '0000', species: 'lucario', formName: 'base' },
+  { dex: '0059', form: '0000', species: 'arcanine', formName: 'base' },
 ];
 
 // Every playable sprite also has a shiny (odd/tasks/shiny-echo.md; AnimData 2026-10-26: all 21 have

@@ -10,6 +10,7 @@ import { PIPLUP_QUEST } from './story/piplup';
 import { SHINX_QUEST } from './story/shinx';
 import { AXEW_QUEST } from './story/axew';
 import { DREEPY_QUEST } from './story/dreepy';
+import { TORCHIC_QUEST } from './story/torchic';
 
 /**
  * The Sendas (docs/story-quests.md): each line's challenge as a story in
@@ -57,6 +58,11 @@ export type StoryScene =
   | 'sea'
   | 'seabed'
   | 'launch'
+  // Torchic's (adapters/story/torchic-scenes.ts): one small flame in the dark, a fire shared among braziers, the night burnt to ash.
+  | 'kindling'
+  | 'hearth'
+  | 'lantern'
+  | 'ashes'
   // Axew's (adapters/story/axew-scenes.ts): a tusk regrowing through a crack of light, the old clawed tree, the burning sky.
   | 'crack'
   | 'tree'
@@ -129,6 +135,7 @@ export const STORY_QUESTS: Partial<Record<ChallengeLine, StoryQuest>> = {
   shinx: SHINX_QUEST,
   axew: AXEW_QUEST,
   dreepy: DREEPY_QUEST,
+  torchic: TORCHIC_QUEST,
 };
 
 /** The Senda of a line, if it has one. */

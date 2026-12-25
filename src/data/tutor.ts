@@ -30,6 +30,7 @@ export const TUTOR_OFFER: Readonly<Record<LineId, readonly MoveId[]>> = {
   shinx: ['thunder-fang', 'ice-fang', 'fire-fang', 'night-slash', 'double-kick', 'crunch', 'take-down', 'play-rough', 'wild-charge', 'double-edge', 'charge', 'howl', 'discharge', 'electroweb'],
   axew: ['slash', 'night-slash', 'shadow-claw', 'low-kick', 'crunch', 'iron-head', 'dig', 'stomping-tantrum', 'outrage', 'double-edge', 'focus-energy', 'dragon-dance', 'rock-slide', 'bulldoze', 'snarl'],
   dreepy: ['astonish', 'dragon-claw', 'night-shade', 'sucker-punch', 'swift', 'u-turn', 'hex', 'solar-beam', 'take-down', 'thunderbolt', 'hyper-beam', 'double-edge', 'fire-blast', 'hydro-pump', 'outrage', 'agility', 'dragon-dance', 'reflect', 'curse', 'flamethrower', 'phantom-force', 'thunder'],
+  torchic: ['ember', 'flame-charge', 'fire-punch', 'thunder-punch', 'slash', 'night-slash', 'shadow-claw', 'knock-off', 'brick-break', 'flare-blitz', 'fire-blast', 'focus-punch', 'overheat', 'double-edge', 'swords-dance', 'bulk-up', 'agility', 'will-o-wisp', 'flamethrower', 'earthquake', 'rock-slide', 'fire-spin', 'bulldoze'],
 };
 
 /** The tutor's offer for any species: its line's (an evolved form shares its first form's); none for a species it does not teach. */
@@ -157,6 +158,7 @@ export const FULL_BUILD: Readonly<Record<LineId, readonly MoveId[]>> = {
   shinx: ['spark', 'wild-charge', 'charge', 'thunder'],
   axew: ['dragon-claw', 'outrage', 'swords-dance', 'earthquake'],
   dreepy: ['dragon-darts', 'outrage', 'dragon-dance', 'phantom-force'],
+  torchic: ['blaze-kick', 'flare-blitz', 'swords-dance', 'earthquake'],
 };
 
 /**
@@ -174,4 +176,5 @@ export const RECOMMENDED_BUILD: Readonly<Record<LineId, readonly MoveId[]>> = {
   shinx: ['ice-fang', 'wild-charge', 'howl', 'snarl'],
   axew: ['dragon-claw', 'outrage', 'dragon-dance', 'earthquake'],
   dreepy: ['dragon-darts', 'hex', 'dragon-dance', 'flamethrower'],
+  torchic: ['knock-off', 'flare-blitz', 'swords-dance', 'earthquake'],
 };

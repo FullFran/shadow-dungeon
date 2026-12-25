@@ -187,6 +187,11 @@ export const SPRITE_KEYS = {
   kingdra: '0230/0000',
   hydreigon: '0635/0000',
   tyrantrum: '0697/0000',
+  // Torchic's Senda's shadows (docs/story-quests.md); 'breloom' and 'toxicroak' are listed above.
+  magcargo: '0219/0000',
+  hitmonlee: '0106/0000',
+  lucario: '0448/0000',
+  arcanine: '0059/0000',
 } as const;
 
 /** A sheet folder of this build: a SPRITE_KEYS value. */

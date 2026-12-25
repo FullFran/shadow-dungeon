@@ -15,7 +15,7 @@ const QUESTS = Object.values(STORY_QUESTS) as StoryQuest[];
 describe('every Senda in STORY_QUESTS is complete', () => {
   it('Mimikyu has its Senda (the pilot), and so do the gacha lines', () => {
     expect(STORY_QUESTS.mimikyu).toBeDefined();
-    for (const line of ['abra', 'piplup', 'shinx', 'axew', 'dreepy'] as const) expect(STORY_QUESTS[line]?.line, line).toBe(line);
+    for (const line of ['abra', 'piplup', 'shinx', 'axew', 'dreepy', 'torchic'] as const) expect(STORY_QUESTS[line]?.line, line).toBe(line);
   });
 
   it('a gacha line\'s chapter plays on its own road: the Hard run of the challenge is chapter II on the hidden road', () => {

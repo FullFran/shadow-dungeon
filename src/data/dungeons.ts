@@ -18,6 +18,7 @@ import { PIPLUP_ROADS } from './story/piplup';
 import { SHINX_ROADS } from './story/shinx';
 import { AXEW_ROADS } from './story/axew';
 import { DREEPY_ROADS } from './story/dreepy';
+import { TORCHIC_ROADS } from './story/torchic';
 
 /**
  * Every dungeon as data (docs/gdd.md §3): its name and lore, its floors
@@ -39,7 +40,7 @@ export type DungeonId =
   | `challenge-${ChallengeLine}-${2 | 3}`;
 
 /** The lines with a challenge dungeon: the gacha's and the starters' (odd/tasks/roster-parity.md). */
-export type ChallengeLine = 'abra' | 'piplup' | 'shinx' | 'axew' | 'dreepy' | 'mimikyu' | 'zorua' | 'litwick' | 'cubone';
+export type ChallengeLine = 'abra' | 'piplup' | 'shinx' | 'axew' | 'dreepy' | 'torchic' | 'mimikyu' | 'zorua' | 'litwick' | 'cubone';
 
 /** Urgent floor kinds a dungeon can roll (everything but `normal`). */
 export type UrgentKind = Exclude<FloorKind, 'normal'>;
@@ -665,7 +666,7 @@ export const ROAD_EXTRAS: Readonly<Record<SendaRoad['base'], readonly SpawnEntry
 /**
  * One challenge per line, each with its own trial and a boss its types can
  * hurt: Abra's dream (Lanturn's lights), Piplup's frozen lake (Sableye's
- * hoard), Shinx's storm (Salazzle), Axew's ravine of fangs (Trevenant), Dreepy's old sea (its wound),
+ * hoard), Shinx's storm (Salazzle), Axew's ravine of fangs (Trevenant), Dreepy's old sea (its wound), Torchic's dark (its wound),
  * Mimikyu's disguise (Ditto, Noctowl, its wound), Zorua's reflection (Trevenant, Decidueye, its
  * wound), Litwick's flame (Lanturn, Dhelmise, its wound) and Cubone's bone (Trevenant, Dhelmise, its wound). The gacha
  * lines keep the four mid-boss arenas; a starter with a Senda faces its own wound last.
@@ -684,6 +685,8 @@ const SHINX_SENDA = senda('shinx', SHINX_ROADS, [at('zubat', 3, 2, 2), at('drifl
 const AXEW_SENDA = senda('axew', AXEW_ROADS, [at('poochyena', 3, 3, 2), at('ekans', 2, 2, 2), at('corphish', 1, 2, 2), at('croagunk', 0, 1, 2), at('mightyena', 0, 0, 1)]);
 // Dreepy's: only Ghost and Dark attacks, so nothing is harmless to a Ghost and Dragon line.
 const DREEPY_SENDA = senda('dreepy', DREEPY_ROADS, [at('duskull', 3, 2, 2), at('gastly', 2, 2, 2), at('poochyena', 2, 2, 2), at('impidimp', 1, 2, 2), at('dusclops', 0, 0, 1)]);
+// Torchic's: the things that come out when the light goes; all can be burnt, and all can hurt it.
+const TORCHIC_SENDA = senda('torchic', TORCHIC_ROADS, [at('poochyena', 3, 2, 2), at('zubat', 2, 2, 2), at('gastly', 2, 2, 2), at('impidimp', 1, 2, 2), at('mightyena', 0, 0, 1)]);
 
 export const CHALLENGES: readonly DungeonDef[] = [
   ABRA_SENDA[0],
@@ -691,6 +694,7 @@ export const CHALLENGES: readonly DungeonDef[] = [
   SHINX_SENDA[0],
   AXEW_SENDA[0],
   DREEPY_SENDA[0],
+  TORCHIC_SENDA[0],
   MIMIKYU_SENDA[0],
   ZORUA_SENDA[0],
   LITWICK_SENDA[0],
@@ -698,7 +702,7 @@ export const CHALLENGES: readonly DungeonDef[] = [
 ];
 
 /** The Sendas' second and third chapter roads (kept apart from `CHALLENGES`: one challenge per line). */
-export const SENDA_ROADS: readonly DungeonDef[] = [ABRA_SENDA, PIPLUP_SENDA, SHINX_SENDA, AXEW_SENDA, DREEPY_SENDA, MIMIKYU_SENDA, ZORUA_SENDA, LITWICK_SENDA, CUBONE_SENDA].flatMap(([, two, three]) => [two, three]);
+export const SENDA_ROADS: readonly DungeonDef[] = [ABRA_SENDA, PIPLUP_SENDA, SHINX_SENDA, AXEW_SENDA, DREEPY_SENDA, TORCHIC_SENDA, MIMIKYU_SENDA, ZORUA_SENDA, LITWICK_SENDA, CUBONE_SENDA].flatMap(([, two, three]) => [two, three]);
 
 const ALL: readonly DungeonDef[] = [...DUNGEONS, ...CHALLENGES, ...SENDA_ROADS, TUTORIAL];
 

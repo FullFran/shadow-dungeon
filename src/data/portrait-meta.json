@@ -1,6 +1,16 @@
 {
   "source": "53074f14d6947daf17af7e21db709497169a0e76",
   "files": {
+    "0059/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0063/0000": [
       "Normal",
       "Happy",
@@ -140,6 +150,16 @@
       "Determined",
       "Pain"
     ],
+    "0106/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0115/0000": [
       "Normal",
       "Happy",
@@ -174,6 +194,16 @@
       "Pain"
     ],
     "0167/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0219/0000": [
       "Normal",
       "Happy",
       "Sad",
@@ -334,6 +364,16 @@
       "Pain"
     ],
     "0285/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0286/0000": [
       "Normal",
       "Happy",
       "Sad",
@@ -578,7 +618,27 @@
       "Determined",
       "Pain"
     ],
+    "0448/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0453/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0454/0000": [
       "Normal",
       "Happy",
       "Sad",

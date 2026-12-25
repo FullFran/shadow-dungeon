@@ -19,7 +19,7 @@ export function bossSpecies(): string[] {
 }
 
 /** The Sendas' lines (data/story): a mid-boss is that line's shadow, a `-wound` its wound. */
-const SENDA_LINES = ['mimikyu', 'cubone', 'litwick', 'zorua', 'abra', 'piplup', 'shinx', 'axew', 'dreepy'] as const;
+const SENDA_LINES = ['mimikyu', 'cubone', 'litwick', 'zorua', 'abra', 'piplup', 'shinx', 'axew', 'dreepy', 'torchic'] as const;
 
 /** i18n key of a boss's epithet: its own for the guardians, one per line for the Senda shadows and wounds. */
 export function bossEpithetKey(species: string): string {

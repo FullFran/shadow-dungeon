@@ -11,7 +11,7 @@ import { catalog, LANGUAGES } from '../../src/i18n';
  * without touching the gallery; only what was seen plays again.
  */
 const NONE: GallerySeen = { prologue: false, sima: new Set(), guardian: () => false, story: undefined };
-const SENDAS = ['cubone', 'litwick', 'zorua', 'abra', 'piplup', 'shinx', 'axew', 'dreepy', 'mimikyu'] as const;
+const SENDAS = ['cubone', 'litwick', 'zorua', 'abra', 'piplup', 'shinx', 'axew', 'dreepy', 'torchic', 'mimikyu'] as const;
 
 describe('the lore gallery', () => {
   it('opens with the prologue, then the Sima (the pleas first), every Senda and the guardians', () => {

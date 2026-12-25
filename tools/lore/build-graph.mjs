@@ -65,7 +65,7 @@ N('sombras-amigos', 'Sombras de amigos', 'concepto', 'NO CANON AÚN: abajo puede
 
 // --- Places ---------------------------------------------------------------
 N('refugio', 'Refugio del Ocaso', 'lugar', 'El pueblo de partida: el puesto de Mimikyu, la tienda de Poochyena, Gastly, Smeargle, el tablón y el Santuario; Abra duerme en un rincón y Axew entrena en la linde. Se llama así porque se quedó en el último anochecer.', [I('world.map.refugio'), 'docs/gdd.md:514', 'src/data/town.ts:223']);
-N('ruinas', 'Camino de las Ruinas', 'lugar', 'Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta.', [I('world.map.ruinas'), 'docs/gdd.md:515', 'src/data/world.ts:163']);
+N('ruinas', 'Camino de las Ruinas', 'lugar', 'Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta. Torchic alumbra un trozo junto al camino.', [I('world.map.ruinas'), 'docs/gdd.md:515', 'src/data/world.ts:163']);
 N('mirador', 'Paso del Mirador', 'lugar', 'Una grieta y un solo puente; desde aquí el eclipse se ve enorme. Boca del Bosque Brumoso.', [I('world.map.mirador'), I('world.lore.view.1'), 'docs/gdd.md:516']);
 N('crater', 'Cráter del Eclipse', 'lugar', 'Ceniza bajo el eclipse; en su borde, la boca de la Sima y la Estatua quemada. Aquí se hacen las súplicas y despiertas al perderte.', [I('world.map.crater'), 'docs/gdd.md:517', I('sima.scene.lost.6')]);
 N('lago', 'Aldea del Lago Negro', 'lugar', 'Aldea de pescadores junto al lago que se heló entero la noche del Eclipse: el hielo es negro porque debajo ya no hay luz, y el pescador pesca por un agujero junto al embarcadero. «Refleja lo que hay debajo.»', [I('world.map.lago'), I('world.npc.keeper.1'), I('world.npc.fisher.1'), I('world.npc.fisher.2'), 'docs/gdd.md:518']);
@@ -90,7 +90,7 @@ for (const [id, band] of bands) {
 N('plaza', 'La plaza de antes del Eclipse', 'lugar', 'Una plaza con sol y un columpio donde Mimikyu iba cada tarde.', [I('story.mimikyu.2.before.1'), I('challenge.mimikyu.2.floor.1')]);
 N('casa-grande', 'La casa grande', 'lugar', 'Al final de la aldea, con todas las lámparas encendidas y nadie dentro; las enciende Litwick cada noche.', [I('story.litwick.1.before.1'), I('story.litwick.2.before.4')]);
 N('torre', 'La torre sin techo', 'lugar', 'Más allá de la cripta; suben a ella los que ya no tienen a quién esperar.', [I('story.cubone.3.before.1')]);
-N('fuente', 'La fuente de la aldea', 'lugar', 'Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.', [I('story.zorua.1.before.1'), 'src/data/world.ts:362']);
+N('fuente', 'La fuente de la aldea', 'lugar', 'Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.', [I('story.zorua.1.before.1'), 'src/data/world.ts:363']);
 N('niebla-blanca', 'La niebla blanca', 'lugar', 'Más allá del pantano, huele a rencor: ahí duermen los que esperaron demasiado.', [I('story.zorua.3.before.1')]);
 N('lago-helado', 'El lago helado', 'lugar', 'El lago de Piplup, que es el Lago Negro: reflejaba el cielo; la noche del Eclipse se heló entero, negro. Desagua al mar, más allá: por ahí se fueron los demás, y el hielo dejó a Piplup aislado (decisión del dueño, 27-10-2026; C7, C9).', [I('story.piplup.2.before.1'), I('story.piplup.3.before.1'), I('story.piplup.3.boss.6.title'), I('story.piplup.3.after.3'), 'docs/gdd.md:518']);
 N('barranca', 'La barranca', 'lugar', 'Donde los mayores bajaron la noche del Eclipse y Axew cayó; un árbol viejo lleno de marcas.', [I('story.axew.1.before.1'), I('story.axew.2.before.1')]);
@@ -148,6 +148,7 @@ const LINES = {
   shinx: { doc: 145, wound: 149, ch: [151, 152, 153], roads: 44, evo: 'evoluciona en Luxray' },
   axew: { doc: 155, wound: 159, ch: [161, 162, 163], roads: 44, evo: 'evoluciona en Haxorus' },
   dreepy: { doc: 165, wound: 169, ch: [171, 172, 173], roads: 44, evo: 'evoluciona en Dragapult' },
+  torchic: { doc: 175, wound: 179, ch: [181, 182, 183], roads: 46, evo: 'evoluciona en Blaziken' },
 };
 const HURT = {
   mimikyu: 'Un pequeño miró bajo su trapo; el que miró no volvió a la plaza. Teme que lo vean.',
@@ -159,10 +160,11 @@ const HURT = {
   shinx: 'Nació la noche del Eclipse; asustó a su madre con un trueno, y ella salió a buscar a los perdidos y no volvió.',
   axew: 'Siguió a los mayores por la barranca, cayó y se melló el colmillo; ellos no volvieron.',
   dreepy: 'Vivió en un mar que ya no está y no recuerda haber muerto. Teme que lanzarlo sea tirarlo.',
+  torchic: 'Lleva un fuego pequeño y teme lo oscuro que dejó el Eclipse. No lo presta, por si se le acaba.',
 };
-const HOME = { mimikyu: 'refugio', cubone: 'lago', litwick: 'lago', abra: 'refugio', axew: 'refugio', zorua: 'lago', piplup: 'lago', shinx: 'crater', dreepy: 'lago' };
+const HOME = { mimikyu: 'refugio', cubone: 'lago', litwick: 'lago', abra: 'refugio', axew: 'refugio', zorua: 'lago', piplup: 'lago', shinx: 'crater', dreepy: 'lago', torchic: 'ruinas' };
 // The resident's name key on the dialog box (src/data/world.ts, src/data/town.ts).
-const NAME = { mimikyu: 'gacha', cubone: 'fisher', litwick: 'keeper', abra: 'sleeper', axew: 'trainee', zorua: 'child', piplup: 'proud', shinx: 'watcher', dreepy: 'drifter' };
+const NAME = { mimikyu: 'gacha', cubone: 'fisher', litwick: 'keeper', abra: 'sleeper', axew: 'trainee', zorua: 'child', piplup: 'proud', shinx: 'watcher', dreepy: 'drifter', torchic: 'kindler' };
 const NPC_NOTE = {
   mimikyu: ' En el Refugio lleva el puesto de la suerte: la Senda del Disfraz es su herida.',
   cubone: ' En la Aldea del Lago Negro es el pescador: la Senda del Hueso es su herida.',
@@ -173,6 +175,7 @@ const NPC_NOTE = {
   piplup: ' En la Aldea vigila el único agujero hasta el agua, junto al pescador, y rechaza lo que le ofrecen: la Senda del Lago Helado es su herida.',
   shinx: ' En el borde del cráter mira por dónde bajan los Caminantes: la Senda de la Tormenta es su herida.',
   dreepy: ' En la orilla de la Aldea flota a la deriva: la Senda del Mar Viejo es su herida.',
+  torchic: ' En el Camino de las Ruinas alumbra solo su trozo: la Senda de la Brasa es su herida.',
 };
 const BASE = { crypt: 'cripta', forest: 'bosque', caves: 'cuevas', swamp: 'pantano' };
 // [chapter road base, mid at floor 3, mid at floor 6] from src/data/story/*_ROADS.
@@ -186,6 +189,7 @@ const ROADS = {
   shinx: [['swamp', 'ampharos', 'manectric'], ['caves', 'absol', 'electivire'], ['crypt', 'umbreon', 'nihilego']],
   axew: [['forest', 'druddigon', 'bisharp'], ['caves', 'trevenant', 'garchomp'], ['crypt', 'salamence', 'dragonite']],
   dreepy: [['crypt', 'golurk', 'cofagrigus'], ['caves', 'flygon', 'kingdra'], ['swamp', 'hydreigon', 'tyrantrum']],
+  torchic: [['forest', 'magcargo', 'breloom'], ['swamp', 'toxicroak', 'hitmonlee'], ['crypt', 'lucario', 'arcanine']],
 };
 const REUSED = new Set(['lanturn', 'nihilego', 'decidueye', 'trevenant']);
 const SPECIES_LABEL = { 'mr-mime': 'Mr. Mime' };
@@ -293,30 +297,30 @@ e('crater', 'mirador', 'conecta_con', I('world.npc.keeper.4'), 'docs/gdd.md:516'
 e('refugio', 'ruinas', 'conecta_con', I('world.lore.sign.1'));
 e('ruinas', 'mirador', 'conecta_con', I('world.lore.sign.1'));
 e('mirador', 'lago', 'conecta_con', I('world.npc.keeper.3'));
-e('lago', 'cienaga', 'conecta_con', 'src/data/world.ts:390');
+e('lago', 'cienaga', 'conecta_con', 'src/data/world.ts:391');
 e('cripta', 'ruinas', 'se_abre_en', 'docs/gdd.md:515');
 e('bosque', 'mirador', 'se_abre_en', 'docs/gdd.md:516');
 e('cuevas', 'lago', 'se_abre_en', 'docs/gdd.md:336');
 e('pantano', 'cienaga', 'se_abre_en', 'docs/gdd.md:519');
 e('santuario', 'refugio', 'esta_en', 'docs/gdd.md:205');
-e('estatua-sin-rostro', 'ruinas', 'esta_en', 'src/data/world.ts:203');
-e('poste', 'ruinas', 'esta_en', 'src/data/world.ts:204');
-e('estatua-quemada', 'crater', 'esta_en', 'src/data/world.ts:300');
-e('idolo', 'lago', 'esta_en', 'src/data/world.ts:380');
-e('cristal-caido', 'cienaga', 'esta_en', 'src/data/world.ts:436');
+e('estatua-sin-rostro', 'ruinas', 'esta_en', 'src/data/world.ts:204');
+e('poste', 'ruinas', 'esta_en', 'src/data/world.ts:205');
+e('estatua-quemada', 'crater', 'esta_en', 'src/data/world.ts:301');
+e('idolo', 'lago', 'esta_en', 'src/data/world.ts:381');
+e('cristal-caido', 'cienaga', 'esta_en', 'src/data/world.ts:437');
 e('casa-grande', 'lago', 'esta_en', I('story.litwick.1.before.1'));
 e('tierras-sin-nombre', 'lago', 'mas_alla_de', I('world.npc.oracle.2'));
 e('primera-gota', 'cienaga', 'ocurre_en', I('world.npc.hermit.2'));
 e('primera-gota', 'noche-del-eclipse', 'ocurre_en', I('world.npc.hermit.2'));
 e('nihilego', 'noche-del-eclipse', 'cae_en', I('story.shinx.3.boss.6.pre.2'));
 e('cristal-caido', 'otro-cielo', 'muestra', I('world.lore.crystal.2'));
-e('phantump', 'lago', 'vive_en', I('travel.at'), 'src/data/world.ts:372');
+e('phantump', 'lago', 'vive_en', I('travel.at'), 'src/data/world.ts:373');
 e('phantump', 'caminantes', 'explica', I('sima.scene.lost.7'));
 e('phantump', 'crater', 'espera_en', I('sima.plea.reply.promise'));
 e('gastly', 'refugio', 'vive_en', 'src/data/town.ts:226');
 e('poochyena', 'refugio', 'vive_en', 'src/data/town.ts:225');
 e('smeargle', 'refugio', 'vive_en', 'src/data/world.ts:147');
-e('croagunk', 'cienaga', 'vive_en', 'src/data/world.ts:430');
+e('croagunk', 'cienaga', 'vive_en', 'src/data/world.ts:431');
 e('gastly', 'suplicas', 'aparece_en', 'src/data/sima-plea.ts:23');
 e('cubone', 'suplicas', 'aparece_en', 'src/data/sima-plea.ts:24');
 e('litwick', 'suplicas', 'aparece_en', 'src/data/sima-plea.ts:25');
@@ -417,8 +421,8 @@ e('noche-sin-fin', 'madre-cubone', 'la_luna_aun_sale_por', I('story.cubone.1.bef
 e('sombra-propia', 'sombras', 'deja_al_no_necesitarte', 'docs/gdd.md:422');
 e('noche-del-eclipse', 'plaza', 'vuelve_sombra_de_golpe_a', I('story.mimikyu.3.before.1'), 'docs/gdd.md:422');
 e('lago-helado', 'lago', 'es', I('world.npc.keeper.1'), 'docs/gdd.md:518');
-e('piplup', 'cubone', 'junto_a', 'src/data/world.ts:348');
-e('zorua', 'fuente', 'se_sienta_en', 'src/data/world.ts:362', I('story.zorua.1.before.1'));
+e('piplup', 'cubone', 'junto_a', 'src/data/world.ts:349');
+e('zorua', 'fuente', 'se_sienta_en', 'src/data/world.ts:363', I('story.zorua.1.before.1'));
 e('abra', 'frag-abra-3-1', 'duerme_bajo', I('town.resident.abra.2'));
 e('shinx', 'caminantes', 'vigila_a', I('town.resident.shinx.1'));
 e('axew', 'mayores-axew', 'entrena_sin', I('town.resident.axew.1'));

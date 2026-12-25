@@ -4,7 +4,7 @@ import { Grid } from './report-icons';
 /**
  * Original colour pixel icons of the lore gallery (16x16, ink outline, .agents/DESIGN.md §4): one emblem per
  * group, keyed by `GalleryGroup.id`. A Senda's emblem is its theme (the dream moon, the frozen flake, the storm
- * bolt, the fang, the darts, the mask, the mirror, the flame, the bone); the others are the prologue's book, the Sima's
+ * bolt, the fang, the darts, the two flames, the mask, the mirror, the flame, the bone); the others are the prologue's book, the Sima's
  * eclipsed crater and the guardians' crown. Plain `PixelIcon` maps drawn with `pixelSvgOf`.
  */
 const book = (): PixelIcon => {
@@ -78,6 +78,14 @@ const darts = (): PixelIcon => {
   return g.icon({ g: '#7fd8c0', y: '#ffd447', r: '#e8506a' });
 };
 
+const twinFlames = (): PixelIcon => {
+  const g = new Grid();
+  g.disc(5, 10, 3, 'o').rect(4, 5, 2, 3, 'o').disc(5, 11, 1.4, 'y');
+  g.disc(11, 9, 2.4, 'r').rect(11, 5, 2, 2, 'r').disc(11, 10, 1.1, 'y');
+  g.outline();
+  return g.icon({ o: '#e8782a', r: '#e8482a', y: '#ffd447' });
+};
+
 const mask = (): PixelIcon => {
   const g = new Grid().disc(8, 8, 6.4, 'w');
   g.rect(4, 6, 3, 3, 'k').rect(9, 6, 3, 3, 'k').rect(6, 11, 4, 1, 'k').set(5, 10, 'k').set(10, 10, 'k');
@@ -127,6 +135,7 @@ export const GALLERY_ICONS: Record<string, PixelIcon> = {
   'senda-shinx': bolt(),
   'senda-axew': fang(),
   'senda-dreepy': darts(),
+  'senda-torchic': twinFlames(),
   'senda-mimikyu': mask(),
   'senda-zorua': mirror(),
   'senda-litwick': flame(),

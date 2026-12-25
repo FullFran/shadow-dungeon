@@ -174,6 +174,15 @@ const darts = (): PixelIcon => {
   return g.icon({ g: '#7fd8c0', y: '#ffd447', r: '#e8506a', w: '#4a9ad8' });
 };
 
+/** A small fire in an iron bowl on two legs: Torchic's shared flame. */
+const brazier = (): PixelIcon => {
+  const g = new Grid();
+  g.disc(8, 6, 3.2, 'o').rect(7, 1, 2, 3, 'o').disc(8, 7, 1.8, 'y');
+  g.rect(3, 9, 10, 2, 'm').rect(5, 11, 6, 1, 'm').rect(4, 12, 2, 3, 'm').rect(10, 12, 2, 3, 'm');
+  g.outline();
+  return g.icon({ o: '#e8582a', y: '#ffd447', m: '#8a7c6a' });
+};
+
 /** A rag-cloth face with two ink eyes and a scrawled smile: Mimikyu's disguise. */
 const mask = (): PixelIcon => {
   const g = new Grid();
@@ -207,7 +216,7 @@ const bone = (): PixelIcon => {
   return g.icon({ w: '#ece3d3', s: '#b3a690' });
 };
 
-export const PLACE_ICON_IDS = ['refuge', 'crypt', 'forest', 'caves', 'swamp', 'sima', 'lookout', 'crater', 'lake', 'boss', 'dream', 'frost', 'storm', 'fangs', 'darts', 'mask', 'flame', 'bone'] as const;
+export const PLACE_ICON_IDS = ['refuge', 'crypt', 'forest', 'caves', 'swamp', 'sima', 'lookout', 'crater', 'lake', 'boss', 'dream', 'frost', 'storm', 'fangs', 'darts', 'brazier', 'mask', 'flame', 'bone'] as const;
 export type PlaceIconId = (typeof PLACE_ICON_IDS)[number];
 
 export const PLACE_ICONS: Record<PlaceIconId, PixelIcon> = {
@@ -226,6 +235,7 @@ export const PLACE_ICONS: Record<PlaceIconId, PixelIcon> = {
   storm: storm(),
   fangs: fangs(),
   darts: darts(),
+  brazier: brazier(),
   mask: mask(),
   flame: flame(),
   bone: bone(),

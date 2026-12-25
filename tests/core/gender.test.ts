@@ -13,10 +13,10 @@ import { input } from './helpers';
 
 /** Gender (odd/tasks/pokemon-gender.md): per line, cosmetic only, male unless chosen, only where there is female art. */
 describe('the gender of a line', () => {
-  it('lists Shinx, Luxio and Luxray, and only playable species', () => {
-    expect([...FEMALE_ART]).toEqual(['shinx', 'luxio', 'luxray']);
+  it('lists the female looks, and only playable species', () => {
+    expect([...FEMALE_ART]).toEqual(['shinx', 'luxio', 'luxray', 'combusken', 'blaziken']);
     for (const species of FEMALE_ART) expect(PLAYABLE_SPECIES).toContain(species);
-    expect([...FEMALE_LINES]).toEqual(['shinx']);
+    expect([...FEMALE_LINES]).toEqual(['shinx', 'torchic']);
   });
 
   it('every playable species answers: art only for the listed, male by default', () => {

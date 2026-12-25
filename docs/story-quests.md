@@ -72,7 +72,7 @@ Prueba del dueño (26-10-2026): en el reto de Litwick, Absorbe Fuego se tragaba 
 
 Para añadir una Senda: un fichero `src/data/story/<línea>.ts` con su estructura, sus jefes (kit) y sus tres caminos, su entrada en `STORY_QUESTS` y en `src/data/story/bosses.ts`, el reto con `senda()` en `src/data/dungeons.ts`, sus cuadros nuevos en `src/adapters/story/` y sus textos. Las pruebas de herida, sombras, caminos y alcance se aplican solas; la de sus sombras necesita su fragmento `tests/sim/story-prove-<línea>.test.ts`.
 
-## Las nueve Sendas
+## Las diez Sendas
 
 ### Mimikyu: La Senda del Disfraz *(piloto, completa)*
 
@@ -172,7 +172,17 @@ Herida: **Dragapult del Arco Vacío**, el que lanzó, esperó y acabó creyendo 
 - **II. El mar viejo** (Difícil; camino de las Cuevas): donde estaba el agua; ya es Drakloak y lleva un pasajero. Jefes: Flygon, *el desierto sobre el mar*, y Kingdra, *la que se quedó en el agua* («entonces no te fuiste. Te perdimos»). Fragmentos: una concha con luz dentro y las marcas de la marea. Final: Drakloak se posa en el fondo seco y prefiere acordarse del agua que de morirse.
 - **III. Volver** (Pesadilla; camino del Pantano): el pasajero pide que lo lance. Jefes: Hydreigon, *el que tira lo que muerde*, y Tyrantrum, *el rey que no se enteró* de que había muerto. Fragmentos: un juguete mordido y dos surcos que dan la curva y regresan. Final: lo lanza, el pequeño vuelve solo y sale Dragapult. Phantump: ya no pregunta si lo vas a tirar, pregunta hasta dónde.
 
-El texto completo está en `src/i18n/es.json` (`story.abra.*`, `story.piplup.*`, `story.shinx.*`, `story.axew.*`, `story.dreepy.*`, `challenge.<línea>.*`). Las sombras nuevas de estas cuatro líneas: Munna, Drowzee, Mr. Mime, Hypno, Musharna, Glalie, Weavile, Mamoswine, Lanturn (sombra), Froslass, Lapras, Ampharos, Manectric, Absol, Electivire, Umbreon, Druddigon, Bisharp (sombra), Garchomp, Salamence y Dragonite; repiten Nihilego (Abra III, Shinx III) y Trevenant (Axew II) porque la historia los pide, demostrados en esos caminos por `tests/sim/story-prove-reused.test.ts`. La de Dreepy añade Golurk, Cofagrigus, Flygon, Kingdra, Hydreigon y Tyrantrum, sin repetir ninguna.
+### Torchic: La Senda de la Brasa *(completa)*
+
+Inspiración: un pollito que guarda un fuego dentro del cuerpo, caliente al abrazarlo; la evolución que aprende a pelear con las piernas; las llamas que acompañan cada patada. Aquí: Torchic lleva un fuego pequeño y le da miedo lo oscuro que dejó el Eclipse, así que no lo presta por si se le acaba; aprende que el fuego es para repartirlo, no para quemar. Vive en el Camino de las Ruinas, alumbrando solo su trozo.
+
+Herida: **Blaziken de la Llama Sola**, el que lo prendió todo para no estar a oscuras y ya no deja que nadie se acerque (Fuego y Lucha). Cartas: Signo Doble Patada «Que Nadie Se Acerque», Signo Ascuas «Lluvia de lo Quemado», Signo Giro Fuego «Noche Entera Encendida», Signo Patada Baja «No Quiero Ver lo Oscuro», Signo Patada Ígnea «La Llama Sola»; supervivencia Signo Impulso «Si Paro, Se Apaga»; última palabra «¿Queda Alguien?». Crece por capítulo como las demás.
+
+- **I. El fuego pequeño** (Normal; camino del Bosque): lo tapa con las alitas («tú ya tienes piernas»). Jefes: Magcargo, *el que deja rastro*, que quema lo que roza y por eso va solo, y Breloom, *el que pega primero*, que da puñetazos a cualquier ruido. Fragmentos: un palo quemado que no prendió y un nido tostado solo por dentro. Final: deja que te calientes las manos y cuenta hasta tres y medio.
+- **II. Encender a otro** (Difícil; camino del Pantano): ya es Combusken. Jefes: Toxicroak, *el que guarda lo suyo* («lo que se reparte se acaba»), y Hitmonlee, *el que patea la noche* sin haber mirado nunca. Fragmentos: el mango de una antorcha con una muesca por cada otra que encendió y una venda de entrenar que nunca tocó nada. Final: enciende un farolillo y el suyo no mengua.
+- **III. La noche** (Pesadilla; camino de la Cripta): alguien tiene que encender los braseros. Jefes: Lucario, *el que no necesita luz*, y Arcanine, *el viejo de los braseros*, que por fin se echa a dormir. Fragmentos: un cuenco de brasero con marcas de patas y una pluma que no ardió. Final: recorre la cripta encendiendo y sale Blaziken. Phantump: ahora va por ahí encendiendo cosas ajenas, con permiso casi siempre.
+
+El texto completo está en `src/i18n/es.json` (`story.abra.*`, `story.piplup.*`, `story.shinx.*`, `story.axew.*`, `story.dreepy.*`, `story.torchic.*`, `challenge.<línea>.*`). Las sombras nuevas de estas cuatro líneas: Munna, Drowzee, Mr. Mime, Hypno, Musharna, Glalie, Weavile, Mamoswine, Lanturn (sombra), Froslass, Lapras, Ampharos, Manectric, Absol, Electivire, Umbreon, Druddigon, Bisharp (sombra), Garchomp, Salamence y Dragonite; repiten Nihilego (Abra III, Shinx III) y Trevenant (Axew II) porque la historia los pide, demostrados en esos caminos por `tests/sim/story-prove-reused.test.ts`. La de Dreepy añade Golurk, Cofagrigus, Flygon, Kingdra, Hydreigon y Tyrantrum, sin repetir ninguna. La de Torchic añade Magcargo, Breloom, Toxicroak, Hitmonlee, Lucario y Arcanine como sombras, sin repetir ninguna (Breloom y Toxicroak ya salían como enemigos corrientes).
 
 ## Pendiente
 

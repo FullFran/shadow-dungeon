@@ -531,7 +531,7 @@
    "label": "Camino de las Ruinas",
    "type": "lugar",
    "status": "canon",
-   "summary": "Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta.",
+   "summary": "Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta. Torchic alumbra un trozo junto al camino.",
    "sources": [
     "i18n:world.map.ruinas",
     "docs/gdd.md:515",
@@ -760,7 +760,7 @@
    "summary": "Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.",
    "sources": [
     "i18n:story.zorua.1.before.1",
-    "src/data/world.ts:362"
+    "src/data/world.ts:363"
    ]
   },
   {
@@ -2841,6 +2841,214 @@
    "sources": [
     "i18n:story.dreepy.3.fragment.2.name",
     "i18n:story.dreepy.3.fragment.2.text"
+   ]
+  },
+  {
+   "id": "torchic",
+   "label": "Torchic",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Línea jugable y Caminante. Lleva un fuego pequeño y teme lo oscuro que dejó el Eclipse. No lo presta, por si se le acaba. En el Camino de las Ruinas alumbra solo su trozo: la Senda de la Brasa es su herida.",
+   "sources": [
+    "i18n:species.torchic",
+    "i18n:challenge.torchic.lore",
+    "docs/story-quests.md:175",
+    "docs/gdd.md:423"
+   ]
+  },
+  {
+   "id": "senda-torchic",
+   "label": "La Senda de la Brasa",
+   "type": "senda",
+   "status": "canon",
+   "summary": "El fuego se reparte. Lleva un fuego pequeño y teme lo oscuro que dejó el Eclipse. No lo presta, por si se le acaba. Al cerrar el III evoluciona en Blaziken. Phantump: «Ahora va por ahí encendiendo cosas ajenas. Con permiso, casi siempre.»",
+   "sources": [
+    "i18n:story.torchic.title",
+    "i18n:challenge.torchic.subtitle",
+    "i18n:story.torchic.phantump",
+    "docs/story-quests.md:175"
+   ]
+  },
+  {
+   "id": "torchic-wound",
+   "label": "Blaziken de la Llama Sola",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "La herida de Torchic: el propio Pokémon, enorme y corrompido. Última palabra en Pesadilla.",
+   "sources": [
+    "i18n:species.torchic-wound",
+    "docs/story-quests.md:179"
+   ]
+  },
+  {
+   "id": "senda-torchic-1",
+   "label": "Torchic I. El fuego pequeño",
+   "type": "senda",
+   "status": "canon",
+   "summary": "Cuando el Eclipse se quedó con el sol, lo oscuro no se fue a ninguna parte. Se quedó en los caminos, esperando. Final: Fuera hace frío. Torchic te mira las manos, se lo piensa muchísimo y se arrima un dedo.",
+   "sources": [
+    "i18n:story.torchic.1.title",
+    "i18n:story.torchic.1.before.1",
+    "i18n:story.torchic.1.after.1",
+    "docs/story-quests.md:181"
+   ]
+  },
+  {
+   "id": "magcargo",
+   "label": "Magcargo",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que deja rastro». Magcargo avanza con la concha al rojo. Todo lo que roza humea: «No te arrimes. Yo tampoco quiero.»",
+   "sources": [
+    "i18n:story.torchic.1.boss.3.title",
+    "i18n:story.torchic.1.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "breloom",
+   "label": "Breloom",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que pega primero». Breloom lanza puñetazos contra el ruido: «¡Atrás! En lo oscuro se pega antes y se pregunta nunca.»",
+   "sources": [
+    "i18n:story.torchic.1.boss.6.title",
+    "i18n:story.torchic.1.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-torchic-1-1",
+   "label": "Palo quemado",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un palo con una sola punta negra. Alguien quiso llevarse un poco de luz y el palo se quedó sin prender.",
+   "sources": [
+    "i18n:story.torchic.1.fragment.1.name",
+    "i18n:story.torchic.1.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-torchic-1-2",
+   "label": "Nido chamuscado",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un nido redondo, tostado solo por dentro. Por fuera está frío. El calor no salió nunca de él.",
+   "sources": [
+    "i18n:story.torchic.1.fragment.2.name",
+    "i18n:story.torchic.1.fragment.2.text"
+   ]
+  },
+  {
+   "id": "senda-torchic-2",
+   "label": "Torchic II. Encender a otro",
+   "type": "senda",
+   "status": "canon",
+   "summary": "La ciénaga apaga los farolillos uno a uno. Quien baja aquí aprende a no sacar su luz. Final: Combusken arrima su llama a la mecha de un farolillo, muy despacio, con los ojos cerrados.",
+   "sources": [
+    "i18n:story.torchic.2.title",
+    "i18n:story.torchic.2.before.1",
+    "i18n:story.torchic.2.after.1",
+    "docs/story-quests.md:182"
+   ]
+  },
+  {
+   "id": "toxicroak",
+   "label": "Toxicroak",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que guarda lo suyo». Toxicroak infla el buche: «Enseña esa llama y vendrán a por ella. Lo que se reparte se acaba, pollo.»",
+   "sources": [
+    "i18n:story.torchic.2.boss.3.title",
+    "i18n:story.torchic.2.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "hitmonlee",
+   "label": "Hitmonlee",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que patea la noche». Hitmonlee estira una pierna hasta donde no se ve: «Llevo años así. Alguna vez le daré.»",
+   "sources": [
+    "i18n:story.torchic.2.boss.6.title",
+    "i18n:story.torchic.2.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-torchic-2-1",
+   "label": "Antorcha con muescas",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "El mango de una antorcha lleno de muescas, una por cada otra que encendió. Son muchas y la madera sigue entera.",
+   "sources": [
+    "i18n:story.torchic.2.fragment.1.name",
+    "i18n:story.torchic.2.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-torchic-2-2",
+   "label": "Venda de entrenar",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una venda gastada por el empeine. Está limpia: nunca llegó a tocar aquello contra lo que iba.",
+   "sources": [
+    "i18n:story.torchic.2.fragment.2.name",
+    "i18n:story.torchic.2.fragment.2.text"
+   ]
+  },
+  {
+   "id": "senda-torchic-3",
+   "label": "Torchic III. La noche",
+   "type": "senda",
+   "status": "canon",
+   "summary": "Antes de la cripta, un campo quemado hasta la tierra. Aquí alguien tuvo tanto miedo que no dejó nada en pie. Final: Donde estaba la sombra queda una brasa. Combusken se agacha a su lado y espera a que deje de tener miedo.",
+   "sources": [
+    "i18n:story.torchic.3.title",
+    "i18n:story.torchic.3.before.1",
+    "i18n:story.torchic.3.after.1",
+    "docs/story-quests.md:183"
+   ]
+  },
+  {
+   "id": "lucario",
+   "label": "Lucario",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que no necesita luz». Lucario habla con los ojos cerrados: «Yo siento lo que hay. No me hace falta tu fuego ni el de nadie.»",
+   "sources": [
+    "i18n:story.torchic.3.boss.3.title",
+    "i18n:story.torchic.3.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "arcanine",
+   "label": "Arcanine",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El viejo de los braseros». Arcanine se levanta a duras penas: «He mantenido esto encendido desde que se fue el sol. Solo me queda lo que ves.»",
+   "sources": [
+    "i18n:story.torchic.3.boss.6.title",
+    "i18n:story.torchic.3.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-torchic-3-1",
+   "label": "Cuenco de brasero",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un cuenco de hierro con hollín viejo por fuera. En el borde, marcas de patas grandes que se calentaban juntas.",
+   "sources": [
+    "i18n:story.torchic.3.fragment.1.name",
+    "i18n:story.torchic.3.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-torchic-3-2",
+   "label": "Pluma que no ardió",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una pluma roja entre la ceniza, sin un borde tostado. Debió de caer antes del miedo.",
+   "sources": [
+    "i18n:story.torchic.3.fragment.2.name",
+    "i18n:story.torchic.3.fragment.2.text"
    ]
   },
   {
@@ -5794,6 +6002,318 @@
    ]
   },
   {
+   "from": "torchic",
+   "to": "senda-torchic",
+   "relation": "protagoniza",
+   "sources": [
+    "i18n:story.torchic.title"
+   ]
+  },
+  {
+   "from": "torchic",
+   "to": "caminantes",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/gdd.md:422"
+   ]
+  },
+  {
+   "from": "torchic",
+   "to": "ruinas",
+   "relation": "vive_en",
+   "sources": [
+    "i18n:town.name.kindler"
+   ]
+  },
+  {
+   "from": "torchic-wound",
+   "to": "torchic",
+   "relation": "es_herida_de",
+   "sources": [
+    "docs/story-quests.md:179"
+   ]
+  },
+  {
+   "from": "torchic-wound",
+   "to": "herida",
+   "relation": "es_un",
+   "sources": [
+    "docs/story-quests.md:179"
+   ]
+  },
+  {
+   "from": "herida-ajena",
+   "to": "torchic-wound",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:428"
+   ]
+  },
+  {
+   "from": "senda-torchic",
+   "to": "senda-torchic-1",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.torchic.1.title"
+   ]
+  },
+  {
+   "from": "senda-torchic-1",
+   "to": "bosque",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/torchic.ts:46"
+   ]
+  },
+  {
+   "from": "torchic-wound",
+   "to": "senda-torchic-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.1.boss.7.title"
+   ]
+  },
+  {
+   "from": "magcargo",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "magcargo",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "magcargo",
+   "to": "senda-torchic-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.1.boss.3.title"
+   ]
+  },
+  {
+   "from": "breloom",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "breloom",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "breloom",
+   "to": "senda-torchic-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.1.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-torchic-1-1",
+   "to": "senda-torchic-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.1.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-torchic-1-2",
+   "to": "senda-torchic-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.1.fragment.2.name"
+   ]
+  },
+  {
+   "from": "senda-torchic",
+   "to": "senda-torchic-2",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.torchic.2.title"
+   ]
+  },
+  {
+   "from": "senda-torchic-2",
+   "to": "pantano",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/torchic.ts:47"
+   ]
+  },
+  {
+   "from": "torchic-wound",
+   "to": "senda-torchic-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.2.boss.7.title"
+   ]
+  },
+  {
+   "from": "toxicroak",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "toxicroak",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "toxicroak",
+   "to": "senda-torchic-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.2.boss.3.title"
+   ]
+  },
+  {
+   "from": "hitmonlee",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "hitmonlee",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "hitmonlee",
+   "to": "senda-torchic-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.2.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-torchic-2-1",
+   "to": "senda-torchic-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.2.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-torchic-2-2",
+   "to": "senda-torchic-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.2.fragment.2.name"
+   ]
+  },
+  {
+   "from": "senda-torchic",
+   "to": "senda-torchic-3",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.torchic.3.title"
+   ]
+  },
+  {
+   "from": "senda-torchic-3",
+   "to": "cripta",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/torchic.ts:48"
+   ]
+  },
+  {
+   "from": "torchic-wound",
+   "to": "senda-torchic-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.3.boss.7.title"
+   ]
+  },
+  {
+   "from": "lucario",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "lucario",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "lucario",
+   "to": "senda-torchic-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.3.boss.3.title"
+   ]
+  },
+  {
+   "from": "arcanine",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "arcanine",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "arcanine",
+   "to": "senda-torchic-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.3.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-torchic-3-1",
+   "to": "senda-torchic-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.3.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-torchic-3-2",
+   "to": "senda-torchic-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.torchic.3.fragment.2.name"
+   ]
+  },
+  {
    "from": "hambre",
    "to": "eclipse",
    "relation": "causa",
@@ -6149,7 +6669,7 @@
    "to": "cienaga",
    "relation": "conecta_con",
    "sources": [
-    "src/data/world.ts:390"
+    "src/data/world.ts:391"
    ]
   },
   {
@@ -6197,7 +6717,7 @@
    "to": "ruinas",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:203"
+    "src/data/world.ts:204"
    ]
   },
   {
@@ -6205,7 +6725,7 @@
    "to": "ruinas",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:204"
+    "src/data/world.ts:205"
    ]
   },
   {
@@ -6213,7 +6733,7 @@
    "to": "crater",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:300"
+    "src/data/world.ts:301"
    ]
   },
   {
@@ -6221,7 +6741,7 @@
    "to": "lago",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:380"
+    "src/data/world.ts:381"
    ]
   },
   {
@@ -6229,7 +6749,7 @@
    "to": "cienaga",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:436"
+    "src/data/world.ts:437"
    ]
   },
   {
@@ -6286,7 +6806,7 @@
    "relation": "vive_en",
    "sources": [
     "i18n:travel.at",
-    "src/data/world.ts:372"
+    "src/data/world.ts:373"
    ]
   },
   {
@@ -6334,7 +6854,7 @@
    "to": "cienaga",
    "relation": "vive_en",
    "sources": [
-    "src/data/world.ts:430"
+    "src/data/world.ts:431"
    ]
   },
   {
@@ -7160,7 +7680,7 @@
    "to": "cubone",
    "relation": "junto_a",
    "sources": [
-    "src/data/world.ts:348"
+    "src/data/world.ts:349"
    ]
   },
   {
@@ -7168,7 +7688,7 @@
    "to": "fuente",
    "relation": "se_sienta_en",
    "sources": [
-    "src/data/world.ts:362",
+    "src/data/world.ts:363",
     "i18n:story.zorua.1.before.1"
    ]
   },

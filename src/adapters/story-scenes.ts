@@ -12,6 +12,7 @@ import { PIPLUP_SCENES } from './story/piplup-scenes';
 import { SHINX_SCENES } from './story/shinx-scenes';
 import { AXEW_SCENES } from './story/axew-scenes';
 import { DREEPY_SCENES } from './story/dreepy-scenes';
+import { TORCHIC_SCENES } from './story/torchic-scenes';
 import { BLEED, embers, fillAll, glow, gradient, silhouette, STAGE, stars, vignette, type SceneTime } from './prologue-scenes';
 
 /**
@@ -224,7 +225,7 @@ function pose(ctx: CanvasRenderingContext2D, t: SceneTime, panel: StoryPanel): v
 export type SceneDraw = (ctx: CanvasRenderingContext2D, t: SceneTime, panel: StoryPanel) => void;
 
 // Each Senda's own tableaux live beside its data (adapters/story/<line>-scenes.ts).
-const SCENES: Record<StoryScene, SceneDraw> = { rag, candle, plaza, eclipse, dark, phantump, pose, ...CUBONE_SCENES, ...LITWICK_SCENES, ...ZORUA_SCENES, ...ABRA_SCENES, ...PIPLUP_SCENES, ...SHINX_SCENES, ...AXEW_SCENES, ...DREEPY_SCENES };
+const SCENES: Record<StoryScene, SceneDraw> = { rag, candle, plaza, eclipse, dark, phantump, pose, ...CUBONE_SCENES, ...LITWICK_SCENES, ...ZORUA_SCENES, ...ABRA_SCENES, ...PIPLUP_SCENES, ...SHINX_SCENES, ...AXEW_SCENES, ...DREEPY_SCENES, ...TORCHIC_SCENES };
 
 /** Draws one moment of a Senda cinematic on a STAGE-sized context (the prologue's camera, vignette and fade). */
 export function drawStoryScene(ctx: CanvasRenderingContext2D, panel: StoryPanel, time: SceneTime, camera: Shot, alpha: number): void {

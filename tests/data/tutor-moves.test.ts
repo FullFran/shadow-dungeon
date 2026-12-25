@@ -24,7 +24,7 @@ const ALL: readonly MoveId[] = [...BASE_MOVE_IDS, ...TUTOR_MOVE_IDS, ...LINE_MOV
 
 describe('tutor moves: canon learnsets', () => {
   it('every playable species belongs to a line with a learnset, an offer, builds and competitive sources', () => {
-    expect(LINES).toEqual([...STARTER_SPECIES, 'abra', 'piplup', 'shinx', 'axew', 'dreepy']);
+    expect(LINES).toEqual([...STARTER_SPECIES, 'abra', 'piplup', 'shinx', 'axew', 'dreepy', 'torchic']);
     for (const id of PLAYABLE_SPECIES) expect(LINES, id).toContain(lineOf(id));
     for (const line of LINES) {
       expect(TUTOR_OFFER[line], line).toBeDefined();
