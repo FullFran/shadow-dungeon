@@ -874,7 +874,7 @@
    "sources": [
     "i18n:town.name.oracle",
     "i18n:world.npc.oracle.evolve",
-    "i18n:sima.plea.oracle.3",
+    "i18n:sima.plea.reply.promise",
     "i18n:sima.scene.lost.7"
    ]
   },
@@ -888,7 +888,7 @@
     "i18n:town.name.storyteller",
     "i18n:town.story.1",
     "i18n:sima.plea.storyteller.1",
-    "i18n:sima.plea.storyteller.4"
+    "i18n:sima.plea.storyteller.2"
    ]
   },
   {
@@ -900,7 +900,7 @@
    "sources": [
     "i18n:town.name.shop",
     "i18n:town.shop.1",
-    "i18n:sima.plea.shop.2"
+    "i18n:sima.plea.shop.1"
    ]
   },
   {
@@ -933,8 +933,7 @@
    "status": "canon",
    "summary": "Una Mightyena grande con una muesca en la oreja que bajaba a por género y dejó de volver.",
    "sources": [
-    "i18n:sima.plea.shop.1",
-    "i18n:sima.plea.shop.2"
+    "i18n:sima.plea.shop.1"
    ]
   },
   {
@@ -957,7 +956,7 @@
    "summary": "El Pikachu al que Mimikyu imita (M7): no estaba en la plaza la noche del Eclipse; bajó después a buscar a sus amigos y no volvió, y su sombra, que ya no lo necesitaba, se sienta en el columpio. Alguien que empujaba el columpio de la plaza aunque nadie se subiera; bajó a buscar a sus amigos y no subió.",
    "sources": [
     "i18n:sima.plea.gacha.1",
-    "i18n:sima.plea.gacha.2"
+    "i18n:sima.plea.gacha.1"
    ]
   },
   {
@@ -2637,6 +2636,214 @@
    ]
   },
   {
+   "id": "dreepy",
+   "label": "Dreepy",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Línea jugable y Caminante. Vivió en un mar que ya no está y no recuerda haber muerto. Teme que lanzarlo sea tirarlo. En la orilla de la Aldea flota a la deriva: la Senda del Mar Viejo es su herida.",
+   "sources": [
+    "i18n:species.dreepy",
+    "i18n:challenge.dreepy.lore",
+    "docs/story-quests.md:165",
+    "docs/gdd.md:423"
+   ]
+  },
+  {
+   "id": "senda-dreepy",
+   "label": "La Senda del Mar Viejo",
+   "type": "senda",
+   "status": "canon",
+   "summary": "Lo que se lanza puede volver. Vivió en un mar que ya no está y no recuerda haber muerto. Teme que lanzarlo sea tirarlo. Al cerrar el III evoluciona en Dragapult. Phantump: «Ya no pregunta si lo vas a tirar. Pregunta hasta dónde. Que es muy distinto.»",
+   "sources": [
+    "i18n:story.dreepy.title",
+    "i18n:challenge.dreepy.subtitle",
+    "i18n:story.dreepy.phantump",
+    "docs/story-quests.md:165"
+   ]
+  },
+  {
+   "id": "dreepy-wound",
+   "label": "Dragapult del Arco Vacío",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "La herida de Dreepy: el propio Pokémon, enorme y corrompido. Última palabra en Pesadilla.",
+   "sources": [
+    "i18n:species.dreepy-wound",
+    "docs/story-quests.md:169"
+   ]
+  },
+  {
+   "id": "senda-dreepy-1",
+   "label": "Dreepy I. El lanzamiento",
+   "type": "senda",
+   "status": "canon",
+   "summary": "Hubo un mar donde ahora hay piedra. Algo muy pequeño nadaba en él, y luego ya no nadaba. Final: Arriba, Dreepy se sube a tu mano. La cierra un poco con la cola, por si se te ocurre algo.",
+   "sources": [
+    "i18n:story.dreepy.1.title",
+    "i18n:story.dreepy.1.before.1",
+    "i18n:story.dreepy.1.after.1",
+    "docs/story-quests.md:171"
+   ]
+  },
+  {
+   "id": "golurk",
+   "label": "Golurk",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «La guardia sin barcos». Golurk se levanta despacio. Lleva siglos guardando un muelle donde no atraca nadie. Dreepy se esconde en tu cuello.",
+   "sources": [
+    "i18n:story.dreepy.1.boss.3.title",
+    "i18n:story.dreepy.1.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "cofagrigus",
+   "label": "Cofagrigus",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que guarda lo que cierra». Cofagrigus entorna la tapa: «Ven, pequeño. Aquí dentro nadie te tira. Aquí dentro no sale nadie.»",
+   "sources": [
+    "i18n:story.dreepy.1.boss.6.title",
+    "i18n:story.dreepy.1.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-dreepy-1-1",
+   "label": "Cuerno hueco",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un cuerno viejo, hueco y liso por dentro, con el tamaño exacto de un Dreepy. No parece un arma. Parece una cama.",
+   "sources": [
+    "i18n:story.dreepy.1.fragment.1.name",
+    "i18n:story.dreepy.1.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-dreepy-1-2",
+   "label": "Cordel cortado",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un cordel atado a nada, deshilachado en la punta. Alguien lanzó algo y se quedó con el cabo en la mano.",
+   "sources": [
+    "i18n:story.dreepy.1.fragment.2.name",
+    "i18n:story.dreepy.1.fragment.2.text"
+   ]
+  },
+  {
+   "id": "senda-dreepy-2",
+   "label": "Dreepy II. El mar viejo",
+   "type": "senda",
+   "status": "canon",
+   "summary": "En las cuevas la roca tiene rayas, una encima de otra. Cada una es un verano que el mar bajó un poco. Final: Drakloak se posa donde estaba el fondo. Se queda ahí mucho rato, como quien ha llegado a su calle y no está la casa.",
+   "sources": [
+    "i18n:story.dreepy.2.title",
+    "i18n:story.dreepy.2.before.1",
+    "i18n:story.dreepy.2.after.1",
+    "docs/story-quests.md:172"
+   ]
+  },
+  {
+   "id": "flygon",
+   "label": "Flygon",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El desierto sobre el mar». Flygon bate las alas sin despegar y la arena lo tapa todo: «Aquí nunca hubo mar. Yo solo conozco dunas.»",
+   "sources": [
+    "i18n:story.dreepy.2.boss.3.title",
+    "i18n:story.dreepy.2.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "kingdra",
+   "label": "Kingdra",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «La que se quedó en el agua». Kingdra asoma en el último charco: «Yo me quedé. Los que se fueron flotando no volvieron a preguntar.»",
+   "sources": [
+    "i18n:story.dreepy.2.boss.6.title",
+    "i18n:story.dreepy.2.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-dreepy-2-1",
+   "label": "Concha con luz",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una concha que, acercada al ojo, tiene dentro un color verde que se mueve: la luz tal como se veía desde abajo.",
+   "sources": [
+    "i18n:story.dreepy.2.fragment.1.name",
+    "i18n:story.dreepy.2.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-dreepy-2-2",
+   "label": "Marca de la marea",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una línea muy alta en la roca y, debajo, muchas más, cada una un poco más baja. La última apenas es un dedo del suelo.",
+   "sources": [
+    "i18n:story.dreepy.2.fragment.2.name",
+    "i18n:story.dreepy.2.fragment.2.text"
+   ]
+  },
+  {
+   "id": "senda-dreepy-3",
+   "label": "Dreepy III. Volver",
+   "type": "senda",
+   "status": "canon",
+   "summary": "El pantano es lo que queda cuando el agua ya no sabe adónde ir. Aquí acaba todo lo que alguien tiró. Final: Drakloak coloca al pequeño sobre su cabeza, apunta al cielo abierto y no se atreve. Luego sí.",
+   "sources": [
+    "i18n:story.dreepy.3.title",
+    "i18n:story.dreepy.3.before.1",
+    "i18n:story.dreepy.3.after.1",
+    "docs/story-quests.md:173"
+   ]
+  },
+  {
+   "id": "hydreigon",
+   "label": "Hydreigon",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que tira lo que muerde». Hydreigon sacude las tres cabezas: «Se muerde y se tira. Todo. No hay más. ¿O creías que a ti te guardaban?»",
+   "sources": [
+    "i18n:story.dreepy.3.boss.3.title",
+    "i18n:story.dreepy.3.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "tyrantrum",
+   "label": "Tyrantrum",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El rey que no se enteró». Tyrantrum ruge desde un trono hundido: «Mi reino sigue. Nadie me ha dicho que haya muerto.»",
+   "sources": [
+    "i18n:story.dreepy.3.boss.6.title",
+    "i18n:story.dreepy.3.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-dreepy-3-1",
+   "label": "Juguete mordido",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un aro de madera lleno de mordiscos, tirado en el barro. Los mordiscos son grandes. Los primeros eran muy pequeños.",
+   "sources": [
+    "i18n:story.dreepy.3.fragment.1.name",
+    "i18n:story.dreepy.3.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-dreepy-3-2",
+   "label": "Dos surcos",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "En la corteza de un árbol hay dos surcos que van juntos, dan una curva larga y regresan al mismo punto.",
+   "sources": [
+    "i18n:story.dreepy.3.fragment.2.name",
+    "i18n:story.dreepy.3.fragment.2.text"
+   ]
+  },
+  {
    "id": "madre-cubone",
    "label": "La madre de Cubone",
    "type": "personaje",
@@ -2657,7 +2864,7 @@
    "sources": [
     "i18n:story.litwick.2.before.2",
     "i18n:story.litwick.2.after.2",
-    "i18n:sima.plea.keeper.2"
+    "i18n:sima.plea.keeper.1"
    ]
   },
   {
@@ -2669,7 +2876,7 @@
    "sources": [
     "i18n:story.zorua.2.before.1",
     "i18n:story.zorua.2.before.2",
-    "i18n:sima.plea.storyteller.4"
+    "i18n:sima.plea.storyteller.2"
    ]
   },
   {
@@ -5275,6 +5482,318 @@
    ]
   },
   {
+   "from": "dreepy",
+   "to": "senda-dreepy",
+   "relation": "protagoniza",
+   "sources": [
+    "i18n:story.dreepy.title"
+   ]
+  },
+  {
+   "from": "dreepy",
+   "to": "caminantes",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/gdd.md:422"
+   ]
+  },
+  {
+   "from": "dreepy",
+   "to": "lago",
+   "relation": "vive_en",
+   "sources": [
+    "i18n:town.name.drifter"
+   ]
+  },
+  {
+   "from": "dreepy-wound",
+   "to": "dreepy",
+   "relation": "es_herida_de",
+   "sources": [
+    "docs/story-quests.md:169"
+   ]
+  },
+  {
+   "from": "dreepy-wound",
+   "to": "herida",
+   "relation": "es_un",
+   "sources": [
+    "docs/story-quests.md:169"
+   ]
+  },
+  {
+   "from": "herida-ajena",
+   "to": "dreepy-wound",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:428"
+   ]
+  },
+  {
+   "from": "senda-dreepy",
+   "to": "senda-dreepy-1",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.dreepy.1.title"
+   ]
+  },
+  {
+   "from": "senda-dreepy-1",
+   "to": "cripta",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/dreepy.ts:44"
+   ]
+  },
+  {
+   "from": "dreepy-wound",
+   "to": "senda-dreepy-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.1.boss.7.title"
+   ]
+  },
+  {
+   "from": "golurk",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "golurk",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "golurk",
+   "to": "senda-dreepy-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.1.boss.3.title"
+   ]
+  },
+  {
+   "from": "cofagrigus",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "cofagrigus",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "cofagrigus",
+   "to": "senda-dreepy-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.1.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-dreepy-1-1",
+   "to": "senda-dreepy-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.1.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-dreepy-1-2",
+   "to": "senda-dreepy-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.1.fragment.2.name"
+   ]
+  },
+  {
+   "from": "senda-dreepy",
+   "to": "senda-dreepy-2",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.dreepy.2.title"
+   ]
+  },
+  {
+   "from": "senda-dreepy-2",
+   "to": "cuevas",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/dreepy.ts:45"
+   ]
+  },
+  {
+   "from": "dreepy-wound",
+   "to": "senda-dreepy-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.2.boss.7.title"
+   ]
+  },
+  {
+   "from": "flygon",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "flygon",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "flygon",
+   "to": "senda-dreepy-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.2.boss.3.title"
+   ]
+  },
+  {
+   "from": "kingdra",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "kingdra",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "kingdra",
+   "to": "senda-dreepy-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.2.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-dreepy-2-1",
+   "to": "senda-dreepy-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.2.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-dreepy-2-2",
+   "to": "senda-dreepy-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.2.fragment.2.name"
+   ]
+  },
+  {
+   "from": "senda-dreepy",
+   "to": "senda-dreepy-3",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.dreepy.3.title"
+   ]
+  },
+  {
+   "from": "senda-dreepy-3",
+   "to": "pantano",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/dreepy.ts:46"
+   ]
+  },
+  {
+   "from": "dreepy-wound",
+   "to": "senda-dreepy-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.3.boss.7.title"
+   ]
+  },
+  {
+   "from": "hydreigon",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "hydreigon",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "hydreigon",
+   "to": "senda-dreepy-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.3.boss.3.title"
+   ]
+  },
+  {
+   "from": "tyrantrum",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "tyrantrum",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "tyrantrum",
+   "to": "senda-dreepy-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.3.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-dreepy-3-1",
+   "to": "senda-dreepy-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.3.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-dreepy-3-2",
+   "to": "senda-dreepy-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.dreepy.3.fragment.2.name"
+   ]
+  },
+  {
    "from": "hambre",
    "to": "eclipse",
    "relation": "causa",
@@ -5783,7 +6302,7 @@
    "to": "crater",
    "relation": "espera_en",
    "sources": [
-    "i18n:sima.plea.oracle.3"
+    "i18n:sima.plea.reply.promise"
    ]
   },
   {
@@ -5919,7 +6438,7 @@
    "to": "manada-zorua",
    "relation": "busca",
    "sources": [
-    "i18n:sima.plea.storyteller.4"
+    "i18n:sima.plea.storyteller.2"
    ]
   },
   {
@@ -5927,7 +6446,7 @@
    "to": "manada-zorua",
    "relation": "perdio",
    "sources": [
-    "i18n:sima.plea.storyteller.4",
+    "i18n:sima.plea.storyteller.2",
     "docs/lore/lore.md:322"
    ]
   },
@@ -5986,7 +6505,7 @@
    "to": "nino-casa-grande",
    "relation": "busca",
    "sources": [
-    "i18n:sima.plea.keeper.3"
+    "i18n:sima.plea.keeper.1"
    ]
   },
   {
@@ -5994,7 +6513,7 @@
    "to": "hermana-mightyena",
    "relation": "busca",
    "sources": [
-    "i18n:sima.plea.shop.3"
+    "i18n:sima.plea.shop.1"
    ]
   },
   {
@@ -6002,7 +6521,7 @@
    "to": "columpio-alguien",
    "relation": "busca",
    "sources": [
-    "i18n:sima.plea.gacha.2"
+    "i18n:sima.plea.gacha.1"
    ]
   },
   {
@@ -6388,7 +6907,7 @@
    "relation": "es",
    "sources": [
     "docs/lore/lore.md:321",
-    "i18n:sima.plea.gacha.2"
+    "i18n:sima.plea.gacha.1"
    ]
   },
   {

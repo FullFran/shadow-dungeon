@@ -58,8 +58,8 @@ describe('collection strip', () => {
   it('lists every species the stall sells, owned when any form of its line is', () => {
     const strip = collectionStrip({ ...EMPTY_SAVE, owned: ['kadabra', 'luxio'], shinies: ['shinx'] });
     expect(strip.map((e) => e.species)).toEqual(GACHA_POOL.map((e) => e.species));
-    expect(Object.fromEntries(strip.map((e) => [e.species, e.owned]))).toEqual({ piplup: false, shinx: true, abra: true, axew: false });
-    expect(Object.fromEntries(strip.map((e) => [e.species, e.shiny]))).toEqual({ piplup: false, shinx: true, abra: false, axew: false });
+    expect(Object.fromEntries(strip.map((e) => [e.species, e.owned]))).toEqual({ piplup: false, shinx: true, abra: true, axew: false, dreepy: false });
+    expect(Object.fromEntries(strip.map((e) => [e.species, e.shiny]))).toEqual({ piplup: false, shinx: true, abra: false, axew: false, dreepy: false });
   });
 });
 

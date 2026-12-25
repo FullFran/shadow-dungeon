@@ -162,6 +162,18 @@ const fangs = (): PixelIcon => {
   return g.icon({ r: '#c22a37', d: '#7a1a26', w: '#ece3d3' });
 };
 
+/** Two darts let go side by side over a wave: Dreepy's old sea. */
+const darts = (): PixelIcon => {
+  const g = new Grid();
+  for (const y of [2, 7]) {
+    g.rect(5, y + 1, 7, 2, 'g').rect(10, y, 2, 4, 'g').set(12, y + 1, 'g').set(12, y + 2, 'g').set(13, y + 1, 'g');
+    g.set(11, y + 1, 'y').rect(2, y + 1, 2, 1, 'r').rect(3, y + 2, 2, 1, 'r');
+  }
+  g.outline();
+  for (let x = 1; x < 15; x++) g.set(x, 13 + (Math.floor(x / 2) % 2), 'w');
+  return g.icon({ g: '#7fd8c0', y: '#ffd447', r: '#e8506a', w: '#4a9ad8' });
+};
+
 /** A rag-cloth face with two ink eyes and a scrawled smile: Mimikyu's disguise. */
 const mask = (): PixelIcon => {
   const g = new Grid();
@@ -195,7 +207,7 @@ const bone = (): PixelIcon => {
   return g.icon({ w: '#ece3d3', s: '#b3a690' });
 };
 
-export const PLACE_ICON_IDS = ['refuge', 'crypt', 'forest', 'caves', 'swamp', 'sima', 'lookout', 'crater', 'lake', 'boss', 'dream', 'frost', 'storm', 'fangs', 'mask', 'flame', 'bone'] as const;
+export const PLACE_ICON_IDS = ['refuge', 'crypt', 'forest', 'caves', 'swamp', 'sima', 'lookout', 'crater', 'lake', 'boss', 'dream', 'frost', 'storm', 'fangs', 'darts', 'mask', 'flame', 'bone'] as const;
 export type PlaceIconId = (typeof PLACE_ICON_IDS)[number];
 
 export const PLACE_ICONS: Record<PlaceIconId, PixelIcon> = {
@@ -213,6 +225,7 @@ export const PLACE_ICONS: Record<PlaceIconId, PixelIcon> = {
   frost: frost(),
   storm: storm(),
   fangs: fangs(),
+  darts: darts(),
   mask: mask(),
   flame: flame(),
   bone: bone(),

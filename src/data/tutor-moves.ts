@@ -134,7 +134,7 @@ export function def(id: MoveDef['id'], slot: SlotKind, type: PokemonType, power:
 
 export const arc = (range: number, arcDegrees: number): HitboxDef => ({ kind: 'arc', range, arcDegrees });
 export const dash = (distance: number, radius: number): HitboxDef => ({ kind: 'dash', distance, radius });
-export const shot = (speed: number, radius: number, lifetimeMs: number, more: { wave?: boolean; homing?: number; linger?: number } = {}): HitboxDef => ({
+export const shot = (speed: number, radius: number, lifetimeMs: number, more: { wave?: boolean; homing?: number; linger?: number; volley?: number } = {}): HitboxDef => ({
   kind: 'projectile',
   speed,
   radius,
@@ -142,6 +142,7 @@ export const shot = (speed: number, radius: number, lifetimeMs: number, more: { 
   ...(more.wave ? { wave: true } : {}),
   ...(more.homing ? { homing: more.homing } : {}),
   ...(more.linger ? { linger: more.linger } : {}),
+  ...(more.volley ? { volley: more.volley } : {}),
 });
 const SELF: HitboxDef = { kind: 'self' };
 /** Boost moves: a short rooted cast, no damage. */

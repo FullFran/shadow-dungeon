@@ -99,4 +99,4 @@ describe('a move without a flight look is held, not looped (#67, S7)', () => {
 });
 
 /** The held moves (S7), as listed in the feature doc and the GDD. */
-const HELD_LIST = ['bone-rush', 'crunch', 'dark-pulse', 'dazzling-gleam', 'dig', 'dragon-claw', 'earthquake', 'feint-attack', 'focus-punch', 'future-sight', 'ice-fang', 'iron-head', 'metal-claw', 'night-daze', 'night-slash', 'outrage', 'play-rough', 'psycho-cut', 'rock-slide', 'shadow-claw', 'shadow-sneak', 'spark', 'sucker-punch', 'surf', 'thunder', 'thunder-fang', 'thunder-punch', 'x-scissor'];
+const HELD_LIST = ['bone-rush', 'bulldoze', 'crunch', 'dark-pulse', 'dazzling-gleam', 'dig', 'dragon-claw', 'earthquake', 'feint-attack', 'focus-punch', 'future-sight', 'ice-fang', 'iron-head', 'metal-claw', 'night-daze', 'night-slash', 'outrage', 'phantom-force', 'play-rough', 'poltergeist', 'psycho-cut', 'rock-slide', 'shadow-claw', 'shadow-force', 'shadow-sneak', 'snarl', 'spark', 'sucker-punch', 'surf', 'thunder', 'thunder-fang', 'thunder-punch', 'x-scissor'];

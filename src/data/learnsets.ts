@@ -6,6 +6,7 @@
  * every version group, read 2026-10-26). Keys are PokeAPI move names, the
  * same spelling as `MoveId`. `other` is PokeAPI's `train` method. Only this
  * derived table is kept; the raw learnsets (88, 84, 72 and 96 moves) are not.
+ * Dreepy's line (dreepy, drakloak and dragapult) was read the same way on 2026-12-25.
  *
  * Two moves of the original kits are not in these learnsets and stay as
  * grandfathered moves (data/tutor.ts `GRANDFATHERED`): Mimikyu's Shadow Force
@@ -16,7 +17,7 @@ export type LearnMethod = 'level' | 'tm' | 'tutor' | 'egg' | 'other';
 export type StarterId = 'mimikyu' | 'zorua' | 'litwick' | 'cubone';
 
 /** Every line with a movepool, by its first form: the starters and the gacha lines (odd/tasks/roster-parity.md). */
-export type LineId = StarterId | 'abra' | 'piplup' | 'shinx' | 'axew';
+export type LineId = StarterId | 'abra' | 'piplup' | 'shinx' | 'axew' | 'dreepy';
 
 export const LEARNSETS: Readonly<Record<LineId, Readonly<Record<string, readonly LearnMethod[]>>>> = {
   mimikyu: {
@@ -228,6 +229,36 @@ export const LEARNSETS: Readonly<Record<LineId, Readonly<Record<string, readonly
     bulldoze: ['tm'],
     snarl: ['tm'],
   },
+  dreepy: {
+    'dragon-breath': ['level'],
+    'shadow-ball': ['tm', 'other'],
+    'double-team': ['egg', 'other'],
+    surf: ['tm', 'other'],
+    'dragon-pulse': ['level', 'tm'],
+    'dragon-darts': ['level', 'other'],
+    astonish: ['level'],
+    'dragon-claw': ['tm', 'other'],
+    'night-shade': ['tm', 'other'],
+    'sucker-punch': ['egg', 'level'],
+    swift: ['tm'],
+    'u-turn': ['level', 'tm'],
+    hex: ['level', 'tm'],
+    'solar-beam': ['tm', 'other'],
+    'take-down': ['level', 'tm'],
+    thunderbolt: ['tm', 'other'],
+    'hyper-beam': ['tm', 'other'],
+    'double-edge': ['level', 'tm'],
+    'fire-blast': ['tm', 'other'],
+    'hydro-pump': ['tm', 'other'],
+    outrage: ['tm', 'other'],
+    agility: ['level', 'tm'],
+    'dragon-dance': ['level', 'tm'],
+    reflect: ['tm', 'other'],
+    curse: ['egg', 'tm'],
+    flamethrower: ['tm', 'other'],
+    'phantom-force': ['level', 'tm'],
+    thunder: ['tm', 'other'],
+  },
 };
 
 /**
@@ -268,5 +299,9 @@ export const COMPETITIVE_SOURCES: Readonly<Record<LineId, readonly string[]>> = 
     'Haxorus gen9 Battle Stadium Singles: Dragon Dance | Swords Dance / Dragon Claw | Outrage / Earthquake / Iron Head',
     'Axew gen9 LC Dragon Dance: Dragon Dance / Outrage / Stomping Tantrum | Iron Head',
     'Fraxure gen9 NFE Setup Sweeper: Swords Dance / Outrage / Scale Shot / Stomping Tantrum',
+  ],
+  dreepy: [
+    'Dragapult gen8 OU Dragon Dance: Dragon Dance / Dragon Darts / Phantom Force / Fire Blast | Flamethrower',
+    'Dragapult gen9 OU Boots Pivot: Dragon Darts | Draco Meteor / Hex / Will-O-Wisp | Thunder Wave / U-turn',
   ],
 };

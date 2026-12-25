@@ -26,6 +26,7 @@ import { createWorld } from '../core/world';
 import { KILL_GAPS } from './kill-gaps';
 import { STORY_BOSSES } from '../data/story/bosses';
 import { isWound } from '../data/story-quests';
+import { GACHA_POOL } from '../data/gacha';
 
 /**
  * The beatability proof (docs/gdd.md "Garantía de que todo se puede
@@ -824,7 +825,7 @@ export const woundOnTier = (w: BossCase, tier: Difficulty): BossCase => {
  * on the tiers their road is played; proven from their home arena's stored witnesses.
  */
 export const REUSED_BOSSES: readonly { boss: BossCase; tiers: readonly Difficulty[] }[] = (() => {
-  const gacha = new Set(['abra', 'piplup', 'shinx', 'axew']);
+  const gacha = new Set<string>(GACHA_POOL.map((e) => e.species));
   const story = new Set<string>(STORY_BOSSES.map((b) => b.id));
   const tiers: readonly Difficulty[] = ['easy', 'normal', 'hard', 'nightmare'];
   return [...CHALLENGES, ...SENDA_ROADS]

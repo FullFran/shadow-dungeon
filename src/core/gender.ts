@@ -17,6 +17,12 @@ import type { Collection } from './collection';
  */
 export const FEMALE_ART: readonly SpeciesId[] = ['shinx', 'luxio', 'luxray'];
 
+/**
+ * Female sheets already downloaded for species that are not in the game yet:
+ * an entry moves to `FEMALE_ART` with its species (odd/tasks/roster-lines.md).
+ */
+export const FEMALE_ART_AHEAD: readonly string[] = ['combusken', 'blaziken'];
+
 /** The lines with a choice, by first form. */
 export const FEMALE_LINES: readonly SpeciesId[] = [...new Set(FEMALE_ART.map(lineRoot))];
 

@@ -171,6 +171,22 @@ export const SPRITE_KEYS = {
   garchomp: '0445/0000',
   salamence: '0373/0000',
   dragonite: '0149/0000',
+  // Dreepy's, Torchic's and Rowlet's lines (odd/tasks/roster-lines.md); 'decidueye' is listed above.
+  dreepy: '0885/0000',
+  drakloak: '0886/0000',
+  dragapult: '0887/0000',
+  torchic: '0255/0000',
+  combusken: '0256/0000',
+  blaziken: '0257/0000',
+  rowlet: '0722/0000',
+  dartrix: '0723/0000',
+  // Dreepy's Senda's shadows (docs/story-quests.md).
+  golurk: '0623/0000',
+  cofagrigus: '0563/0000',
+  flygon: '0330/0000',
+  kingdra: '0230/0000',
+  hydreigon: '0635/0000',
+  tyrantrum: '0697/0000',
 } as const;
 
 /** A sheet folder of this build: a SPRITE_KEYS value. */

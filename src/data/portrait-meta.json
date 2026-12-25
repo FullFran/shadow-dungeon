@@ -193,7 +193,117 @@
       "Determined",
       "Pain"
     ],
+    "0230/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0235/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0255/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0255/0000/0001": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0256/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0256/0000/0000/0002": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0256/0000/0001": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0256/0000/0001/0002": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0257/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0257/0000/0000/0002": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0257/0000/0001": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0257/0000/0001/0002": [
       "Normal",
       "Happy",
       "Sad",
@@ -234,6 +344,16 @@
       "Pain"
     ],
     "0310/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0330/0000": [
       "Normal",
       "Happy",
       "Sad",
@@ -528,6 +648,16 @@
       "Determined",
       "Pain"
     ],
+    "0563/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0570/0000": [
       "Normal",
       "Happy",
@@ -675,6 +805,16 @@
       "Determined",
       "Pain"
     ],
+    "0623/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0625/0000": [
       "Normal",
       "Happy",
@@ -684,6 +824,12 @@
       "Worried",
       "Determined",
       "Pain"
+    ],
+    "0635/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Determined"
     ],
     "0681/0000": [
       "Normal"
@@ -699,6 +845,16 @@
       "Pain"
     ],
     "0690/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0697/0000": [
       "Normal",
       "Happy",
       "Sad",
@@ -728,7 +884,51 @@
       "Determined",
       "Pain"
     ],
+    "0722/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0722/0000/0001": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0723/0000": [
+      "Normal",
+      "Happy",
+      "Surprised",
+      "Worried",
+      "Pain"
+    ],
+    "0723/0000/0001": [
+      "Normal",
+      "Happy",
+      "Surprised",
+      "Worried",
+      "Pain"
+    ],
     "0724/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0724/0000/0001": [
       "Normal",
       "Happy",
       "Sad",
@@ -773,6 +973,52 @@
       "Pain"
     ],
     "0793/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0885/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0885/0000/0001": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0886/0000": [
+      "Normal"
+    ],
+    "0886/0000/0001": [
+      "Normal"
+    ],
+    "0887/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0887/0000/0001": [
       "Normal",
       "Happy",
       "Sad",

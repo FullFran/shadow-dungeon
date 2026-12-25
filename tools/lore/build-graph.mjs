@@ -104,14 +104,14 @@ N('idolo', 'Ídolo del lago', 'objeto', 'Un ídolo de rana con ofrendas para que
 N('cristal-caido', 'Cristal caído', 'objeto', 'Dentro se ve un cielo que no es este; luego suena como una puerta que alguien empuja desde el otro lado. Es un trozo de Necrozma, y lo que empuja es él, aún con hambre (M9).', [I('world.lore.crystal.1'), I('world.lore.crystal.2'), I('world.lore.crystal.3')]);
 
 // --- Town people ----------------------------------------------------------
-N('phantump', 'Phantump, la vidente', 'personaje', 'La vidente del Lago: evoluciona y despierta, cierra cada Senda con una línea y explica qué son los Caminantes. Te espera en el borde.', [I('town.name.oracle'), I('world.npc.oracle.evolve'), I('sima.plea.oracle.3'), I('sima.scene.lost.7')]);
-N('gastly', 'Gastly, cuentacuentos', 'personaje', 'Cuenta el prólogo en el Refugio; reconoce a los Caminantes en los ojos y busca una manada de zorros perdida en la niebla.', [I('town.name.storyteller'), I('town.story.1'), I('sima.plea.storyteller.1'), I('sima.plea.storyteller.4')]);
-N('poochyena', 'Poochyena, la tienda', 'personaje', 'Lleva la tienda desde que su hermana dejó de volver. «Desde el Eclipse Carmesí la fragua no prende sola.»', [I('town.name.shop'), I('town.shop.1'), I('sima.plea.shop.2')]);
+N('phantump', 'Phantump, la vidente', 'personaje', 'La vidente del Lago: evoluciona y despierta, cierra cada Senda con una línea y explica qué son los Caminantes. Te espera en el borde.', [I('town.name.oracle'), I('world.npc.oracle.evolve'), I('sima.plea.reply.promise'), I('sima.scene.lost.7')]);
+N('gastly', 'Gastly, cuentacuentos', 'personaje', 'Cuenta el prólogo en el Refugio; reconoce a los Caminantes en los ojos y busca una manada de zorros perdida en la niebla.', [I('town.name.storyteller'), I('town.story.1'), I('sima.plea.storyteller.1'), I('sima.plea.storyteller.2')]);
+N('poochyena', 'Poochyena, la tienda', 'personaje', 'Lleva la tienda desde que su hermana dejó de volver. «Desde el Eclipse Carmesí la fragua no prende sola.»', [I('town.name.shop'), I('town.shop.1'), I('sima.plea.shop.1')]);
 N('croagunk', 'Croagunk, el ermitaño', 'personaje', 'Vive junto al camino de la ciénaga; vio a una Caminante volver once veces.', [I('town.name.hermit'), I('world.npc.hermit.1'), I('sima.plea.hermit.1')]);
 N('smeargle', 'Smeargle, maestro de movimientos', 'personaje', '«Cada Pokémon guarda en su sangre los movimientos de su tierra. Yo sé pintarlos de nuevo.»', [I('town.name.tutor'), I('town.tutor.1')]);
-N('hermana-mightyena', 'La hermana de Poochyena', 'personaje', 'Una Mightyena grande con una muesca en la oreja que bajaba a por género y dejó de volver.', [I('sima.plea.shop.1'), I('sima.plea.shop.2')]);
+N('hermana-mightyena', 'La hermana de Poochyena', 'personaje', 'Una Mightyena grande con una muesca en la oreja que bajaba a por género y dejó de volver.', [I('sima.plea.shop.1')]);
 N('caminante-once', 'La Caminante que volvió once veces', 'personaje', 'Hace tres inviernos bajó, volvió once veces; la duodécima su sombra subió sola y sigue sentada en el borde. Es el final del camino: su sombra ya no la necesitaba.', [I('sima.plea.hermit.1'), I('sima.plea.hermit.2'), 'docs/gdd.md:422']);
-N('columpio-alguien', 'El que empujaba el columpio', 'personaje', 'El Pikachu al que Mimikyu imita (M7): no estaba en la plaza la noche del Eclipse; bajó después a buscar a sus amigos y no volvió, y su sombra, que ya no lo necesitaba, se sienta en el columpio. Alguien que empujaba el columpio de la plaza aunque nadie se subiera; bajó a buscar a sus amigos y no subió.', [I('sima.plea.gacha.1'), I('sima.plea.gacha.2')]);
+N('columpio-alguien', 'El que empujaba el columpio', 'personaje', 'El Pikachu al que Mimikyu imita (M7): no estaba en la plaza la noche del Eclipse; bajó después a buscar a sus amigos y no volvió, y su sombra, que ya no lo necesitaba, se sienta en el columpio. Alguien que empujaba el columpio de la plaza aunque nadie se subiera; bajó a buscar a sus amigos y no subió.', [I('sima.plea.gacha.1'), I('sima.plea.gacha.1')]);
 
 // --- Guardians and mid-bosses ---------------------------------------------
 const guardians = [
@@ -147,6 +147,7 @@ const LINES = {
   piplup: { doc: 135, wound: 139, ch: [141, 142, 143], roads: 44, evo: 'evoluciona en Empoleon' },
   shinx: { doc: 145, wound: 149, ch: [151, 152, 153], roads: 44, evo: 'evoluciona en Luxray' },
   axew: { doc: 155, wound: 159, ch: [161, 162, 163], roads: 44, evo: 'evoluciona en Haxorus' },
+  dreepy: { doc: 165, wound: 169, ch: [171, 172, 173], roads: 44, evo: 'evoluciona en Dragapult' },
 };
 const HURT = {
   mimikyu: 'Un pequeño miró bajo su trapo; el que miró no volvió a la plaza. Teme que lo vean.',
@@ -157,10 +158,11 @@ const HURT = {
   piplup: 'Cayó por el hielo y lo sacó la vieja Empoleon; nunca se comió su baya. Ella bajó tras el Eclipse y no subió.',
   shinx: 'Nació la noche del Eclipse; asustó a su madre con un trueno, y ella salió a buscar a los perdidos y no volvió.',
   axew: 'Siguió a los mayores por la barranca, cayó y se melló el colmillo; ellos no volvieron.',
+  dreepy: 'Vivió en un mar que ya no está y no recuerda haber muerto. Teme que lanzarlo sea tirarlo.',
 };
-const HOME = { mimikyu: 'refugio', cubone: 'lago', litwick: 'lago', abra: 'refugio', axew: 'refugio', zorua: 'lago', piplup: 'lago', shinx: 'crater' };
+const HOME = { mimikyu: 'refugio', cubone: 'lago', litwick: 'lago', abra: 'refugio', axew: 'refugio', zorua: 'lago', piplup: 'lago', shinx: 'crater', dreepy: 'lago' };
 // The resident's name key on the dialog box (src/data/world.ts, src/data/town.ts).
-const NAME = { mimikyu: 'gacha', cubone: 'fisher', litwick: 'keeper', abra: 'sleeper', axew: 'trainee', zorua: 'child', piplup: 'proud', shinx: 'watcher' };
+const NAME = { mimikyu: 'gacha', cubone: 'fisher', litwick: 'keeper', abra: 'sleeper', axew: 'trainee', zorua: 'child', piplup: 'proud', shinx: 'watcher', dreepy: 'drifter' };
 const NPC_NOTE = {
   mimikyu: ' En el Refugio lleva el puesto de la suerte: la Senda del Disfraz es su herida.',
   cubone: ' En la Aldea del Lago Negro es el pescador: la Senda del Hueso es su herida.',
@@ -170,6 +172,7 @@ const NPC_NOTE = {
   zorua: ' En la Aldea es un niño callado en la plaza, disfrazado de otro Pokémon pequeño hasta que cierra su Senda (entonces, Zoroark): la Senda del Reflejo es su herida.',
   piplup: ' En la Aldea vigila el único agujero hasta el agua, junto al pescador, y rechaza lo que le ofrecen: la Senda del Lago Helado es su herida.',
   shinx: ' En el borde del cráter mira por dónde bajan los Caminantes: la Senda de la Tormenta es su herida.',
+  dreepy: ' En la orilla de la Aldea flota a la deriva: la Senda del Mar Viejo es su herida.',
 };
 const BASE = { crypt: 'cripta', forest: 'bosque', caves: 'cuevas', swamp: 'pantano' };
 // [chapter road base, mid at floor 3, mid at floor 6] from src/data/story/*_ROADS.
@@ -182,6 +185,7 @@ const ROADS = {
   piplup: [['crypt', 'glalie', 'weavile'], ['caves', 'mamoswine', 'lanturn'], ['forest', 'froslass', 'lapras']],
   shinx: [['swamp', 'ampharos', 'manectric'], ['caves', 'absol', 'electivire'], ['crypt', 'umbreon', 'nihilego']],
   axew: [['forest', 'druddigon', 'bisharp'], ['caves', 'trevenant', 'garchomp'], ['crypt', 'salamence', 'dragonite']],
+  dreepy: [['crypt', 'golurk', 'cofagrigus'], ['caves', 'flygon', 'kingdra'], ['swamp', 'hydreigon', 'tyrantrum']],
 };
 const REUSED = new Set(['lanturn', 'nihilego', 'decidueye', 'trevenant']);
 const SPECIES_LABEL = { 'mr-mime': 'Mr. Mime' };
@@ -236,8 +240,8 @@ for (const [line, info] of Object.entries(LINES)) {
 
 // Senda places and losses.
 N('madre-cubone', 'La madre de Cubone', 'personaje', 'Bajó a las cuevas a buscar luz para el lago la noche del Eclipse; volvió su cráneo. Abajo, una sombra con su forma tararea.', [I('story.cubone.2.before.1'), I('story.cubone.2.before.3'), I('sima.plea.fisher.1')]);
-N('nino-casa-grande', 'El niño de la casa grande', 'personaje', 'Se perdió en las cuevas; Litwick lo llevó a casa comiéndose un poco de él; tuvo frío siempre y vivió mucho, y ya de viejo bajó a la Sima a buscar calor (C8, resuelta).', [I('story.litwick.2.before.2'), I('story.litwick.2.after.2'), I('sima.plea.keeper.2')]);
-N('manada-zorua', 'La manada de Zorua', 'faccion', 'Cruzó el Bosque Brumoso la noche del Eclipse por un camino que solo veían los suyos y pasó junto a Zorua sin reconocerlo. Es la manada que perdió Gastly; respuesta interna (M8): la niebla blanca se los quedó y ahora son sombras con caras ajenas.', [I('story.zorua.2.before.1'), I('story.zorua.2.before.2'), I('sima.plea.storyteller.4')]);
+N('nino-casa-grande', 'El niño de la casa grande', 'personaje', 'Se perdió en las cuevas; Litwick lo llevó a casa comiéndose un poco de él; tuvo frío siempre y vivió mucho, y ya de viejo bajó a la Sima a buscar calor (C8, resuelta).', [I('story.litwick.2.before.2'), I('story.litwick.2.after.2'), I('sima.plea.keeper.1')]);
+N('manada-zorua', 'La manada de Zorua', 'faccion', 'Cruzó el Bosque Brumoso la noche del Eclipse por un camino que solo veían los suyos y pasó junto a Zorua sin reconocerlo. Es la manada que perdió Gastly; respuesta interna (M8): la niebla blanca se los quedó y ahora son sombras con caras ajenas.', [I('story.zorua.2.before.1'), I('story.zorua.2.before.2'), I('sima.plea.storyteller.2')]);
 N('vieja-empoleon', 'La vieja Empoleon del lago', 'personaje', 'Sacó a Piplup del hielo y le dejó una baya. Tras el Eclipse bajó a buscar el reflejo del cielo y no subió.', [I('story.piplup.2.after.2'), I('story.piplup.3.before.1')]);
 N('madre-shinx', 'La madre de Shinx', 'personaje', 'Una Luxray de la manada al borde de la tormenta; tras el Eclipse salió a buscar a todos los perdidos con los ojos abiertos y no volvió.', [I('story.shinx.2.before.2'), I('story.shinx.3.before.2')]);
 N('mayores-axew', 'Los mayores de Axew', 'faccion', 'Bajaron por la barranca a luchar contra lo que se bebía el sol y no esperaron a Axew. Solo Dragonite encontró el camino de vuelta.', [I('story.axew.2.before.1'), I('story.axew.3.boss.6.pre.2')]);
@@ -308,7 +312,7 @@ e('nihilego', 'noche-del-eclipse', 'cae_en', I('story.shinx.3.boss.6.pre.2'));
 e('cristal-caido', 'otro-cielo', 'muestra', I('world.lore.crystal.2'));
 e('phantump', 'lago', 'vive_en', I('travel.at'), 'src/data/world.ts:372');
 e('phantump', 'caminantes', 'explica', I('sima.scene.lost.7'));
-e('phantump', 'crater', 'espera_en', I('sima.plea.oracle.3'));
+e('phantump', 'crater', 'espera_en', I('sima.plea.reply.promise'));
 e('gastly', 'refugio', 'vive_en', 'src/data/town.ts:226');
 e('poochyena', 'refugio', 'vive_en', 'src/data/town.ts:225');
 e('smeargle', 'refugio', 'vive_en', 'src/data/world.ts:147');
@@ -325,17 +329,17 @@ e('suplicas', 'la-boca', 'precede', 'src/data/sima-scenes.ts:93');
 e('la-boca', 'sima', 'abre', 'src/data/sima-scenes.ts:94');
 e('el-regreso', 'crater', 'ocurre_en', I('sima.scene.return.1'));
 e('punto-de-quiebre', 'crater', 'ocurre_en', I('sima.scene.lost.6'));
-e('gastly', 'manada-zorua', 'busca', I('sima.plea.storyteller.4'));
-e('gastly', 'manada-zorua', 'perdio', I('sima.plea.storyteller.4'), 'docs/lore/lore.md:322');
+e('gastly', 'manada-zorua', 'busca', I('sima.plea.storyteller.2'));
+e('gastly', 'manada-zorua', 'perdio', I('sima.plea.storyteller.2'), 'docs/lore/lore.md:322');
 e('manada-zorua', 'niebla-blanca', 'se_la_quedo', 'docs/lore/lore.md:322');
 e('madre-zorua', 'manada-zorua', 'pertenece_a', 'docs/lore/lore.md:322');
 e('madre-zorua', 'zorua', 'es_madre_de', 'docs/lore/lore.md:322');
 e('madre-zorua', 'frag-zorua-3-2', 'dejo', I('story.zorua.3.fragment.2.text'), 'docs/lore/lore.md:322');
 e('zorua', 'manada-zorua', 'se_quedo_fuera_de', I('story.zorua.2.before.2'), 'docs/lore/lore.md:322');
 e('cubone', 'madre-cubone', 'busca', I('sima.plea.fisher.1'));
-e('litwick', 'nino-casa-grande', 'busca', I('sima.plea.keeper.3'));
-e('poochyena', 'hermana-mightyena', 'busca', I('sima.plea.shop.3'));
-e('mimikyu', 'columpio-alguien', 'busca', I('sima.plea.gacha.2'));
+e('litwick', 'nino-casa-grande', 'busca', I('sima.plea.keeper.1'));
+e('poochyena', 'hermana-mightyena', 'busca', I('sima.plea.shop.1'));
+e('mimikyu', 'columpio-alguien', 'busca', I('sima.plea.gacha.1'));
 e('croagunk', 'caminante-once', 'recuerda_a', I('sima.plea.hermit.1'));
 e('caminante-once', 'caminantes', 'pertenece_a', I('sima.plea.hermit.1'));
 e('caminante-once', 'sima', 'se_perdio_en', I('sima.plea.hermit.2'));
@@ -383,7 +387,7 @@ e('arco-legendario', 'reverso', 'ahondaria', 'docs/lore/lore.md:317');
 e('nihilego', 'necrozma', 'vino_con', 'docs/lore/lore.md:318');
 e('ultra-megalopolis', 'estrato-5', 'se_ve_desde', I('sima.band.abyss.lore.3'));
 e('necrozma', 'ultra-megalopolis', 'dejo_a_oscuras', 'docs/lore/lore.md:320');
-e('columpio-alguien', 'pikachu', 'es', 'docs/lore/lore.md:321', I('sima.plea.gacha.2'));
+e('columpio-alguien', 'pikachu', 'es', 'docs/lore/lore.md:321', I('sima.plea.gacha.1'));
 e('pikachu', 'plaza', 'su_sombra_se_sienta_en', 'docs/lore/lore.md:321', I('story.mimikyu.2.boss.6.pre.1'));
 e('caminante-once', 'estatua-quemada', 'grabo_junto_a', 'docs/lore/lore.md:325', I('world.lore.crater.3'));
 e('decidueye', 'estatua-sin-rostro', 'deja_su_pluma_en', 'docs/lore/lore.md:326', I('world.lore.knight.3'));

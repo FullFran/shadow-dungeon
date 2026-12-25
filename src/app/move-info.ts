@@ -20,8 +20,9 @@ const CONE = 56;
 const SLOW_PROJECTILE = 150;
 
 export function moveShape(move: MoveDef): { shape: MoveShapeId; hits?: number } {
-  const hits = move.multiHit && move.multiHit > 1 ? { hits: move.multiHit } : {};
   const box = move.hitbox;
+  const count = box.kind === 'projectile' ? (box.volley ?? 1) : (move.multiHit ?? 1);
+  const hits = count > 1 ? { hits: count } : {};
   if (box.kind === 'arc') return { shape: box.arcDegrees >= 360 ? 'ring' : box.range < SHORT_ARC ? 'arc-short' : box.range >= CONE ? 'cone' : 'arc-wide', ...hits };
   if (box.kind === 'dash') return { shape: 'dash', ...hits };
   if (box.kind === 'self') return { shape: 'self' };

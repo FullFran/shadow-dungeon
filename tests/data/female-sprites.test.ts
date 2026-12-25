@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FEMALE_ART } from '../../src/core/gender';
+import { FEMALE_ART, FEMALE_ART_AHEAD } from '../../src/core/gender';
 import { SPECIES } from '../../src/data/species';
 import { femaleKey, SPRITE_KEYS, SPRITES } from '../../src/data/sprites';
 
@@ -32,7 +32,10 @@ describe('female sheets', () => {
 
   it('the catalog holds female sheets for the listed species only (the tool and the list agree)', () => {
     const female = Object.entries(SPRITES.sprites).filter(([key]) => key.endsWith('/0002')).map(([, sheet]) => sheet.species);
-    expect([...new Set(female)].sort()).toEqual([...FEMALE_ART].sort());
-    expect(female.length).toBe(FEMALE_ART.length * 2);
+    const listed = [...FEMALE_ART, ...FEMALE_ART_AHEAD];
+    expect([...new Set(female)].sort()).toEqual(listed.sort());
+    expect(female.length).toBe(listed.length * 2);
+    // Art fetched ahead of its species only: once it is one, it belongs in FEMALE_ART (the sheet checks above).
+    for (const species of FEMALE_ART_AHEAD) expect(Object.keys(SPECIES), species).not.toContain(species);
   });
 });

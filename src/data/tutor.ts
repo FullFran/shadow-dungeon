@@ -29,6 +29,7 @@ export const TUTOR_OFFER: Readonly<Record<LineId, readonly MoveId[]>> = {
   piplup: ['aqua-jet', 'metal-claw', 'shadow-claw', 'knock-off', 'flash-cannon', 'grass-knot', 'take-down', 'hydro-pump', 'double-edge', 'agility', 'iron-defense', 'rock-slide', 'bulldoze', 'earthquake'],
   shinx: ['thunder-fang', 'ice-fang', 'fire-fang', 'night-slash', 'double-kick', 'crunch', 'take-down', 'play-rough', 'wild-charge', 'double-edge', 'charge', 'howl', 'discharge', 'electroweb'],
   axew: ['slash', 'night-slash', 'shadow-claw', 'low-kick', 'crunch', 'iron-head', 'dig', 'stomping-tantrum', 'outrage', 'double-edge', 'focus-energy', 'dragon-dance', 'rock-slide', 'bulldoze', 'snarl'],
+  dreepy: ['astonish', 'dragon-claw', 'night-shade', 'sucker-punch', 'swift', 'u-turn', 'hex', 'solar-beam', 'take-down', 'thunderbolt', 'hyper-beam', 'double-edge', 'fire-blast', 'hydro-pump', 'outrage', 'agility', 'dragon-dance', 'reflect', 'curse', 'flamethrower', 'phantom-force', 'thunder'],
 };
 
 /** The tutor's offer for any species: its line's (an evolved form shares its first form's); none for a species it does not teach. */
@@ -155,6 +156,7 @@ export const FULL_BUILD: Readonly<Record<LineId, readonly MoveId[]>> = {
   piplup: ['aqua-jet', 'hydro-pump', 'swords-dance', 'ice-beam'],
   shinx: ['spark', 'wild-charge', 'charge', 'thunder'],
   axew: ['dragon-claw', 'outrage', 'swords-dance', 'earthquake'],
+  dreepy: ['dragon-darts', 'outrage', 'dragon-dance', 'phantom-force'],
 };
 
 /**
@@ -171,4 +173,5 @@ export const RECOMMENDED_BUILD: Readonly<Record<LineId, readonly MoveId[]>> = {
   piplup: ['knock-off', 'flash-cannon', 'iron-defense', 'surf'],
   shinx: ['ice-fang', 'wild-charge', 'howl', 'snarl'],
   axew: ['dragon-claw', 'outrage', 'dragon-dance', 'earthquake'],
+  dreepy: ['dragon-darts', 'hex', 'dragon-dance', 'flamethrower'],
 };

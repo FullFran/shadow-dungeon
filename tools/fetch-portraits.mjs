@@ -25,7 +25,7 @@ const SPRITE_META = join(ROOT, 'src', 'data', 'sprite-meta.json');
 const REPO = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab';
 
 // Keep in step with PLAYABLE_SPECIES (src/data/species.ts); tests/data/portraits.test.ts fails when one is missing.
-const PLAYABLE = new Set(['mimikyu', 'zorua', 'litwick', 'cubone', 'abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus', 'zoroark', 'lampent', 'chandelure', 'marowak']);
+const PLAYABLE = new Set(['mimikyu', 'zorua', 'litwick', 'cubone', 'abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus', 'zoroark', 'lampent', 'chandelure', 'marowak', 'dreepy', 'drakloak', 'dragapult', 'torchic', 'combusken', 'blaziken', 'rowlet', 'dartrix', 'decidueye']);
 
 // Every other species that speaks (sprite-meta species names): town residents and services, the Sima plea, the tour,
 // the guardians and the Senda characters. tests/data/dialogue-speakers.test.ts fails when a speaker has no portrait.
@@ -33,6 +33,7 @@ const SPEAKERS = new Set([
   'gastly', 'phantump', 'poochyena', 'croagunk', 'foongus', 'hoothoot', 'shroomish', 'skrelp', 'smeargle', 'spinarak', 'venipede',
   'aegislash', 'decidueye', 'dhelmise', 'nihilego',
   'drowzee', 'hypno', 'musharna', 'munna', 'mr-mime', 'weavile', 'froslass', 'manectric', 'absol', 'bisharp', 'salamence', 'dragonite',
+  'golurk', 'cofagrigus', 'flygon', 'kingdra', 'hydreigon', 'tyrantrum',
   'kangaskhan', 'dusknoir', 'banette', 'mismagius', 'houndoom', 'haunter', 'drifblim', 'kecleon', 'mightyena',
 ]);
 // Keys that are not sprite keys but hold a speaker's art: Pumpkaboo's sizes have no portraits, its base form does.

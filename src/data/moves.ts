@@ -54,6 +54,8 @@ export type HitboxDef =
       radius: number;
       lifetimeMs: number;
       boomerang?: boolean;
+      /** Shots fired side by side by one cast (Dragon Darts); 1 when absent. */
+      volley?: number;
       wave?: boolean;
       /** Bends towards the nearest enemy at up to this many degrees per second (Swift). */
       homing?: number;

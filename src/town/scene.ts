@@ -202,7 +202,7 @@ const heldAction = (key: string): TownAction | null => (key.startsWith(PAD_PREFI
 const npcSprite = (species: TownNpc['species']): string => SPRITE_KEYS[species];
 
 /** Floaters bob over the ground. */
-const FLOATERS = new Set<string>(['gastly', 'litwick', 'lampent', 'chandelure', 'hoothoot', 'pumpkabooSmall', 'pumpkabooSuper', 'decidueye']);
+const FLOATERS = new Set<string>(['gastly', 'litwick', 'lampent', 'chandelure', 'hoothoot', 'pumpkabooSmall', 'pumpkabooSuper', 'decidueye', 'dreepy', 'drakloak', 'dragapult']);
 
 type Target = Interactable & ({ kind: 'npc'; npc: TownNpc } | { kind: 'board' } | { kind: 'waystone' } | { kind: 'shrine' } | { kind: 'beacon' } | { kind: 'lore'; point: LorePoint });
 

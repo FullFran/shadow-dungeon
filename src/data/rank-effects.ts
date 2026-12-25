@@ -193,6 +193,10 @@ export const RANK_EFFECTS: Readonly<Record<MoveId, readonly [RankEffect, RankEff
   howl: [buff({ hits: 1 }), ward(0.8, 2000)],
   discharge: [size(1.15), chain(0.5, 100)],
   electroweb: [size(1.15), weaken(0.7, 4000)],
+  // --- Dreepy's line ---
+  'dragon-breath': [crit(0.15), stagger(1.4)],
+  'double-team': [buff({ durationMs: 1000 }), buff({ critChance: 0.1 })],
+  'dragon-darts': [crit(0.15), split(2, 0.3)],
   // --- Tutor: Axew's line ---
   outrage: [ward(0.7, 2000), stagger(1.3)],
   'dragon-dance': [buff({ durationMs: 1000 }), buff({ critChance: 0.1 })],

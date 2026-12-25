@@ -24,8 +24,8 @@ Pattern to copy: the Axew line (`git show --stat 202adedb b25df166 bdb99f65 5c6a
 
 ## Tasks
 
-- [ ] T1 (S1, S3, S4, S7) Sprites, portraits and credits of the nine species. Route: same writer as T2.
-- [ ] T2 (S1-S3, S5-S8) Dreepy line, whole. Route: delegated writer (long-session backstop).
+- [x] T1 (S1, S3, S4, S7) Sprites, portraits and credits of the nine species. Route: same writer as T2.
+- [x] T2 (S1-S3, S5-S8) Dreepy line, whole. Route: delegated writer (long-session backstop).
 - [ ] T3 (S1-S3, S5-S7) Torchic line, whole. Route: delegated writer, after T2 (same shared files).
 - [ ] T4 (S1-S7) Rowlet line, whole. Route: delegated writer, after T3.
 - [ ] T5 Nightmare band and proofs once for all, balance sweep per line, browser check, full gate.
@@ -43,3 +43,6 @@ Pattern to copy: the Axew line (`git show --stat 202adedb b25df166 bdb99f65 5c6a
 
 - L1 2026-12-25, the owner on the 0.17.0 scope with these lines: "me cuadra!", "pues vamos a ello!"; after the altars, told that Dreepy, Torchic and Rowlet come next: "perfecto! si, hazlo!"
 - L2 2026-12-25, read-only map done. Decidueye's id also keys the guardian's behaviour, rooms, cards, witnesses, echo and Zorua's road, hence S4. The lines share about twenty files, so they go one after another, never in parallel. The bosses, stories and rarities of S2 and S6 are the agent's proposal, to be shown to the owner.
+- L3 2026-12-25, Dreepy line and the nine species' art done (this commit). Checks: full suite 6822 passed, build and lore graph OK; live proofs of its shadows and wound 130 passed (writer's run, before the scene and text fixes below, which change no fight). Seen in Chromium: loadout, lake resident, stall, shiny, the two darts, cinematics I and III, the seven fights starting without errors (only Golurk in frame).
+- L4 2026-12-25, parent review fixed: the closing panels of chapters I and III did not match their text (an empty sea, Dragapult before evolving); competitive sources were from memory, now read from data.pkmn.cc (the Dragon Dance set is gen8 OU); a lore citation of Phantump. For T3 and T4: read sources from data.pkmn.cc, and match every panel's scene and figure with its line. Separate commit: gacha lines showed "Disfraz: intacto" on the HUD.
+- L5 2026-12-25, `server/internal/lore/data` is synced at deploy, pending until then. Other lines' opt-in proofs go in T5.

@@ -340,6 +340,8 @@ export const LAGO: WorldMap = {
   ],
   npcs: [
     { id: 'fisher', role: 'fisher', species: 'cubone', x: 24, y: 7, lines: ['world.npc.fisher.1', 'world.npc.fisher.2'], resident: { line: 'cubone', after: ['world.npc.fisher.after.1', 'world.npc.fisher.2'] } },
+    // Dreepy on the shore, drifting towards water it half remembers.
+    { id: 'drifter', role: 'drifter', species: 'dreepy', x: 20, y: 8, lines: ['town.resident.dreepy.1', 'town.resident.dreepy.2'], resident: { line: 'dreepy', after: ['town.resident.dreepy.after.1', 'town.resident.dreepy.after.2'] } },
     // Piplup beside the fisher on the pier, by the only hole down to the water, refusing whatever it is offered.
     { id: 'proud', role: 'proud', species: 'piplup', x: 24, y: 8, lines: ['town.resident.piplup.1', 'town.resident.piplup.2'], resident: { line: 'piplup', after: ['town.resident.piplup.after.1'] } },
     {

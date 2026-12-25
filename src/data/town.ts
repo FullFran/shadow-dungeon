@@ -134,7 +134,7 @@ export interface TownProp {
   y: number;
 }
 
-export type TownNpcRole = 'gacha' | 'shop' | 'items' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee';
+export type TownNpcRole = 'gacha' | 'shop' | 'items' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee' | 'drifter';
 
 /** Species an NPC or a wandering Pokémon can use: any existing sprite (public/sprites). */
 export type NpcSpecies = keyof typeof SPRITE_KEYS;

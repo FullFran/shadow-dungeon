@@ -320,7 +320,7 @@ export function moveWindup(moveId: string): FxCue | null {
 }
 
 /** Shots that keep their own hand-drawn look. */
-export const HAND_DRAWN_SHOTS: ReadonlySet<string> = new Set(['bonemerang']);
+export const HAND_DRAWN_SHOTS: ReadonlySet<string> = new Set(['bonemerang', 'dragon-darts']);
 
 /** Earth Power is not a ball: it bursts out of the ground along its path. */
 export const ERUPTION_MOVES: ReadonlySet<string> = new Set(['earth-power']);

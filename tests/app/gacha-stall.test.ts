@@ -12,7 +12,7 @@ describe('stall info', () => {
     expect(info).toMatchObject({ cost: GACHA.cost, canPull: true, pityLeft: GACHA.hardPity - 3 });
     expect(info.rates).toEqual([
       { rarity: 'common', percent: 85, species: ['piplup', 'shinx'] },
-      { rarity: 'rare', percent: 15, species: ['abra', 'axew'] },
+      { rarity: 'rare', percent: 15, species: ['abra', 'axew', 'dreepy'] },
     ]);
     expect(stallInfo({ ...EMPTY_SAVE, coins: GACHA.cost - 1 }).canPull).toBe(false);
     expect(stallInfo(EMPTY_SAVE).pityLeft).toBe(GACHA.hardPity);

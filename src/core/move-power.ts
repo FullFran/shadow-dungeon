@@ -10,9 +10,12 @@ import type { SlotKind } from '../data/slots';
  * (data/tutor.ts `TIER_BUDGET`), paying with real costs (`costsOf`).
  */
 
-/** Raw damage per ms of a tap (multi-hit counted whole, a boomerang twice); area moves per second of cooldown. */
+/** Hits one cast of a shot can land on one target: a boomerang's two passes, or a volley's shots. */
+const shotsOf = (move: MoveDef): number => (move.hitbox.kind === 'projectile' ? (move.hitbox.volley ?? 1) * (move.hitbox.boomerang ? 2 : 1) : 1);
+
+/** Raw damage per ms of a tap (multi-hit counted whole, a boomerang twice, a volley's shots together); area moves per second of cooldown. */
 export function damageRate(move: MoveDef): number {
-  const total = move.power * (move.multiHit ?? 1) * (move.hitbox.kind === 'projectile' && move.hitbox.boomerang ? 2 : 1);
+  const total = move.power * (move.multiHit ?? 1) * shotsOf(move);
   if (move.slot === 'area') {
     const zone = move.hitbox.kind === 'projectile' && move.hitbox.linger ? Math.ceil(move.hitbox.lifetimeMs / move.hitbox.linger) : 1;
     return (total * zone) / ((move.cooldownMs ?? 1000) / 1000);
@@ -33,7 +36,7 @@ export function effectFactor(move: MoveDef): number {
 }
 
 const ranged = (move: MoveDef) => move.hitbox.kind === 'projectile';
-const multi = (move: MoveDef) => (move.multiHit ?? 1) > 1 || (move.hitbox.kind === 'projectile' && Boolean(move.hitbox.boomerang));
+const multi = (move: MoveDef) => (move.multiHit ?? 1) > 1 || shotsOf(move) > 1;
 const KIT = BASE_MOVE_IDS.map((id) => MOVES[id]);
 
 /** The baseline of `move`: the best original move of its slot and shape (any shape when none matches). */

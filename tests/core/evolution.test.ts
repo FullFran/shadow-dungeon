@@ -20,6 +20,7 @@ const GACHA_LINES: readonly (readonly SpeciesId[])[] = [
   ['piplup', 'prinplup', 'empoleon'],
   ['shinx', 'luxio', 'luxray'],
   ['axew', 'fraxure', 'haxorus'],
+  ['dreepy', 'drakloak', 'dragapult'],
 ];
 /** The starters' canon lines (odd/tasks/roster-parity.md); Mimikyu has none. */
 const STARTER_LINES: readonly (readonly SpeciesId[])[] = [

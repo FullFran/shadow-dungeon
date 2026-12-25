@@ -72,7 +72,7 @@ Prueba del dueño (26-10-2026): en el reto de Litwick, Absorbe Fuego se tragaba 
 
 Para añadir una Senda: un fichero `src/data/story/<línea>.ts` con su estructura, sus jefes (kit) y sus tres caminos, su entrada en `STORY_QUESTS` y en `src/data/story/bosses.ts`, el reto con `senda()` en `src/data/dungeons.ts`, sus cuadros nuevos en `src/adapters/story/` y sus textos. Las pruebas de herida, sombras, caminos y alcance se aplican solas; la de sus sombras necesita su fragmento `tests/sim/story-prove-<línea>.test.ts`.
 
-## Las ocho Sendas
+## Las nueve Sendas
 
 ### Mimikyu: La Senda del Disfraz *(piloto, completa)*
 
@@ -162,7 +162,17 @@ Herida: **Haxorus de Colmillos Rotos**, la rabia de no ser lo bastante grande: g
 - **II. La barranca** (Difícil; camino de las Cuevas): el sitio de la caída. Jefes: Trevenant, *las raíces que no soltaron*, y Garchomp, *el tiburón de la barranca*, rápido como corrían los mayores. Fragmentos: una raíz partida por el esfuerzo, con escamas verdes; la piedra del borde con un arañazo muy corto. Final: Trevenant no lo atrapó, lo salvó; le devuelve la punta de su colmillo.
 - **III. Crecer** (Pesadilla; camino de la Cripta, bajo los braseros): ha dejado de saltar. Jefes: Salamence, *el que quería alas* («duele, pero funciona»), y Dragonite, *el mayor que vuelve a casa*, el único que encontró el camino de vuelta. Fragmentos: el colmillo de un mayor con muescas de cocina; unas huellas grandes que se dan la vuelta a mirar al pequeño. Final: el colmillo crece hacia la luz y sale Haxorus; hace una marca baja «para el siguiente». Phantump: el colmillo no volvió a crecer igual; creció él.
 
-El texto completo está en `src/i18n/es.json` (`story.abra.*`, `story.piplup.*`, `story.shinx.*`, `story.axew.*`, `challenge.<línea>.*`). Las sombras nuevas de estas cuatro líneas: Munna, Drowzee, Mr. Mime, Hypno, Musharna, Glalie, Weavile, Mamoswine, Lanturn (sombra), Froslass, Lapras, Ampharos, Manectric, Absol, Electivire, Umbreon, Druddigon, Bisharp (sombra), Garchomp, Salamence y Dragonite; repiten Nihilego (Abra III, Shinx III) y Trevenant (Axew II) porque la historia los pide, demostrados en esos caminos por `tests/sim/story-prove-reused.test.ts`.
+### Dreepy: La Senda del Mar Viejo *(completa)*
+
+Inspiración: un Pokémon que vivió una vez en un mar muy antiguo y sigue aquí como espectro; los pequeños que Dragapult lleva en los cuernos y lanza, y que esperan su turno para salir disparados; el que los cuida desde que no sabía cuidar. Aquí: Dreepy vivió en un mar que ya no está y no recuerda haber muerto. Tiene miedo de que lanzarlo signifique tirarlo. Vive en la Aldea del Lago Negro, a la orilla.
+
+Herida: **Dragapult del Arco Vacío**, el que lanzó, esperó y acabó creyendo que lo que se lanza no vuelve (Dragón y Fantasma). Cartas: Signo Garra Dragón «Dos que No Vuelven», Signo Infortunio «Lluvia de Ausentes», Signo Golpe Fantasma «Espero en la Orilla», Signo Tinieblas «Que Nadie Me Deje», Signo Pulso Dragón «El Arco Vacío»; supervivencia Signo Cuerpo Puro «No Me Toques»; última palabra «Vuelve». Crece por capítulo como las demás.
+
+- **I. El lanzamiento** (Normal; camino de la Cripta): baja pegado a tu hombro («a mí no me lances»). Jefes: Golurk, *la guardia sin barcos*, construido para guardar lo que ya no zarpa, y Cofagrigus, *el que guarda lo que cierra*, que le ofrece un sitio donde nadie lo tire ni salga nadie. Fragmentos: un cuerno hueco del tamaño de un Dreepy y un cordel cortado. Final: sube a tu mano y la cierra con la cola.
+- **II. El mar viejo** (Difícil; camino de las Cuevas): donde estaba el agua; ya es Drakloak y lleva un pasajero. Jefes: Flygon, *el desierto sobre el mar*, y Kingdra, *la que se quedó en el agua* («entonces no te fuiste. Te perdimos»). Fragmentos: una concha con luz dentro y las marcas de la marea. Final: Drakloak se posa en el fondo seco y prefiere acordarse del agua que de morirse.
+- **III. Volver** (Pesadilla; camino del Pantano): el pasajero pide que lo lance. Jefes: Hydreigon, *el que tira lo que muerde*, y Tyrantrum, *el rey que no se enteró* de que había muerto. Fragmentos: un juguete mordido y dos surcos que dan la curva y regresan. Final: lo lanza, el pequeño vuelve solo y sale Dragapult. Phantump: ya no pregunta si lo vas a tirar, pregunta hasta dónde.
+
+El texto completo está en `src/i18n/es.json` (`story.abra.*`, `story.piplup.*`, `story.shinx.*`, `story.axew.*`, `story.dreepy.*`, `challenge.<línea>.*`). Las sombras nuevas de estas cuatro líneas: Munna, Drowzee, Mr. Mime, Hypno, Musharna, Glalie, Weavile, Mamoswine, Lanturn (sombra), Froslass, Lapras, Ampharos, Manectric, Absol, Electivire, Umbreon, Druddigon, Bisharp (sombra), Garchomp, Salamence y Dragonite; repiten Nihilego (Abra III, Shinx III) y Trevenant (Axew II) porque la historia los pide, demostrados en esos caminos por `tests/sim/story-prove-reused.test.ts`. La de Dreepy añade Golurk, Cofagrigus, Flygon, Kingdra, Hydreigon y Tyrantrum, sin repetir ninguna.
 
 ## Pendiente
 

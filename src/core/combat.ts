@@ -347,46 +347,52 @@ function resolveMelee(state: WorldState, move: MoveDef, action: ActionState, eve
 }
 
 function spawnPlayerProjectile(state: WorldState, move: MoveDef, action: ActionState): WorldState {
-  if (move.hitbox.kind !== 'projectile') return state;
+  const hitbox = move.hitbox;
+  if (hitbox.kind !== 'projectile') return state;
   const charge = chargeOf(move, action.chargeLevel);
   const stats = playerStats(state.player);
-  const radius = move.hitbox.radius * charge.sizeMultiplier * stats.reach;
-  const projectile: ProjectileState = {
-    id: `p${state.nextId}`,
+  const radius = hitbox.radius * charge.sizeMultiplier * stats.reach;
+  const speed = hitbox.speed * charge.speedMultiplier;
+  // A volley (Dragon Darts) leaves as that many shots side by side, each with its own id (and so its own hit claim).
+  const volley = hitbox.volley ?? 1;
+  const side = { x: -action.aimDir.y, y: action.aimDir.x };
+  const shots = Array.from({ length: volley }, (_, i): ProjectileState => ({
+    id: `p${state.nextId + i}`,
     owner: 'player',
     type: move.type,
     attackerTypes: state.player.types,
     power: move.power,
     damageMultiplier: charge.damageMultiplier * moveMultiplier(stats, move, action, state.player.moveRanks),
-    pos: add(state.player.pos, scale(action.aimDir, PLAYER.radius + radius)),
-    vel: scale(action.aimDir, move.hitbox.speed * charge.speedMultiplier),
+    pos: add(add(state.player.pos, scale(action.aimDir, PLAYER.radius + radius)), scale(side, (i - (volley - 1) / 2) * radius * 2)),
+    vel: scale(action.aimDir, speed),
     radius,
-    remainingMs: move.hitbox.lifetimeMs,
+    remainingMs: hitbox.lifetimeMs,
     hitstunMs: move.hitstunMs,
     knockback: move.knockback,
     hitIds: [],
     ...(move.bonus ? { bonus: move.bonus } : {}),
-    ...(move.hitbox.boomerang ? { returnAtMs: move.hitbox.lifetimeMs / 2, pierce: true } : {}),
-    ...(move.hitbox.wave ? { pierce: true, wave: true } : {}),
+    ...(hitbox.boomerang ? { returnAtMs: hitbox.lifetimeMs / 2, pierce: true } : {}),
+    ...(hitbox.wave ? { pierce: true, wave: true } : {}),
     // A zone never moves on nor turns back: it pierces like a wave and re-arms on its period.
-    ...(move.hitbox.linger ? { pierce: true, wave: true, linger: move.hitbox.linger, lingerMs: move.hitbox.linger } : {}),
-    ...(move.hitbox.homing ? { homing: move.hitbox.homing } : {}),
+    ...(hitbox.linger ? { pierce: true, wave: true, linger: hitbox.linger, lingerMs: hitbox.linger } : {}),
+    ...(hitbox.homing ? { homing: hitbox.homing } : {}),
     ...withEffects(move),
     // Rank effects: a shot that splits on impact, a boomerang thrown out again.
-    ...(move.split && !move.hitbox.wave && !move.hitbox.boomerang && !move.hitbox.linger ? { split: move.split } : {}),
-    ...(move.rethrow && move.hitbox.boomerang ? { rethrow: { left: move.rethrow.times, share: move.rethrow.share, lifetimeMs: move.hitbox.lifetimeMs, dir: action.aimDir } } : {}),
+    ...(move.split && !hitbox.wave && !hitbox.boomerang && !hitbox.linger ? { split: move.split } : {}),
+    ...(move.rethrow && hitbox.boomerang ? { rethrow: { left: move.rethrow.times, share: move.rethrow.share, lifetimeMs: hitbox.lifetimeMs, dir: action.aimDir } } : {}),
     moveId: move.id,
-  };
-  let next: WorldState = { ...state, nextId: state.nextId + 1, projectiles: [...state.projectiles, projectile] };
+  }));
+  const projectile = shots[0]!;
+  let next: WorldState = { ...state, nextId: state.nextId + volley, projectiles: [...state.projectiles, ...shots] };
   // A wave with a `line` zone leaves it along its path, each part armed as the wave goes by.
-  if (move.zone?.at === 'line' && move.hitbox.wave) {
-    const reach = (move.hitbox.speed * charge.speedMultiplier * move.hitbox.lifetimeMs) / 1000;
+  if (move.zone?.at === 'line' && hitbox.wave) {
+    const reach = (speed * hitbox.lifetimeMs) / 1000;
     const parts = Math.max(1, Math.floor(reach / (move.zone.radius * 2)));
     for (let i = 0; i < parts; i++) {
       const d = (reach * (i + 0.5)) / parts;
       const at = add(projectile.pos, scale(action.aimDir, d));
       if (!insideArena(next, at)) break;
-      next = zoneProjectile(next, move.zone, at, { type: move.type, multiplier: projectile.damageMultiplier, moveId: move.id }, (move.zone.delayMs ?? 0) + (d / (move.hitbox.speed * charge.speedMultiplier)) * 1000);
+      next = zoneProjectile(next, move.zone, at, { type: move.type, multiplier: projectile.damageMultiplier, moveId: move.id }, (move.zone.delayMs ?? 0) + (d / speed) * 1000);
     }
   }
   return next;

@@ -28,7 +28,7 @@ export const TYPE_CHART: Record<PokemonType, Partial<Record<PokemonType, number>
   // Psychic and Ice: only player moves (the tutor's, the gacha lines'); no enemy has them yet.
   psychic: { fighting: 2, poison: 2, steel: 0.5, psychic: 0.5, dark: 0 },
   ice: { grass: 2, ground: 2, flying: 2, fire: 0.5, water: 0.5, ice: 0.5, steel: 0.5, dragon: 2 },
-  // Dragon: Axew's line (data/line-moves.ts); no enemy has it yet.
+  // Dragon: Axew's and Dreepy's lines (data/line-moves.ts) and the Sendas' dragon shadows.
   dragon: { dragon: 2, steel: 0.5, fairy: 0 },
 };
 

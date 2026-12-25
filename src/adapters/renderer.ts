@@ -23,7 +23,7 @@ import { fogRadiusTiles } from '../core/fog';
 import { DIVE_LOCK_MS, rainSafeLane, stitchSources } from '../core/archer';
 import { shadowGapX } from '../core/boss';
 import { MOVES, type MoveId } from '../data/moves';
-import { SPRITES } from '../data/sprites';
+import { SPRITE_KEYS, SPRITES } from '../data/sprites';
 import { TUNING } from '../data/tuning';
 import { t } from '../i18n';
 import { collapseFront, type CollapseState } from '../core/collapse';
@@ -1637,6 +1637,17 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
     return fx.drawLoop(ctx, cue, { x: pos.x, y: pos.y - 6, placement: 'aim', angle: Math.atan2(p.vel?.y ?? 0, p.vel?.x ?? 1), fitHeight: height }, timeMs);
   }
 
+  /** A Dragon Darts shot is a little Dreepy flying along its path, once its sheet is in. */
+  function dartShot(p: DrawnProjectile, pos: Vec2, timeMs: number): boolean {
+    if (p.moveId !== 'dragon-darts') return false;
+    const sprite = SPRITE_KEYS.dreepy;
+    const meta = SPRITES.sprites[sprite]?.anims.Walk;
+    if (!meta || resolveAnimSheet(sheets, sprite, 'Walk').kind !== 'sheet') return false;
+    const row = Math.min(directionRow(p.vel ?? { x: 0, y: 1 }), meta.rows - 1);
+    drawSprite({ sprite, anim: 'Walk', frame: frameAtTime(meta.durations, timeMs, true), row }, { x: pos.x, y: pos.y - 2 }, 1, 0.7);
+    return true;
+  }
+
   /** Projectiles are drawn in their move type's colours (move-vfx.ts). */
   function projectile(p: DrawnProjectile, pos: Vec2, timeMs: number): Drawable {
     return {
@@ -1644,7 +1655,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
       y: p.zone ? pos.y - p.radius : pos.y,
       draw: () => {
         if (!p.zone) shadow({ x: pos.x, y: pos.y + 10 }, p.radius * 0.8);
-        if (!bakedShot(p, pos, timeMs)) drawProjectileVfx(ctx, p, pos, timeMs);
+        if (!dartShot(p, pos, timeMs) && !bakedShot(p, pos, timeMs)) drawProjectileVfx(ctx, p, pos, timeMs);
       },
     };
   }

@@ -9,6 +9,7 @@ import { ABRA_QUEST } from './story/abra';
 import { PIPLUP_QUEST } from './story/piplup';
 import { SHINX_QUEST } from './story/shinx';
 import { AXEW_QUEST } from './story/axew';
+import { DREEPY_QUEST } from './story/dreepy';
 
 /**
  * The Sendas (docs/story-quests.md): each line's challenge as a story in
@@ -52,6 +53,10 @@ export type StoryScene =
   | 'cave'
   | 'storm'
   | 'wall'
+  // Dreepy's (adapters/story/dreepy-scenes.ts): the old sea with its light from above, the dry sea bed, and the flight of a launch.
+  | 'sea'
+  | 'seabed'
+  | 'launch'
   // Axew's (adapters/story/axew-scenes.ts): a tusk regrowing through a crack of light, the old clawed tree, the burning sky.
   | 'crack'
   | 'tree'
@@ -123,6 +128,7 @@ export const STORY_QUESTS: Partial<Record<ChallengeLine, StoryQuest>> = {
   piplup: PIPLUP_QUEST,
   shinx: SHINX_QUEST,
   axew: AXEW_QUEST,
+  dreepy: DREEPY_QUEST,
 };
 
 /** The Senda of a line, if it has one. */

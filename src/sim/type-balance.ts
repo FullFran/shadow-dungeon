@@ -3,12 +3,12 @@ import { CHALLENGES, guardianOf } from '../data/dungeons';
 import type { Difficulty } from '../data/difficulty';
 import { MOVES, type MoveDef, type MoveId } from '../data/moves';
 import type { RoomId } from '../data/rooms';
-import { SPECIES, type SpeciesId } from '../data/species';
+import { isStarter, PLAYABLE_SPECIES, SPECIES, STARTER_SPECIES, type SpeciesId } from '../data/species';
 import { TUNING } from '../data/tuning';
 import { PLAYER_HIT_LEVELS, type PokemonType, type TypeLevels } from '../data/types';
 import { levelEffectiveness } from '../core/damage';
 import { cardFloorShare } from '../core/cards';
-import { stageBonus } from '../core/evolution';
+import { evolutionOf, lineOf, stageBonus } from '../core/evolution';
 import { expectedLevel } from '../core/fairness';
 import { damageRate, effectFactor, extraShare } from '../core/move-power';
 import { levelDamage } from '../core/progression';
@@ -73,19 +73,19 @@ export interface StudyEntry {
   final: boolean;
 }
 
+const entry = (species: SpeciesId, final: boolean): StudyEntry => ({ label: species, species, awakened: 0, final });
+/** The last form of the line `species` starts (itself for a species that does not evolve). */
+const finalForm = (species: SpeciesId): SpeciesId => {
+  const next = evolutionOf(species);
+  return next ? finalForm(next.to) : species;
+};
+
+/** The starters, Mimikyu awakened, then every line's final form: the starters' first, then the other lines'. */
 export const STUDY_ENTRIES: readonly StudyEntry[] = [
-  { label: 'mimikyu', species: 'mimikyu', awakened: 0, final: false },
-  { label: 'zorua', species: 'zorua', awakened: 0, final: false },
-  { label: 'litwick', species: 'litwick', awakened: 0, final: false },
-  { label: 'cubone', species: 'cubone', awakened: 0, final: false },
+  ...STARTER_SPECIES.map((id) => entry(id, false)),
   { label: 'mimikyu (awakened)', species: 'mimikyu', awakened: 2, final: true },
-  { label: 'zoroark', species: 'zoroark', awakened: 0, final: true },
-  { label: 'chandelure', species: 'chandelure', awakened: 0, final: true },
-  { label: 'marowak', species: 'marowak', awakened: 0, final: true },
-  { label: 'alakazam', species: 'alakazam', awakened: 0, final: true },
-  { label: 'empoleon', species: 'empoleon', awakened: 0, final: true },
-  { label: 'luxray', species: 'luxray', awakened: 0, final: true },
-  { label: 'haxorus', species: 'haxorus', awakened: 0, final: true },
+  ...STARTER_SPECIES.filter((id) => evolutionOf(id)).map((id) => entry(finalForm(id), true)),
+  ...PLAYABLE_SPECIES.filter((id) => !isStarter(id) && !evolutionOf(id) && !(STARTER_SPECIES as readonly SpeciesId[]).includes(lineOf(id))).map((id) => entry(id, true)),
 ];
 
 /** The Sendas' wounds (as tests/sim/wound-prove.test.ts finds them): a challenge whose last arena holds a `-wound` species. */

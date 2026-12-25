@@ -103,6 +103,9 @@ export type SpeciesId =
   | 'axew'
   | 'fraxure'
   | 'haxorus'
+  | 'dreepy'
+  | 'drakloak'
+  | 'dragapult'
   // The starters' evolved forms (data/player-evolutions.ts): playable once evolved.
   | 'zoroark'
   | 'lampent'
@@ -137,6 +140,7 @@ const ABRA: readonly MoveId[] = ['swift', 'psychic', 'calm-mind', 'dazzling-glea
 const PIPLUP: readonly MoveId[] = ['water-gun', 'bubble-beam', 'swords-dance', 'surf'];
 const SHINX: readonly MoveId[] = ['spark', 'thunderbolt', 'agility', 'snarl'];
 const AXEW: readonly MoveId[] = ['dragon-claw', 'dragon-pulse', 'swords-dance', 'earthquake'];
+const DREEPY: readonly MoveId[] = ['dragon-breath', 'shadow-ball', 'double-team', 'surf'];
 
 /**
  * A form of a gacha line: its sprite has its own name; its movepool is its
@@ -327,6 +331,9 @@ export const SPECIES: Record<SpeciesId, SpeciesDef> = {
   axew: lineForm('axew', ['dragon'], 100, 1, AXEW, 'axew'),
   fraxure: lineForm('fraxure', ['dragon'], 100, 1, [...AXEW, 'x-scissor'], 'axew'),
   haxorus: lineForm('haxorus', ['dragon'], 100, 1, [...AXEW, 'x-scissor', 'brick-break'], 'axew'),
+  dreepy: lineForm('dreepy', ['dragon', 'ghost'], 95, 1.05, DREEPY, 'dreepy'),
+  drakloak: lineForm('drakloak', ['dragon', 'ghost'], 95, 1.05, [...DREEPY, 'dragon-pulse'], 'dreepy'),
+  dragapult: lineForm('dragapult', ['dragon', 'ghost'], 95, 1.05, [...DREEPY, 'dragon-pulse', 'dragon-darts'], 'dreepy'),
   // The starters' evolved forms (odd/tasks/roster-parity.md): the starter's kit, its stage moves, then its tutor offer.
   zoroark: starterForm('zorua', 'zoroark', ['night-slash']),
   lampent: starterForm('litwick', 'lampent', ['lash-out']),
@@ -357,7 +364,7 @@ export const STARTER_SPECIES: readonly StarterId[] = ['mimikyu', 'zorua', 'litwi
  */
 export const PLAYABLE_SPECIES: readonly SpeciesId[] = [
   ...STARTER_SPECIES,
-  ...(['abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus'] as const),
+  ...(['abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus', 'dreepy', 'drakloak', 'dragapult'] as const),
   // The starters' evolved forms (odd/tasks/roster-parity.md): playable once a starter evolves.
   ...(['zoroark', 'lampent', 'chandelure', 'marowak'] as const),
 ];

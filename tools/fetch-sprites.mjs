@@ -107,7 +107,7 @@ const TARGETS = [
   { dex: '0198', form: '0000', species: 'murkrow', formName: 'base' },
   { dex: '0707', form: '0000', species: 'klefki', formName: 'base' },
   // Evolved forms of the regulars (AnimData.xml 2026-10-26: all have native Idle, Walk, Attack, Shoot, Charge and Hurt;
-  // Golurk and Grimmsnarl left out, their Shoot is a copy of another sheet).
+  // Golurk, until a Senda needed it, and Grimmsnarl left out: their Shoot is a copy of another sheet).
   { dex: '0262', form: '0000', species: 'mightyena', formName: 'base' },
   { dex: '0093', form: '0000', species: 'haunter', formName: 'base' },
   { dex: '0094', form: '0000', species: 'gengar', formName: 'base' },
@@ -185,16 +185,33 @@ const TARGETS = [
   { dex: '0445', form: '0000', species: 'garchomp', formName: 'base' },
   { dex: '0373', form: '0000', species: 'salamence', formName: 'base' },
   { dex: '0149', form: '0000', species: 'dragonite', formName: 'base' },
+  // Dreepy's, Torchic's and Rowlet's lines (odd/tasks/roster-lines.md); Decidueye's sheet is already listed above.
+  { dex: '0885', form: '0000', species: 'dreepy', formName: 'base' },
+  { dex: '0886', form: '0000', species: 'drakloak', formName: 'base' },
+  { dex: '0887', form: '0000', species: 'dragapult', formName: 'base' },
+  { dex: '0255', form: '0000', species: 'torchic', formName: 'base' },
+  { dex: '0256', form: '0000', species: 'combusken', formName: 'base' },
+  { dex: '0257', form: '0000', species: 'blaziken', formName: 'base' },
+  { dex: '0722', form: '0000', species: 'rowlet', formName: 'base' },
+  { dex: '0723', form: '0000', species: 'dartrix', formName: 'base' },
+  // Dreepy's Senda's shadows (docs/story-quests.md; AnimData 2026-12-25: Golurk's Shoot is a copy of its SpAttack sheet, which plays fine).
+  { dex: '0623', form: '0000', species: 'golurk', formName: 'base' },
+  { dex: '0563', form: '0000', species: 'cofagrigus', formName: 'base' },
+  { dex: '0330', form: '0000', species: 'flygon', formName: 'base' },
+  { dex: '0230', form: '0000', species: 'kingdra', formName: 'base' },
+  { dex: '0635', form: '0000', species: 'hydreigon', formName: 'base' },
+  { dex: '0697', form: '0000', species: 'tyrantrum', formName: 'base' },
 ];
 
 // Every playable sprite also has a shiny (odd/tasks/shiny-echo.md; AnimData 2026-10-26: all 21 have
 // Idle, Walk, Attack, Shoot, Charge and Hurt). Busted Mimikyu is a playable sheet too.
-const PLAYABLE = new Set(['mimikyu', 'zorua', 'litwick', 'cubone', 'abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus', 'zoroark', 'lampent', 'chandelure', 'marowak']);
+const PLAYABLE = new Set(['mimikyu', 'zorua', 'litwick', 'cubone', 'abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus', 'zoroark', 'lampent', 'chandelure', 'marowak', 'dreepy', 'drakloak', 'dragapult', 'torchic', 'combusken', 'blaziken', 'rowlet', 'dartrix', 'decidueye']);
 const SHINY_TARGETS = TARGETS.filter((t) => PLAYABLE.has(t.species)).map((t) => ({ ...t, shiny: '0001', formName: `${t.formName}-shiny` }));
 
 // The species with female art (odd/tasks/pokemon-gender.md; verified in SpriteCollab 2026-10-30, normal and shiny;
-// Alakazam's folder 404s). Keep it in step with FEMALE_ART in src/core/gender.ts (tests/data/female-sprites.test.ts).
-const FEMALE_ART = new Set(['shinx', 'luxio', 'luxray']);
+// Alakazam's folder 404s;
+// Combusken and Blaziken have it, Torchic does not). Keep it in step with FEMALE_ART in src/core/gender.ts (tests/data/female-sprites.test.ts).
+const FEMALE_ART = new Set(['shinx', 'luxio', 'luxray', 'combusken', 'blaziken']);
 const FEMALE_TARGETS = TARGETS.filter((t) => FEMALE_ART.has(t.species)).flatMap((t) => [
   { ...t, female: '0002', formName: `${t.formName}-female` },
   { ...t, shiny: '0001', female: '0002', formName: `${t.formName}-female-shiny` },
