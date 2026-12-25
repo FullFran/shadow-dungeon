@@ -1,11 +1,15 @@
+import { BOON_MECHANICS, BOONS } from '../data/boons';
 import { MOVES, type BuffDef, type HitboxDef, type MoveDef, type MoveId, type ZoneDef } from '../data/moves';
 import { RANK_EFFECTS, type RankEffect } from '../data/rank-effects';
 import { MAX_RANK } from '../data/tutor';
+import { boonChanges, holdsBoon, type HeldBoon } from './boons';
 import { onBossDamaged } from './boss';
+import { playerStats } from './items';
+import { TUNING } from '../data/tuning';
 import { cardHpFloor } from './cards';
 import type { EnemyState, GameEvent, HitEffects, PlayerState, ProjectileState, WorldState } from './state';
 import { enemyTimeScale } from './time';
-import { scale, vec, type Vec2 } from './vec';
+import { distance, length, normalize, scale, sub, vec, type Vec2 } from './vec';
 
 /**
  * The tutor's rank effects (odd/tasks/move-progression.md T2), pure. A
@@ -95,8 +99,41 @@ export function rankedMove(id: MoveId, rank: number | undefined): MoveDef {
   return ranked;
 }
 
-/** The player's version of a move: with its Mejoras (PlayerState.moveRanks). */
-export const playerMove = (player: Pick<PlayerState, 'moveRanks'>, id: MoveId): MoveDef => rankedMove(id, player.moveRanks?.[id]);
+/**
+ * What a boon adds (odd/tasks/altar-boons.md S3) is marked `boon` in the
+ * zone, chain or split it creates, so that what those spawn is known as a
+ * boon's own hit and triggers no other boon.
+ */
+const boonMade = (part: object | undefined): boolean => part !== undefined && 'boon' in part;
+
+/** `move` with one slot boon folded in; the very same move when the boon would not change it. */
+function applyBoon(move: MoveDef, held: HeldBoon): MoveDef {
+  const def = BOONS[held.id];
+  if (!('effect' in def) || !held.slot || !def.slots.includes(held.slot) || !boonChanges(move, def)) return move;
+  const next = applyRankEffect(move, def.effect);
+  const mark = <T extends object>(part: T): T & { boon: true } => ({ ...part, boon: true });
+  if (def.effect.kind === 'zone') return { ...next, zone: mark(next.zone!) };
+  if (def.effect.kind === 'chain') return { ...next, chain: mark(next.chain!) };
+  if (def.effect.kind === 'split') return { ...next, split: mark(next.split!) };
+  return next;
+}
+
+/**
+ * The player's version of a move: with its Mejoras (PlayerState.moveRanks),
+ * then the altar boons of the slot the move sits in (the slot layout: a
+ * move's own slot kind). No boon that applies: the ranked move itself.
+ */
+export function playerMove(player: Pick<PlayerState, 'moveRanks' | 'boons'>, id: MoveId): MoveDef {
+  const ranked = rankedMove(id, player.moveRanks?.[id]);
+  const own = player.boons?.filter((b) => b.slot === ranked.slot);
+  if (!own || own.length === 0) return ranked;
+  const key = `${id}:${Math.floor(player.moveRanks?.[id] ?? 0)}:${own.map((b) => b.id).join('+')}`;
+  const known = cache.get(key);
+  if (known) return known;
+  const booned = own.reduce(applyBoon, ranked);
+  cache.set(key, booned);
+  return booned;
+}
 
 /** The rank effects a move's hits carry (only the fields it has). */
 export function rankHitEffects(move: MoveDef): HitEffects {
@@ -116,7 +153,7 @@ export function childEffects(effects: HitEffects | undefined): HitEffects | unde
 }
 
 /** A player zone at `pos` (core/combat.ts moves it and resolves its hits like any player projectile). */
-export function zoneProjectile(state: WorldState, zone: ZoneDef, pos: Vec2, from: { type: MoveDef['type']; multiplier: number; moveId: MoveId }, delayMs = zone.delayMs ?? 0): WorldState {
+export function zoneProjectile(state: WorldState, zone: ZoneDef, pos: Vec2, from: { type: MoveDef['type']; multiplier: number; moveId?: MoveId }, delayMs = zone.delayMs ?? 0): WorldState {
   const projectile: ProjectileState = {
     id: `p${state.nextId}`,
     owner: 'player',
@@ -137,7 +174,8 @@ export function zoneProjectile(state: WorldState, zone: ZoneDef, pos: Vec2, from
     ...(delayMs > 0 ? { armMs: delayMs } : {}),
     ...(zone.every ? { linger: zone.every, lingerMs: zone.every } : {}),
     ...(zone.dot ? { effects: { dot: zone.dot } } : {}),
-    moveId: from.moveId,
+    ...(from.moveId ? { moveId: from.moveId } : {}),
+    ...(boonMade(zone) ? { boon: true as const } : {}),
   };
   return { ...state, nextId: state.nextId + 1, projectiles: [...state.projectiles, projectile] };
 }
@@ -169,10 +207,63 @@ export function splitShots(state: WorldState, p: ProjectileState, pos: Vec2, dir
       ...(childEffects(p.effects) ? { effects: childEffects(p.effects)! } : {}),
       ...(p.moveId ? { moveId: p.moveId } : {}),
       secondary: true,
+      ...(p.boon || boonMade(p.split) ? { boon: true as const } : {}),
     };
     current = { ...current, nextId: current.nextId + 1, projectiles: [...current.projectiles, child] };
   }
   return current;
+}
+
+/** A boon's zone at `pos`: the player's first type, the player's damage (no move behind it). */
+function boonZone(state: WorldState, zone: ZoneDef, pos: Vec2, type: MoveDef['type'], moveId?: MoveId): WorldState {
+  return zoneProjectile(state, { ...zone, boon: true } as ZoneDef, pos, { type, multiplier: playerStats(state.player).damage, ...(moveId ? { moveId } : {}) });
+}
+
+/** Detonation: the ring a defeated enemy bursts into. */
+export function detonate(state: WorldState, pos: Vec2): WorldState {
+  if (!holdsBoon(state.player, 'detonation')) return state;
+  return boonZone(state, BOON_MECHANICS.detonation.zone, pos, state.player.types[0] ?? 'normal');
+}
+
+/** Ember trail: the running roll drops a burning patch every third of its length. */
+export function emberTrail(state: WorldState, dtMs: number): WorldState {
+  const { roll } = state.player;
+  if (!roll || !holdsBoon(state.player, 'ember-trail')) return state;
+  const every = TUNING.roll.durationMs / BOON_MECHANICS.trail.patches;
+  if (Math.ceil(roll.elapsedMs / every) <= Math.ceil((roll.elapsedMs - dtMs) / every)) return state;
+  return boonZone(state, BOON_MECHANICS.trail.zone, state.player.pos, 'fire', 'ember');
+}
+
+/**
+ * Phantom riposte: a perfect dodge fires one homing shot of the player's type
+ * at the nearest living enemy, once per roll (`PlayerState.riposted`, cleared
+ * as the next roll starts).
+ */
+export function riposte(state: WorldState): WorldState {
+  const { player } = state;
+  if (!holdsBoon(player, 'phantom-riposte') || player.riposted) return state;
+  const { power, speed, radius, lifetimeMs, homing } = BOON_MECHANICS.riposte;
+  const target = state.enemies.filter((e) => e.alive).reduce<Vec2 | null>((best, e) => (best === null || distance(e.pos, player.pos) < distance(best, player.pos) ? e.pos : best), null);
+  const toward = target ? normalize(sub(target, player.pos)) : player.facing;
+  const dir = length(toward) > 0 ? toward : player.facing;
+  const shot: ProjectileState = {
+    id: `p${state.nextId}`,
+    owner: 'player',
+    type: player.types[0] ?? 'normal',
+    attackerTypes: player.types,
+    power,
+    damageMultiplier: playerStats(player).damage,
+    pos: player.pos,
+    vel: scale(dir, speed),
+    radius,
+    remainingMs: lifetimeMs,
+    hitstunMs: 0,
+    knockback: 0,
+    hitIds: [],
+    homing,
+    boon: true,
+  };
+  return { ...state, nextId: state.nextId + 1, projectiles: [...state.projectiles, shot], player: { ...player, riposted: true } };
 }
 
 /** After a landed hit of `damage` on a survivor: a mark (if none is pending) and a weakening. */

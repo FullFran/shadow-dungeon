@@ -9,7 +9,7 @@ import { absorbsFire, armorCovers, breakIllusion } from './passives';
 import { classifyHit } from './player';
 import type { GameEvent, IncomingHit, WorldState } from './state';
 import { buffDamageTaken } from './boosts';
-import { moveIframes, wardDamageTaken } from './rank-effects';
+import { moveIframes, riposte, wardDamageTaken } from './rank-effects';
 import { DAMAGE_TAKEN_FLOOR } from '../data/rank-effects';
 
 const PERFECT = TUNING.perfectDodge;
@@ -70,14 +70,13 @@ export function landHitOnPlayer(
     events.push({ type: 'perfectDodge' });
     const fire = absorbsFire(player, hit);
     if (fire) events.push({ type: 'passiveTriggered', passive: 'flash-fire' });
-    return {
-      outcome,
-      state: {
-        ...state,
-        slowMoMs: PERFECT.slowMoDurationMs,
-        player: { ...player, nextHitBuff: { multiplier: PERFECT.damageMultiplier, remainingMs: PERFECT.buffDurationMs }, ...(fire ? { flashFire: true } : {}) },
-      },
+    const rewarded: WorldState = {
+      ...state,
+      slowMoMs: PERFECT.slowMoDurationMs,
+      player: { ...player, nextHitBuff: { multiplier: PERFECT.damageMultiplier, remainingMs: PERFECT.buffDurationMs }, ...(fire ? { flashFire: true } : {}) },
     };
+    // Phantom riposte (an altar boon) answers the dodge with a shot.
+    return { outcome, state: riposte(rewarded) };
   }
   if (hit.damage > 0 && absorbsFire(player, hit)) {
     events.push({ type: 'passiveTriggered', passive: 'flash-fire' });

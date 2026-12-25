@@ -18,6 +18,7 @@ import { placePools } from './toxic';
 import type { Floor } from './dungeon';
 import { chooseGate, gateShut, placeGate } from './gates';
 import type { SimaEventKind } from '../data/sima';
+import type { Difficulty } from '../data/difficulty';
 import { tierHealing, worldDifficulty } from './difficulty';
 import { expectedLevel } from './fairness';
 import { floorEventPool, floorEventRules, generatedFloor, holdsWaveRoom } from './floor-spawns';
@@ -275,16 +276,22 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
   const pooled = dungeonOf(run).toxicPools ? { ...placed, pools: placePools(floor, seed) } : placed;
   // The floor's gate, if any (core/gates.ts): at most one, never on floor 1 or an urgent floor.
   const drawnGate = chooseGate(run.seed, run.floor, run.kind, dungeonOf(run).gates);
-  // The floor's event, if it has one (sima-events.ts); a wave gate is its wave room.
   const rules = floorEventRules(dungeonOf(run));
-  const rolled = rules ? chooseSimaEvent(seed, run.floor, floor, run.kind, rules, tier) : null;
-  const event = drawnGate === 'waves' && rules ? waveRoomOf(floor, rolled) : rolled;
+  const event = floorEventOf(run, floor, tier);
   const withEvent = event && rules ? placeSimaEvent(pooled, event, floor, seed, run.floor, rules, floorEventPool(dungeonOf(run), run.floor, tier), tier) : pooled;
   // Outside the Sima the event names its dungeon: the step and the HUD follow that dungeon's rules.
   const evented = withEvent.simaEvent && !endless ? { ...withEvent, simaEvent: { ...withEvent.simaEvent, dungeon: run.dungeon } } : withEvent;
   // The hunter already pushes (no gate then); a key gate beside a wave room becomes a seal (their doors must not mix).
   const gate = event?.kind === 'hunter' ? null : drawnGate === 'key' && event?.kind === 'waves' ? 'seal' : drawnGate;
   return gate ? placeGate(evented, gate, floor) : evented;
+}
+
+/** The event of a generated floor `floor` of the run, if it has one (sima-events.ts): its kind and room; a wave gate is its wave room. */
+export function floorEventOf(run: RunState, floor: Floor, tier: Difficulty): { kind: SimaEventKind; room: number } | null {
+  const rules = floorEventRules(dungeonOf(run));
+  if (!rules) return null;
+  const rolled = chooseSimaEvent(floorSeed(run.seed, run.floor), run.floor, floor, run.kind, rules, tier);
+  return chooseGate(run.seed, run.floor, run.kind, dungeonOf(run).gates) === 'waves' ? waveRoomOf(floor, rolled) : rolled;
 }
 
 /** Loads `run`'s current floor into `world` with no heal (the boss shrine's arenas, core/shrine.ts). */

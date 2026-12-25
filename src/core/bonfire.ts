@@ -61,3 +61,14 @@ export function bonfireReturn(snapshot: RunState, now: RunState): RunState {
   if (!dungeonOf(snapshot).endless || now.clockMs === undefined) return snapshot;
   return { ...snapshot, clockMs: now.clockMs, graceMs: now.graceMs ?? 0 };
 }
+
+/**
+ * The world gone back to (a bonfire return, a floor restart) with the altar
+ * boons held by the one left behind: a picked boon is kept, and since each
+ * remembers its floor, its altar never gives a second pick
+ * (odd/tasks/altar-boons.md S7).
+ */
+export function carryBoons(target: WorldState, left: Pick<WorldState, 'player'>): WorldState {
+  const { boons } = left.player;
+  return !boons || boons === target.player.boons ? target : { ...target, player: { ...target.player, boons } };
+}

@@ -1,3 +1,4 @@
+import type { HeldBoon } from './boons';
 import type { ConsumableId } from '../data/consumables';
 import type { ShotKin } from './kinematics';
 import type { Difficulty, EliteTrait } from '../data/difficulty';
@@ -195,6 +196,10 @@ export interface PlayerState {
   buff?: ActiveBuff;
   /** Mejoras bought at the move tutor (core/tutor.ts): rank per original move, fixed for the run; absent = none. */
   moveRanks?: Readonly<Partial<Record<MoveId, number>>>;
+  /** The run's altar boons (core/boons.ts); absent until the first one. Local to this peer: never travels. */
+  boons?: readonly HeldBoon[];
+  /** Phantom riposte already answered this roll (set only with that boon; cleared as the next roll starts). */
+  riposted?: boolean;
   /** An evolved gacha form's damage multiplier (core/evolution.ts `stageBonus`), fixed for the run; absent = 1. */
   stageDamage?: number;
   /**
@@ -436,6 +441,8 @@ export interface ProjectileState {
   rethrow?: { left: number; share: number; lifetimeMs: number; dir: Vec2 };
   /** A rank effect's spawned shot (a split shard, a boomerang thrown again): not a direct hit (no Shell Bell heal). */
   secondary?: true;
+  /** An altar boon's own hit (core/boons.ts): it triggers no other boon. Never travels. */
+  boon?: true;
 }
 
 /** What a player's hit does beyond its damage (data/moves.ts `MoveDef`). */
@@ -448,7 +455,7 @@ export interface HitEffects {
   dotChance?: number;
   mark?: { share: number; delayMs: number };
   weaken?: { factor: number; durationMs: number };
-  chain?: { share: number; range: number };
+  chain?: { share: number; range: number; boon?: true };
   zone?: ZoneDef;
 }
 

@@ -68,7 +68,9 @@ function tryStartRoll(player: PlayerState, moveDir: Vec2, neutralDir: Vec2, even
   const held = length(moveDir) > 0;
   const dir = held ? moveDir : neutralDir;
   // A neutral roll remembers its start, so a direction pressed just after still redirects all of it.
-  return { ...spendStamina(player, cost), roll: { elapsedMs: 0, dir, ...(held ? {} : { from: player.pos }) }, facing: dir };
+  // A new roll may answer with a phantom riposte again (core/rank-effects.ts `riposte`).
+  const { riposted: _answered, ...fresh } = player;
+  return { ...spendStamina(fresh, cost), roll: { elapsedMs: 0, dir, ...(held ? {} : { from: player.pos }) }, facing: dir };
 }
 
 /**

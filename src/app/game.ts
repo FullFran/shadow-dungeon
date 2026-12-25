@@ -39,7 +39,7 @@ import type { SimaSceneInfo } from './sima-cinematic';
 import { isHeraldFloor } from '../data/endless';
 import { ROOMS } from '../data/rooms';
 import { ENDLESS } from '../data/endless';
-import { bonfireFloor, bonfireLights, bonfireReturn, bonfireSnapshot, bonfireSpot, respawnsLeft } from '../core/bonfire';
+import { bonfireFloor, bonfireLights, bonfireReturn, bonfireSnapshot, bonfireSpot, carryBoons, respawnsLeft } from '../core/bonfire';
 import { nextSpectate, spectateTarget, type Watchable } from './spectate';
 import { defeatTellsGuests, faintedHintKey, wipeAction } from './wipe';
 import { reviveAvailable } from '../core/revive';
@@ -1090,7 +1090,8 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     bossPicks = picksAfterReturn(bossPicks, back.run.floor);
     // Those floors' events come again too: the end screen lists each once.
     simaLog.splice(0, simaLog.length, ...simaLog.filter((r) => r.floor < back.run.floor));
-    world = { ...back.world, lock: configureLock(back.world.lock, lockSettings) };
+    // The altar boons picked since are kept (core/bonfire.ts `carryBoons`).
+    world = { ...carryBoons(back.world, world), lock: configureLock(back.world.lock, lockSettings) };
     if (bonfire) {
       tally = bonfire.tally;
       simaSpent = bonfire.spent;
@@ -1228,6 +1229,8 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     // A shared run cannot rewind one peer; harder tiers allow fewer restarts per floor.
     if (net || trial || restartsLeft(difficulty, restartsUsed) === 0) return;
     restartsUsed += 1;
+    // A boon picked on this floor is kept, so its altar stays spent.
+    floorStart = carryBoons(floorStart, world);
     world = { ...floorStart, lock: configureLock(floorStart.lock, lockSettings) };
     tally = floorStartTally;
     kills = floorStartKills;

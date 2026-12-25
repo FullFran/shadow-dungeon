@@ -78,7 +78,7 @@ export function playerStats(player: Pick<PlayerState, 'items' | 'level' | 'upgra
 const OFFER_SALT = 0x17e4;
 
 /** Small stable hash of a player id ("p2"), so each player gets its own offer. */
-function idSalt(id: string): number {
+export function idSalt(id: string): number {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (Math.imul(h, 31) + id.charCodeAt(i)) | 0;
   return h;

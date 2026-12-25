@@ -1,4 +1,6 @@
 import { tierHealing, worldDifficulty } from './difficulty';
+import { BOON_MECHANICS } from '../data/boons';
+import { holdsBoon } from './boons';
 import { bounceOff, driveShot } from './kinematics';
 import { UNKILLABLE } from '../data/sima';
 import { cardHolds, cardHpFloor } from './cards';
@@ -18,10 +20,10 @@ import { cursePlayer } from './player';
 import { answerGuardedHit, guardChip } from './roster';
 import { onHitDealt, playerStats, rollCrit, type PlayerStats } from './items';
 import { bonusMultiplier, breakIllusion, illusionActive, stokeFlashFire } from './passives';
-import { buffCrit, buffDamage, castBuff, cooldownLeft, spendBuffHit, startCooldown, tickBoosts } from './boosts';
+import { activeBuff, buffCrit, buffDamage, castBuff, cooldownLeft, spendBuffHit, startCooldown, tickBoosts } from './boosts';
 import { afterHit, applyDot, hitEffects, payHpCost, refillDrain, tickDots } from './afflictions';
 import { rankDamage } from './tutor';
-import { childEffects, healOnUse, markAndWeaken, playerMove, rankHitEffects, splitShots, startWard, tickRankStatus, tickWard, zoneProjectile } from './rank-effects';
+import { childEffects, detonate, emberTrail, healOnUse, markAndWeaken, playerMove, rankHitEffects, splitShots, startWard, tickRankStatus, tickWard, zoneProjectile } from './rank-effects';
 import { nextRandom } from './rng';
 import type { ActionPhase, ActionState, EnemyState, GameEvent, HitClaim, HitEffects, PlayerInput, PlayerState, ProjectileState, WorldState } from './state';
 import { enemyTimeScale } from './time';
@@ -131,6 +133,8 @@ type StrikeHit = {
   minor?: boolean;
   /** A split shard or a boomerang thrown again (rank effects): it looks like a hit of the move, but it is not a direct one. */
   secondary?: boolean;
+  /** An altar boon's own hit (core/boons.ts): it triggers no other boon, and neither takes nor spends the next-hit buffs. */
+  boon?: boolean;
 };
 
 /**
@@ -178,7 +182,7 @@ function strikeEnemy(
   hit: StrikeHit,
   events: GameEvent[],
 ): WorldState {
-  const buff = state.player.nextHitBuff;
+  const buff = hit.boon ? null : state.player.nextHitBuff;
   // The Sima's hunter cannot be felled: every hit is shrugged off.
   if (UNKILLABLE.includes(enemy.species)) return blockedStrike(state, enemy, hit, events, 0);
   // An armored Sima elite shrugs off the first hit, and the armor is gone.
@@ -205,7 +209,7 @@ function strikeEnemy(
     defenderTypes: enemy.types,
     // A Sima pact's blessing may sharpen the player's hits.
     // A power buff (Swords Dance) adds to the next hits.
-    multiplier: hit.multiplier * (buff?.multiplier ?? 1) * superEffective * crit * bonus * buffDamage(state.player) * (state.simaPact?.playerDamage ?? 1),
+    multiplier: hit.multiplier * (buff?.multiplier ?? 1) * superEffective * crit * bonus * (hit.boon && activeBuff(state.player)?.kind === 'power' ? 1 : buffDamage(state.player)) * (state.simaPact?.playerDamage ?? 1),
     // The player's hits on enemies use the compressed chart (data/types.ts `PLAYER_HIT_LEVELS`).
     onEnemy: true,
   });
@@ -268,12 +272,16 @@ function strikeEnemy(
     },
     events,
   );
+  const dealt = onHitDealt(stokeFlashFire(breakIllusion(state.player, events), hit.type, events), enemy.hp - hp, !hit.minor && !hit.secondary && !hit.boon, tierHealing(worldDifficulty(state)).sustainPerSecond);
+  const after = afterHit(hit.boon ? dealt : spendBuffHit(dealt), hit.effects, damage, enemy.hp - hp);
   let next: WorldState = {
     ...state,
-    // Shell Bell heals on the HP the hit really took, and only for a direct hit (no zone tick, chain jump, split shard or rethrow).
-    player: { ...afterHit(spendBuffHit(onHitDealt(stokeFlashFire(breakIllusion(state.player, events), hit.type, events), enemy.hp - hp, !hit.minor && !hit.secondary, tierHealing(worldDifficulty(state)).sustainPerSecond)), hit.effects, damage, enemy.hp - hp), nextHitBuff: null },
+    // Shell Bell heals on the HP the hit really took, and only for a direct hit (no zone tick, chain jump, split shard, rethrow or boon).
+    player: hit.boon ? after : { ...after, nextHitBuff: null },
     enemies: state.enemies.map((e) => (e.id === enemy.id ? struck : e)),
   };
+  // Detonation: a kill by anything but a boon's own hit bursts.
+  if (!struck.alive && !hit.boon) next = detonate(next, enemy.pos);
   // Zones, split shots and chained jumps are the striker's own hits: a guest spawns them on its side and claims what they hit.
   if (!hit.effects) return next;
   // A zone left where the hit landed (embers, a toxic puddle, falling rocks).
@@ -287,7 +295,8 @@ function strikeEnemy(
     if (other) {
       const carried = childEffects(hit.effects);
       const { effects: _own, finisher: _finisher, ...plain } = hit;
-      next = strikeEnemy(next, other, { ...plain, multiplier: hit.multiplier * chain.share, from: enemy.pos, source: `${hit.source}c`, minor: true, ...(carried ? { effects: carried } : {}) }, events);
+      const jump = { ...plain, multiplier: hit.multiplier * chain.share, from: enemy.pos, source: `${hit.source}c`, minor: true, ...('boon' in chain ? { boon: true } : {}) };
+      next = strikeEnemy(next, other, { ...jump, ...(carried ? { effects: carried } : {}) }, events);
     }
   }
   return next;
@@ -619,6 +628,7 @@ function updateProjectiles(state: WorldState, dtMs: number, events: GameEvent[])
             ...(moved.effects ? { effects: moved.effects } : {}),
             ...(moved.zone ? { minor: true } : {}),
             ...(moved.secondary ? { secondary: true } : {}),
+            ...(moved.boon ? { boon: true } : {}),
           },
           events,
         );
@@ -651,7 +661,7 @@ function updateProjectiles(state: WorldState, dtMs: number, events: GameEvent[])
     if (moved) survivors.push(moved);
   }
   // Shots and zones spawned by this step's hits (rank effects) join from the next step.
-  const spawned = current.projectiles.slice(state.projectiles.length).filter((p) => p.owner === 'player' && (p.zone || p.hitIds.length > 0));
+  const spawned = current.projectiles.slice(state.projectiles.length).filter((p) => p.owner === 'player');
   return { ...current, projectiles: spawned.length > 0 ? [...survivors, ...spawned] : survivors };
 }
 
@@ -678,6 +688,8 @@ function strikeCountered(state: WorldState, events: GameEvent[]): WorldState {
         knockback: COUNTER.knockback,
         from: current.player.pos,
         source: `counter${state.tick}.${i}`,
+        // Keen counter: the counterstep also jumps.
+        ...(holdsBoon(current.player, 'keen-counter') ? { effects: { chain: { ...BOON_MECHANICS.counter.chain, boon: true as const } } } : {}),
       },
       events,
     );
@@ -712,7 +724,8 @@ function updateEnemyReactions(state: WorldState, dtMs: number): WorldState {
  * A guest leaves enemy reactions (stagger, knockback) to the host's snapshots.
  */
 export function updateCombat(state: WorldState, input: PlayerInput, dtMs: number, events: GameEvent[]): WorldState {
-  let current = updatePlayerAction(state, input, dtMs, events);
+  // Ember trail (an altar boon) follows the roll the player step just moved.
+  let current = emberTrail(updatePlayerAction(state, input, dtMs, events), dtMs);
   current = updateProjectiles(current, dtMs, events);
   current = strikeCountered(current, events);
   // Burns and poisons tick on the host, like the rest of the enemies' reactions.

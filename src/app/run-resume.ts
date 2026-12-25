@@ -1,3 +1,4 @@
+import { restoredBoons } from '../core/boons';
 import type { KeyValueStore } from '../adapters/storage';
 import { bagLeftOk } from './bag-model';
 import type { BagSlot } from '../core/consumable-stock';
@@ -230,6 +231,17 @@ function partOk(part: unknown, launch: RunLaunch): part is RunPart {
   return part.trial === null ? launch.trial === undefined : trialOk(part.trial) && launch.trial !== undefined;
 }
 
+/** The altar boons of every world of a stored run, validated (core/boons.ts `restoredBoons`); absent in older records. */
+function withRestoredBoons(part: RunPart): RunPart {
+  const clean = (world: WorldState): WorldState => {
+    if (world.player.boons === undefined) return world;
+    const { boons: stored, ...player } = world.player;
+    const boons = restoredBoons(stored);
+    return { ...world, player: boons ? { ...player, boons } : player };
+  };
+  return { ...part, world: clean(part.world), floorStart: clean(part.floorStart), bonfire: part.bonfire && { ...part.bonfire, world: clean(part.bonfire.world) } };
+}
+
 function townOk(raw: Record<string, unknown>): boolean {
   if (typeof raw.at !== 'string' || !Object.hasOwn(WORLD, raw.at) || !isRecord(raw.tile)) return false;
   const { x, y } = raw.tile;
@@ -254,7 +266,7 @@ export function parseResume(text: string | null, owner: string, build: string): 
   if (raw.kind === 'town') return townOk(raw) ? { ...base, kind: 'town', at: raw.at as WorldMapId, tile: raw.tile as { x: number; y: number } } : null;
   if (raw.kind !== 'run' || !launchOk(raw.launch)) return null;
   const launch = raw.launch as unknown as RunLaunch;
-  return partOk(raw.part, launch) ? { ...base, kind: 'run', launch, part: raw.part } : null;
+  return partOk(raw.part, launch) ? { ...base, kind: 'run', launch, part: withRestoredBoons(raw.part) } : null;
 }
 
 function removeKey(store: KeyValueStore): void {

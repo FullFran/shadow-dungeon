@@ -99,6 +99,11 @@ export interface DungeonDef {
   gates?: GateTuning;
   /** Floor events of its generated floors (core/sima-events.ts); the endless dungeon keeps its own in `endless.events`. */
   events?: SimaEvents;
+  /**
+   * Chance of an altar of boons per floor (core/altar.ts; odd/tasks/altar-boons.md S4),
+   * last entry repeating; absent = never. Only plain generated floors roll it.
+   */
+  altars?: readonly number[];
   /** A challenge dungeon only (`CHALLENGES`): the line it belongs to (its first form) and the materials a clear pays (core/challenge.ts). */
   challenge?: { line: ChallengeLine; materials: number };
   /** A Senda line's challenge (chapter I's road): the roads a Hard and a Nightmare run walk instead (`roadFor`). */
@@ -140,6 +145,21 @@ const FOREST_EVENTS = floorEvents({ fromFloor: 1, start: 0.65, perFloor: 0.08, m
 const DEEP_EVENTS = floorEvents({ fromFloor: 2, start: 0.9, perFloor: 0.03, max: 0.9, cap: 0.95, kinds: eventKinds(2, 2, 3, 4, 6, 7) });
 const SENDA_EVENTS = floorEvents({ fromFloor: 2, start: 0.7, perFloor: 0.05, max: 0.9, cap: 0.95, kinds: eventKinds(2, 2, 4, 4, 5, 5) });
 
+/**
+ * Altar chance per floor. The main dungeons are tuned to average 3 to 4
+ * altars a run (tests/core/altar.test.ts): the fewer the generated floors, the
+ * likelier each (the Crypt has four: every plain one, about 2.95). The Sima,
+ * endless, repeats its entry; a challenge's road averages about two.
+ */
+const ALTAR_CHANCE = {
+  CRYPT: [1],
+  FOREST: [0.95],
+  CAVES: [0.7],
+  SWAMP: [0.7],
+  ECLIPSE: [0.6],
+  SENDA: [0.55],
+} as const;
+
 export const CRYPT: DungeonDef = {
   id: 'crypt-of-the-sword-king',
   lore: loreOf('crypt-of-the-sword-king'),
@@ -166,6 +186,7 @@ export const CRYPT: DungeonDef = {
   unlockedBy: null,
   decor: 'crypt',
   events: CRYPT_EVENTS,
+  altars: ALTAR_CHANCE.CRYPT,
   // Floors 1..5 (3 is the vault): never floor 1; the locked door from floor 4.
   gates: {
     chance: [0, 0.35, 0, 0.45, 0.5],
@@ -247,6 +268,7 @@ export const FOREST: DungeonDef = {
   unlockedBy: 'crypt-of-the-sword-king',
   decor: 'forest',
   events: FOREST_EVENTS,
+  altars: ALTAR_CHANCE.FOREST,
   // A spirit light on about a third of the generated floors from floor 2 (more often deeper), three berries.
   wisp: { chance: [0, 0.35, 0.35, 0, 0.35, 0.4, 0.4], berries: 3 },
   // Floors 1..7 (4 is the hollow): the locked door from floor 3.
@@ -339,6 +361,7 @@ export const CAVES: DungeonDef = {
       { kind: 'key', weights: [0, 0, 0.5, 0.7, 0, 0.8, 1, 1, 1] },
     ],
   },
+  altars: ALTAR_CHANCE.CAVES,
 };
 
 /**
@@ -423,6 +446,7 @@ export const SWAMP: DungeonDef = {
       { kind: 'key', weights: [0, 0, 0.5, 0.7, 0, 0.8, 1, 1, 1] },
     ],
   },
+  altars: ALTAR_CHANCE.SWAMP,
 };
 
 /**
@@ -532,6 +556,7 @@ export const ECLIPSE: DungeonDef = {
       { kind: 'waves', weights: [0, 0, 0, 0, 0, 0, 0.5] },
     ],
   },
+  altars: ALTAR_CHANCE.ECLIPSE,
 };
 
 /** Every dungeon, in the order the dungeon select lists them. */
@@ -589,6 +614,7 @@ const challenge = (line: ChallengeLine, base: DungeonDef, room: RoomId, pool: re
   ...(base.toxicPools ? { toxicPools: base.toxicPools } : {}),
   challenge: { line, materials: CHALLENGE_MATERIALS },
   events: SENDA_EVENTS,
+  altars: ALTAR_CHANCE.SENDA,
 });
 
 /**
