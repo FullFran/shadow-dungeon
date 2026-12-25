@@ -35,7 +35,7 @@
    "sources": [
     "i18n:prologue.eclipse.1",
     "i18n:prologue.eclipse.2",
-    "docs/gdd.md:512"
+    "docs/gdd.md:523"
    ]
   },
   {
@@ -49,7 +49,7 @@
     "i18n:story.cubone.1.before.1",
     "i18n:sima.plea.hermit.1",
     "docs/gdd.md:23",
-    "docs/gdd.md:512"
+    "docs/gdd.md:523"
    ]
   },
   {
@@ -522,7 +522,7 @@
    "summary": "El pueblo de partida: el puesto de Mimikyu, la tienda de Poochyena, Gastly, Smeargle, el tablón y el Santuario; Abra duerme en un rincón y Axew entrena en la linde. Se llama así porque se quedó en el último anochecer.",
    "sources": [
     "i18n:world.map.refugio",
-    "docs/gdd.md:514",
+    "docs/gdd.md:525",
     "src/data/town.ts:223"
    ]
   },
@@ -534,7 +534,7 @@
    "summary": "Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta. Torchic alumbra un trozo junto al camino.",
    "sources": [
     "i18n:world.map.ruinas",
-    "docs/gdd.md:515",
+    "docs/gdd.md:526",
     "src/data/world.ts:163"
    ]
   },
@@ -547,7 +547,7 @@
    "sources": [
     "i18n:world.map.mirador",
     "i18n:world.lore.view.1",
-    "docs/gdd.md:516"
+    "docs/gdd.md:527"
    ]
   },
   {
@@ -558,7 +558,7 @@
    "summary": "Ceniza bajo el eclipse; en su borde, la boca de la Sima y la Estatua quemada. Aquí se hacen las súplicas y despiertas al perderte.",
    "sources": [
     "i18n:world.map.crater",
-    "docs/gdd.md:517",
+    "docs/gdd.md:528",
     "i18n:sima.scene.lost.6"
    ]
   },
@@ -573,7 +573,7 @@
     "i18n:world.npc.keeper.1",
     "i18n:world.npc.fisher.1",
     "i18n:world.npc.fisher.2",
-    "docs/gdd.md:518"
+    "docs/gdd.md:529"
    ]
   },
   {
@@ -584,7 +584,7 @@
    "summary": "Donde cayó la primera luz del eclipse; el cristal caído y la boca del Pantano.",
    "sources": [
     "i18n:world.map.cienaga",
-    "docs/gdd.md:519"
+    "docs/gdd.md:530"
    ]
   },
   {
@@ -784,7 +784,7 @@
     "i18n:story.piplup.3.before.1",
     "i18n:story.piplup.3.boss.6.title",
     "i18n:story.piplup.3.after.3",
-    "docs/gdd.md:518"
+    "docs/gdd.md:529"
    ]
   },
   {
@@ -7148,7 +7148,7 @@
    "to": "crater",
    "relation": "se_abre_en",
    "sources": [
-    "docs/gdd.md:517"
+    "docs/gdd.md:528"
    ]
   },
   {
@@ -7157,7 +7157,7 @@
    "relation": "conecta_con",
    "sources": [
     "i18n:world.npc.keeper.4",
-    "docs/gdd.md:516"
+    "docs/gdd.md:527"
    ]
   },
   {
@@ -7197,7 +7197,7 @@
    "to": "ruinas",
    "relation": "se_abre_en",
    "sources": [
-    "docs/gdd.md:515"
+    "docs/gdd.md:526"
    ]
   },
   {
@@ -7205,7 +7205,7 @@
    "to": "mirador",
    "relation": "se_abre_en",
    "sources": [
-    "docs/gdd.md:516"
+    "docs/gdd.md:527"
    ]
   },
   {
@@ -7221,7 +7221,7 @@
    "to": "cienaga",
    "relation": "se_abre_en",
    "sources": [
-    "docs/gdd.md:519"
+    "docs/gdd.md:530"
    ]
   },
   {
@@ -8158,7 +8158,7 @@
    "to": "refugio",
    "relation": "da_nombre_a",
    "sources": [
-    "docs/gdd.md:512"
+    "docs/gdd.md:523"
    ]
   },
   {
@@ -8192,7 +8192,7 @@
    "relation": "es",
    "sources": [
     "i18n:world.npc.keeper.1",
-    "docs/gdd.md:518"
+    "docs/gdd.md:529"
    ]
   },
   {

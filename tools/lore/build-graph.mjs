@@ -18,8 +18,8 @@ function E(from, to, relation, sources) { edges.push({ from, to, relation, sourc
 // --- Concepts, events, factions -------------------------------------------
 N('edad-de-luz', 'La edad de la luz', 'suceso', 'Un tiempo en que el sol no conocía la sombra y a los Pokémon nada les faltaba.', [I('prologue.light.1'), I('prologue.light.2')]);
 N('hambre', 'Lo que bebe la luz', 'concepto', 'Algo despertó bajo la tierra con hambre de luz y bebió el sol hasta dejarlo hueco; sigue devorando la luz más hondo que todas las mazmorras. Nunca se nombra en el juego.', [I('prologue.hunger.1'), I('prologue.dimming.1'), I('prologue.guardians.2'), I('town.story.4')]);
-N('eclipse', 'Eclipse Carmesí', 'suceso', 'Un anillo rojo sobre la nada que no se ha movido desde que llegó. El mundo está siempre al anochecer del eclipse.', [I('prologue.eclipse.1'), I('prologue.eclipse.2'), 'docs/gdd.md:512']);
-N('noche-sin-fin', 'La noche que no acaba', 'concepto', 'Desde el Eclipse el sol no ha vuelto a salir. El tiempo pasa igual: frío y menos frío, y los inviernos se cuentan por el hielo, no por la luz. La luna sigue saliendo; el sol no. El Refugio del Ocaso se quedó en el último anochecer (decisión del dueño, 27-10-2026; C6).', [I('story.shinx.1.fragment.1.text'), I('story.cubone.1.before.1'), I('sima.plea.hermit.1'), 'docs/gdd.md:23', 'docs/gdd.md:512']);
+N('eclipse', 'Eclipse Carmesí', 'suceso', 'Un anillo rojo sobre la nada que no se ha movido desde que llegó. El mundo está siempre al anochecer del eclipse.', [I('prologue.eclipse.1'), I('prologue.eclipse.2'), 'docs/gdd.md:523']);
+N('noche-sin-fin', 'La noche que no acaba', 'concepto', 'Desde el Eclipse el sol no ha vuelto a salir. El tiempo pasa igual: frío y menos frío, y los inviernos se cuentan por el hielo, no por la luz. La luna sigue saliendo; el sol no. El Refugio del Ocaso se quedó en el último anochecer (decisión del dueño, 27-10-2026; C6).', [I('story.shinx.1.fragment.1.text'), I('story.cubone.1.before.1'), I('sima.plea.hermit.1'), 'docs/gdd.md:23', 'docs/gdd.md:523']);
 N('noche-del-eclipse', 'La noche del Eclipse', 'suceso', 'La noche en que se apagó el sol: se abren las mazmorras, cae la primera gota roja, nace Shinx, se pierden la manada de Zorua, la madre de Cubone y los mayores de Axew.', [I('story.zorua.2.before.1'), I('story.cubone.2.before.1'), I('story.axew.2.before.1'), I('story.shinx.1.before.1'), I('world.npc.hermit.2')]);
 N('mazmorras', 'Mazmorras Sombrías', 'concepto', 'Bocas de piedra que se abrieron con el Eclipse. Quien entra y vuelve ya no es él: solo su sombra.', [I('prologue.dungeons.1'), I('prologue.dungeons.2'), I('prologue.shadows.2')]);
 N('sombras', 'Las sombras', 'faccion', 'Los que entraron en las mazmorras y volvieron sin ser ellos; por eso los enemigos son versiones sombrías. Una sombra es lo que queda cuando tu sombra ya no te necesita: despacio, bajada a bajada; de golpe, la noche del Eclipse, a los que estaban en la plaza (decisión del dueño, 27-10-2026; C4). Léxico (C11): una sombra enemiga es una sombra que ya no necesitó a su dueño.', ['docs/lore/lore.md:309', I('prologue.shadows.2'), I('town.story.2'), 'docs/gdd.md:225', I('story.mimikyu.3.before.1'), 'docs/gdd.md:422']);
@@ -64,12 +64,12 @@ N('forma-de-la-herida', 'La forma de la herida', 'concepto', 'Abajo solo se entr
 N('sombras-amigos', 'Sombras de amigos', 'concepto', 'NO CANON AÚN: abajo puedes encontrar las sombras de tus amigos (por nombre de usuario o código) o Caminantes generados; liberar la sombra de un amigo le avisa. Con la regla de la sombra del 27-10-2026, son sombras que ya no necesitaban a su dueño.', ['docs/lore/lore.md:358'], 'diseño');
 
 // --- Places ---------------------------------------------------------------
-N('refugio', 'Refugio del Ocaso', 'lugar', 'El pueblo de partida: el puesto de Mimikyu, la tienda de Poochyena, Gastly, Smeargle, el tablón y el Santuario; Abra duerme en un rincón y Axew entrena en la linde. Se llama así porque se quedó en el último anochecer.', [I('world.map.refugio'), 'docs/gdd.md:514', 'src/data/town.ts:223']);
-N('ruinas', 'Camino de las Ruinas', 'lugar', 'Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta. Torchic alumbra un trozo junto al camino.', [I('world.map.ruinas'), 'docs/gdd.md:515', 'src/data/world.ts:163']);
-N('mirador', 'Paso del Mirador', 'lugar', 'Una grieta y un solo puente; desde aquí el eclipse se ve enorme. Boca del Bosque Brumoso. Rowlet hace como que vela sobre la linde.', [I('world.map.mirador'), I('world.lore.view.1'), 'docs/gdd.md:516']);
-N('crater', 'Cráter del Eclipse', 'lugar', 'Ceniza bajo el eclipse; en su borde, la boca de la Sima y la Estatua quemada. Aquí se hacen las súplicas y despiertas al perderte.', [I('world.map.crater'), 'docs/gdd.md:517', I('sima.scene.lost.6')]);
-N('lago', 'Aldea del Lago Negro', 'lugar', 'Aldea de pescadores junto al lago que se heló entero la noche del Eclipse: el hielo es negro porque debajo ya no hay luz, y el pescador pesca por un agujero junto al embarcadero. «Refleja lo que hay debajo.»', [I('world.map.lago'), I('world.npc.keeper.1'), I('world.npc.fisher.1'), I('world.npc.fisher.2'), 'docs/gdd.md:518']);
-N('cienaga', 'Ciénaga del Cielo Roto', 'lugar', 'Donde cayó la primera luz del eclipse; el cristal caído y la boca del Pantano.', [I('world.map.cienaga'), 'docs/gdd.md:519']);
+N('refugio', 'Refugio del Ocaso', 'lugar', 'El pueblo de partida: el puesto de Mimikyu, la tienda de Poochyena, Gastly, Smeargle, el tablón y el Santuario; Abra duerme en un rincón y Axew entrena en la linde. Se llama así porque se quedó en el último anochecer.', [I('world.map.refugio'), 'docs/gdd.md:525', 'src/data/town.ts:223']);
+N('ruinas', 'Camino de las Ruinas', 'lugar', 'Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta. Torchic alumbra un trozo junto al camino.', [I('world.map.ruinas'), 'docs/gdd.md:526', 'src/data/world.ts:163']);
+N('mirador', 'Paso del Mirador', 'lugar', 'Una grieta y un solo puente; desde aquí el eclipse se ve enorme. Boca del Bosque Brumoso. Rowlet hace como que vela sobre la linde.', [I('world.map.mirador'), I('world.lore.view.1'), 'docs/gdd.md:527']);
+N('crater', 'Cráter del Eclipse', 'lugar', 'Ceniza bajo el eclipse; en su borde, la boca de la Sima y la Estatua quemada. Aquí se hacen las súplicas y despiertas al perderte.', [I('world.map.crater'), 'docs/gdd.md:528', I('sima.scene.lost.6')]);
+N('lago', 'Aldea del Lago Negro', 'lugar', 'Aldea de pescadores junto al lago que se heló entero la noche del Eclipse: el hielo es negro porque debajo ya no hay luz, y el pescador pesca por un agujero junto al embarcadero. «Refleja lo que hay debajo.»', [I('world.map.lago'), I('world.npc.keeper.1'), I('world.npc.fisher.1'), I('world.npc.fisher.2'), 'docs/gdd.md:529']);
+N('cienaga', 'Ciénaga del Cielo Roto', 'lugar', 'Donde cayó la primera luz del eclipse; el cristal caído y la boca del Pantano.', [I('world.map.cienaga'), 'docs/gdd.md:530']);
 N('santuario', 'Santuario de los Juramentos', 'lugar', '«Donde los guardianes vuelven a jurar»: los nombres de los guardianes vencidos brillan en el altar.', [I('shrine.title'), I('shrine.subtitle'), I('world.lore.shrine.1')]);
 N('cripta', 'Cripta del Rey de las Espadas', 'lugar', '«Donde el acero aún espera órdenes»: el Rey guarda una puerta sellada.', [I('dungeon.crypt.name'), I('dungeon.crypt.lore.1'), I('dungeon.crypt.lore.2')]);
 N('bosque', 'Bosque Brumoso', 'lugar', '«Donde la niebla es el aliento de los perdidos»: quien se pierde echa raíces y escucha.', [I('dungeon.forest.name'), I('dungeon.forest.lore.1'), I('dungeon.forest.lore.2')]);
@@ -92,7 +92,7 @@ N('casa-grande', 'La casa grande', 'lugar', 'Al final de la aldea, con todas las
 N('torre', 'La torre sin techo', 'lugar', 'Más allá de la cripta; suben a ella los que ya no tienen a quién esperar.', [I('story.cubone.3.before.1')]);
 N('fuente', 'La fuente de la aldea', 'lugar', 'Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.', [I('story.zorua.1.before.1'), 'src/data/world.ts:364']);
 N('niebla-blanca', 'La niebla blanca', 'lugar', 'Más allá del pantano, huele a rencor: ahí duermen los que esperaron demasiado.', [I('story.zorua.3.before.1')]);
-N('lago-helado', 'El lago helado', 'lugar', 'El lago de Piplup, que es el Lago Negro: reflejaba el cielo; la noche del Eclipse se heló entero, negro. Desagua al mar, más allá: por ahí se fueron los demás, y el hielo dejó a Piplup aislado (decisión del dueño, 27-10-2026; C7, C9).', [I('story.piplup.2.before.1'), I('story.piplup.3.before.1'), I('story.piplup.3.boss.6.title'), I('story.piplup.3.after.3'), 'docs/gdd.md:518']);
+N('lago-helado', 'El lago helado', 'lugar', 'El lago de Piplup, que es el Lago Negro: reflejaba el cielo; la noche del Eclipse se heló entero, negro. Desagua al mar, más allá: por ahí se fueron los demás, y el hielo dejó a Piplup aislado (decisión del dueño, 27-10-2026; C7, C9).', [I('story.piplup.2.before.1'), I('story.piplup.3.before.1'), I('story.piplup.3.boss.6.title'), I('story.piplup.3.after.3'), 'docs/gdd.md:529']);
 N('barranca', 'La barranca', 'lugar', 'Donde los mayores bajaron la noche del Eclipse y Axew cayó; un árbol viejo lleno de marcas.', [I('story.axew.1.before.1'), I('story.axew.2.before.1')]);
 N('tierras-sin-nombre', 'Tierras sin nombre', 'lugar', '«Más allá del lago hay tierras que aún no tienen nombre. Algún día el camino seguirá.»', [I('world.npc.oracle.2')]);
 
@@ -296,16 +296,16 @@ e('eco-mercader', 'sima', 'aparece_en', 'docs/gdd.md:397');
 e('altar', 'sima', 'aparece_en', 'docs/gdd.md:398');
 e('reto-diario', 'sima', 'se_juega_en', I('endless.entry.daily'));
 e('sombra-senda', 'sombras', 'es_un', 'docs/story-quests.md:16');
-e('sima', 'crater', 'se_abre_en', 'docs/gdd.md:517');
-e('crater', 'mirador', 'conecta_con', I('world.npc.keeper.4'), 'docs/gdd.md:516');
+e('sima', 'crater', 'se_abre_en', 'docs/gdd.md:528');
+e('crater', 'mirador', 'conecta_con', I('world.npc.keeper.4'), 'docs/gdd.md:527');
 e('refugio', 'ruinas', 'conecta_con', I('world.lore.sign.1'));
 e('ruinas', 'mirador', 'conecta_con', I('world.lore.sign.1'));
 e('mirador', 'lago', 'conecta_con', I('world.npc.keeper.3'));
 e('lago', 'cienaga', 'conecta_con', 'src/data/world.ts:392');
-e('cripta', 'ruinas', 'se_abre_en', 'docs/gdd.md:515');
-e('bosque', 'mirador', 'se_abre_en', 'docs/gdd.md:516');
+e('cripta', 'ruinas', 'se_abre_en', 'docs/gdd.md:526');
+e('bosque', 'mirador', 'se_abre_en', 'docs/gdd.md:527');
 e('cuevas', 'lago', 'se_abre_en', 'docs/gdd.md:336');
-e('pantano', 'cienaga', 'se_abre_en', 'docs/gdd.md:519');
+e('pantano', 'cienaga', 'se_abre_en', 'docs/gdd.md:530');
 e('santuario', 'refugio', 'esta_en', 'docs/gdd.md:205');
 e('estatua-sin-rostro', 'ruinas', 'esta_en', 'src/data/world.ts:204');
 e('poste', 'ruinas', 'esta_en', 'src/data/world.ts:205');
@@ -420,11 +420,11 @@ e('sima', 'ecos-guardian', 'guarda', 'docs/lore/lore.md:309');
 e('sima', 'eco-mercader', 'guarda', 'docs/lore/lore.md:309');
 e('sombra-senda', 'herida', 'da_forma_a', 'docs/lore/lore.md:309');
 e('eclipse', 'noche-sin-fin', 'deja', 'docs/gdd.md:23', I('story.shinx.1.fragment.1.text'));
-e('noche-sin-fin', 'refugio', 'da_nombre_a', 'docs/gdd.md:512');
+e('noche-sin-fin', 'refugio', 'da_nombre_a', 'docs/gdd.md:523');
 e('noche-sin-fin', 'madre-cubone', 'la_luna_aun_sale_por', I('story.cubone.1.before.1'));
 e('sombra-propia', 'sombras', 'deja_al_no_necesitarte', 'docs/gdd.md:422');
 e('noche-del-eclipse', 'plaza', 'vuelve_sombra_de_golpe_a', I('story.mimikyu.3.before.1'), 'docs/gdd.md:422');
-e('lago-helado', 'lago', 'es', I('world.npc.keeper.1'), 'docs/gdd.md:518');
+e('lago-helado', 'lago', 'es', I('world.npc.keeper.1'), 'docs/gdd.md:529');
 e('piplup', 'cubone', 'junto_a', 'src/data/world.ts:350');
 e('zorua', 'fuente', 'se_sienta_en', 'src/data/world.ts:364', I('story.zorua.1.before.1'));
 e('abra', 'frag-abra-3-1', 'duerme_bajo', I('town.resident.abra.2'));
