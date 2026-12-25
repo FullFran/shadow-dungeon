@@ -407,11 +407,12 @@ export function updateCardFight(state: WorldState, start: EnemyState, fight: Car
 export type EchoStage = 1 | 2 | 3;
 
 /**
- * The stage of a guardian echo on floor `floor`: its `encounter`-th meeting
- * with that guardian in the run (2 and up: a repeat plays the whole fight).
+ * The stage of a guardian echo on floor `floor`. A run meets a guardian twice
+ * only once the whole bag has come out (core/sima-story.ts `guardAt`), far
+ * below `fullFromFloor`, so a repeat always plays the whole fight.
  */
-export function echoStageAt(floor: number, encounter = 1): EchoStage {
-  if (encounter >= 2 || floor >= ECHO_CARDS.fullFromFloor) return 3;
+export function echoStageAt(floor: number): EchoStage {
+  if (floor >= ECHO_CARDS.fullFromFloor) return 3;
   return floor >= ECHO_CARDS.phase2FromFloor ? 2 : 1;
 }
 

@@ -5,11 +5,13 @@ import type { SimaEvents } from '../data/sima';
 import { drawnAt, tieredSpawns } from './difficulty';
 import { generateFloor, weightAt, type Floor } from './dungeon';
 import { endlessSpawns } from './endless';
+import type { GateKind } from '../data/encounters';
 import { chooseGate } from './gates';
 import { assignLeaders } from './leaders';
 import { deriveSeed } from './rng';
 import { simaSquads } from './sima';
-import { simaEventKind, type SimaEventState } from './sima-events';
+import { simaEventKind, type RiftRoll, type SimaEventState } from './sima-events';
+import { giftOn, riftRules, type RunRift } from './sima-rifts';
 import type { SpeciesId } from '../data/species';
 
 /**
@@ -36,16 +38,29 @@ export function generatedFloor(def: DungeonDef, floor: number, seed: number, tie
 /** A dungeon's floor events, if it has them: the Sima's, or its own data. */
 export const floorEventRules = (def: DungeonDef): SimaEvents | undefined => def.events ?? def.endless?.events;
 
+/** What the rift in force does to floor `floor`'s event roll. */
+export function riftRoll(def: DungeonDef, runSeed: number, floor: number, rift: RunRift | undefined): RiftRoll {
+  const gift = giftOn(def.endless, runSeed, floor, rift);
+  const add = riftRules(rift).events;
+  return { ...(gift && gift !== 'altar' ? { event: gift } : {}), ...(add ? { add } : {}) };
+}
+
+/** The gate of floor `floor` of a run (core/gates.ts `chooseGate`); no wave gate where a rift promised another event, they would share its place. */
+export function floorGate(def: DungeonDef, runSeed: number, floor: number, kind: FloorKind, rift?: RunRift): GateKind | null {
+  const gate = chooseGate(runSeed, floor, kind, def.gates);
+  return gate === 'waves' && riftRoll(def, runSeed, floor, rift).event ? null : gate;
+}
+
 /**
  * Whether floor `floor` of a run will hold a wave room: its wave gate (with
  * event rules to run it) or its rolled event (core/run.ts `enterFloor`).
  * Known from the seeds alone, before the floor is generated, so the
  * generator can give it a hall (data/dungeon.ts `WAVE_ROOM`).
  */
-export function holdsWaveRoom(def: DungeonDef, runSeed: number, floor: number, kind: FloorKind, tier: Difficulty): boolean {
+export function holdsWaveRoom(def: DungeonDef, runSeed: number, floor: number, kind: FloorKind, tier: Difficulty, rift?: RunRift): boolean {
   const rules = floorEventRules(def);
   if (!rules) return false;
-  return chooseGate(runSeed, floor, kind, def.gates) === 'waves' || simaEventKind(deriveSeed(runSeed, floor), floor, kind, rules, tier) === 'waves';
+  return floorGate(def, runSeed, floor, kind, rift) === 'waves' || simaEventKind(deriveSeed(runSeed, floor), floor, kind, rules, tier, riftRoll(def, runSeed, floor, rift)) === 'waves';
 }
 
 /** The rules of an event on the floor: its dungeon's; one that names none is the Sima's. */

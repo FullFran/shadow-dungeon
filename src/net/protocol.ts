@@ -1,3 +1,4 @@
+import { riftFrom, type RunRift } from '../core/sima-rifts';
 import type { SimaSync } from '../core/sima-events';
 import type { GateSync } from '../core/gates';
 import { isEliteTrait, toDifficulty, type Difficulty } from '../data/difficulty';
@@ -77,7 +78,7 @@ export type NetMessage =
    * Host: the run seed, the current floor, the dungeon id (absent = the first dungeon), the difficulty tier
    * (absent or unknown = easy: an older host) and who is who (sent again whenever someone joins).
    */
-  | { t: 'start'; seed: number; floor: number; dungeon?: string; difficulty?: string; players: readonly RosterEntry[]; trial?: RoomTrial; r?: number; v?: number; c?: string; b?: string }
+  | { t: 'start'; seed: number; floor: number; dungeon?: string; difficulty?: string; players: readonly RosterEntry[]; trial?: RoomTrial; r?: number; rift?: RunRift; v?: number; c?: string; b?: string }
   /** Host, before the run starts: who is in the room so far, the tier and the shrine trial it picked, for the guests to see (sent again on every change). */
   | { t: 'lobby'; players: readonly RosterEntry[]; difficulty?: string; trial?: RoomTrial; v?: number; c?: string; b?: string }
   /**
@@ -97,7 +98,7 @@ export type NetMessage =
   | { t: 'berry'; id: string; to: string }
   | { t: 'snap'; at: number; floor: number; s: HostSnapshot }
   /** Host: everyone goes down to this floor. */
-  | { t: 'floor'; floor: number }
+  | { t: 'floor'; floor: number; rift?: RunRift }
   /** Host, after a full party wipe (core/bonfire.ts): `go`, everyone respawns at the bonfire on `floor`; else the run ends. */
   | { t: 'retry'; floor: number; go: boolean }
   /** Host: `peer` knocked during a floor; it is let in at the next join point (a new floor, a bonfire respawn). */
@@ -521,10 +522,13 @@ export function decodeMessage(text: string): NetMessage | null {
     case 'hello':
       // The skin and gender flags read as set only when exactly true (absent from an older peer).
       return { ...checkedBuild(wire), species: playerSpecies(wire.species), shiny: wire.shiny === true ? true : undefined, female: wire.female === true ? true : undefined, loadout: Array.isArray(wire.loadout) ? wire.loadout.map((m) => (isMove(m) ? m : null)) : [] } as unknown as NetMessage;
-    case 'start':
+    case 'start': {
       // A dungeon this build does not know: the host runs other content (the version gate stops that first).
       if (!finite(wire.seed) || !isFloor(wire.floor) || (wire.dungeon !== undefined && !isDungeonId(wire.dungeon))) return null;
-      return { ...checkedBuild(wire), players: decodeList(wire.players, decodeRosterEntry) } as unknown as NetMessage;
+      const { rift: rawRift, ...start } = checkedBuild(wire) as Record<string, unknown>;
+      const rift = riftFrom(rawRift, wire.floor);
+      return { ...start, players: decodeList(wire.players, decodeRosterEntry), ...(rift ? { rift } : {}) } as unknown as NetMessage;
+    }
     case 'lobby':
       return { ...checkedBuild(wire), players: decodeList(wire.players, decodeRosterEntry) } as unknown as NetMessage;
     case 'full':
@@ -534,8 +538,11 @@ export function decodeMessage(text: string): NetMessage | null {
     case 'pick':
     case 'berry':
       return typeof wire.id === 'string' && typeof (wire.t === 'pick' ? wire.by : wire.to) === 'string' ? (wire as unknown as NetMessage) : null;
-    case 'floor':
-      return isFloor(wire.floor) ? { t: 'floor', floor: wire.floor } : null;
+    case 'floor': {
+      if (!isFloor(wire.floor)) return null;
+      const rift = riftFrom(wire.rift, wire.floor);
+      return { t: 'floor', floor: wire.floor, ...(rift ? { rift } : {}) };
+    }
     case 'retry':
       return isFloor(wire.floor) && typeof wire.go === 'boolean' ? { t: 'retry', floor: wire.floor, go: wire.go } : null;
     case 'wait':

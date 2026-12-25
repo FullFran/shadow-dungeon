@@ -450,6 +450,8 @@ interface NetJoin {
   dungeon?: string;
   /** The host's tier (absent = easy). */
   difficulty?: Difficulty;
+  /** The Sima rift its party is under. */
+  rift?: GameOptions['startRift'];
   /** A room-code run (no "Try again": the room is gone after the run). */
   online: boolean;
 }
@@ -2055,7 +2057,7 @@ async function openLobby(root: HTMLElement, code: string, asHost: boolean, trans
   });
   session.onStart((start) => {
     if (current !== session) return;
-    const join: NetJoin = { session, role: 'guest', localId: start.localId, seed: start.seed, floor: start.floor, ...(start.dungeon !== undefined ? { dungeon: start.dungeon } : {}), ...(start.difficulty ? { difficulty: start.difficulty } : {}), online: true };
+    const join: NetJoin = { session, role: 'guest', localId: start.localId, seed: start.seed, floor: start.floor, ...(start.dungeon !== undefined ? { dungeon: start.dungeon } : {}), ...(start.difficulty ? { difficulty: start.difficulty } : {}), ...(start.rift ? { rift: start.rift } : {}), online: true };
     if (!start.trial) return void play(root, join);
     // The host began a shrine trial for the room: its arenas, with this player's own Pokémon and moves.
     const request = trialRequestOf(start.trial);
@@ -2199,7 +2201,7 @@ async function play(root: HTMLElement, join?: NetJoin, dungeon: DungeonId = devD
   await preloadRun(dungeonById(dungeon), trial?.pick.species ?? settings.species, skinOn(trial?.pick.species), femaleOn(trial?.pick.species));
   // The HUD draws text in the pixel font on the canvas: it must be ready first.
   await document.fonts?.load(`${FONT.hudPx}px "${FONT.family}"`).catch(() => undefined);
-  let shared: Pick<GameOptions, 'net' | 'seed' | 'startFloor' | 'dungeon' | 'testSpawns' | 'difficulty' | 'heraldSeed'> = { seed: seed ?? runSeed(), startFloor: devStartFloor(), dungeon, testSpawns: devSpawns(), difficulty: tierFor(dungeonById(dungeon), sendaTier(dungeonById(dungeon), settings.difficulty, loadSave(store).story)) };
+  let shared: Pick<GameOptions, 'net' | 'seed' | 'startFloor' | 'startRift' | 'dungeon' | 'testSpawns' | 'difficulty' | 'heraldSeed'> = { seed: seed ?? runSeed(), startFloor: devStartFloor(), dungeon, testSpawns: devSpawns(), difficulty: tierFor(dungeonById(dungeon), sendaTier(dungeonById(dungeon), settings.difficulty, loadSave(store).story)) };
   // `?boss=<seed>`: that herald on a Sima herald floor.
   const boss = resume ? undefined : devBoss();
   if (boss) shared = { ...shared, dungeon: 'eclipse-chasm', startFloor: boss.floor, heraldSeed: boss.seed };
@@ -2216,7 +2218,7 @@ async function play(root: HTMLElement, join?: NetJoin, dungeon: DungeonId = devD
     current = join.session;
     // A guest plays the host's dungeon (an unknown id plays the first one).
     // ...and the host's tier (an older host sends none: easy).
-    shared = { seed: join.seed, startFloor: join.floor, dungeon: dungeonById(join.dungeon).id, difficulty: join.difficulty ?? DEFAULT_DIFFICULTY, net: { session: join.session, role: join.role, localId: join.localId, keepSession: join.online } };
+    shared = { seed: join.seed, startFloor: join.floor, ...(join.rift ? { startRift: join.rift } : {}), dungeon: dungeonById(join.dungeon).id, difficulty: join.difficulty ?? DEFAULT_DIFFICULTY, net: { session: join.session, role: join.role, localId: join.localId, keepSession: join.online } };
   }
   const online = join?.online ?? false;
   // A shared run has nowhere to come back to (no rejoin): whatever solo record was left is stale now.

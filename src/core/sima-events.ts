@@ -95,11 +95,19 @@ export const simaWaves = (def: SimaEvents, d: Difficulty = 'easy'): number => en
 /** Enemies of wave `wave` (1-based): an extra wave repeats the last planned size. */
 export const simaWaveSize = (def: SimaEvents, wave: number): number => def.waves.waves[Math.min(wave, def.waves.waves.length) - 1] ?? 0;
 
+/** What a Sima rift does to the roll (core/sima-rifts.ts): a sure event, or a likelier one. */
+export interface RiftRoll {
+  event?: SimaEventKind;
+  add?: number;
+}
+
 /** The kind of event a generated floor rolls, with the draw that then picks its room; null when it has none. Needs no floor: the run knows it before generating (a wave room needs a hall). */
-function rollEvent(seed: number, depth: number, kind: FloorKind, def: SimaEvents, difficulty: Difficulty): { kind: SimaEventKind; draw: () => number } | null {
+function rollEvent(seed: number, depth: number, kind: FloorKind, def: SimaEvents, difficulty: Difficulty, rift: RiftRoll = {}): { kind: SimaEventKind; draw: () => number } | null {
   if (kind !== 'normal') return null;
   const draw = draws(deriveSeed(seed, depth + EVENT_SALT));
-  if (draw() >= simaEventChance(def, depth, difficulty)) return null;
+  const chance = draw();
+  if (rift.event) return { kind: rift.event, draw };
+  if (chance >= Math.min(1, simaEventChance(def, depth, difficulty) + (rift.add ?? 0))) return null;
   const open = def.kinds.filter((k) => k.minDepth <= depth && k.weight > 0);
   if (open.length === 0) return null;
   let roll = draw() * open.reduce((sum, k) => sum + k.weight, 0);
@@ -115,8 +123,8 @@ function rollEvent(seed: number, depth: number, kind: FloorKind, def: SimaEvents
 }
 
 /** The kind of event floor `depth` will hold (the same roll as `chooseSimaEvent`), or null. */
-export const simaEventKind = (seed: number, depth: number, kind: FloorKind, def: SimaEvents, difficulty: Difficulty = 'easy'): SimaEventKind | null =>
-  rollEvent(seed, depth, kind, def, difficulty)?.kind ?? null;
+export const simaEventKind = (seed: number, depth: number, kind: FloorKind, def: SimaEvents, difficulty: Difficulty = 'easy', rift?: RiftRoll): SimaEventKind | null =>
+  rollEvent(seed, depth, kind, def, difficulty, rift)?.kind ?? null;
 
 /**
  * The event of a generated floor, if any: one draw against the depth's
@@ -133,8 +141,9 @@ export function chooseSimaEvent(
   kind: FloorKind,
   def: SimaEvents,
   difficulty: Difficulty = 'easy',
+  rift?: RiftRoll,
 ): { kind: SimaEventKind; room: number } | null {
-  const rolled = rollEvent(seed, depth, kind, def, difficulty);
+  const rolled = rollEvent(seed, depth, kind, def, difficulty, rift);
   if (!rolled) return null;
   if (rolled.kind === 'hunter') return { kind: 'hunter', room: floor.startRoom };
   if (rolled.kind === 'waves' && floor.hall !== undefined) return { kind: 'waves', room: floor.hall };

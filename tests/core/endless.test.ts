@@ -20,7 +20,8 @@ import {
   tickClock,
   utcDateKey,
 } from '../../src/core/endless';
-import { floorKind, floorPlanOf, floorSeed, isBossFloor, progressRun, setClock, startRun, tickRunClock, type RunProgress } from '../../src/core/run';
+import { floorKind, floorPlanOf, floorSeed, isBossFloor, progressRun, setClock, startRun, tickRunClock, type RunProgress, roomExits, type RunState } from '../../src/core/run';
+import { riftRules } from '../../src/core/sima-rifts';
 import type { WorldState } from '../../src/core/state';
 import { hitPlayer } from '../../src/core/step';
 import { vec } from '../../src/core/vec';
@@ -35,14 +36,18 @@ const ECL = 'eclipse-chasm' as const;
 
 const toStairs = (w: WorldState): WorldState => ({ ...openGate(w), player: { ...w.player, pos: vec(w.arena.stairs!.x + 16, w.arena.stairs!.y + 16) } });
 const killAll = (w: WorldState): WorldState => ({ ...w, enemies: w.enemies.map((e) => ({ ...e, hp: 0, alive: false })) });
-const toEchoExit = (w: WorldState): WorldState => ({ ...w, player: { ...w.player, pos: vec(w.arena.width / 2, 10) } });
+/** Into the first of the room's ways on (a Sima boss opens two rifts, tests/core/sima-rifts.test.ts). */
+const toEchoExit = (run: RunState, w: WorldState): WorldState => {
+  const { x, width } = roomExits(run)[0]!.rect;
+  return { ...w, player: { ...w.player, pos: vec(x + width / 2, 10) } };
+};
 
 /** Takes the way down of the current floor (stairs, or the echo's exit once it fell). */
 function down(p: RunProgress): RunProgress {
   const plan = floorPlanOf(p.run);
   if (plan.kind === 'generated') return progressRun(p.run, toStairs(p.world));
   const cleared = progressRun(p.run, killAll(p.world));
-  return progressRun(cleared.run, toEchoExit(cleared.world));
+  return progressRun(cleared.run, toEchoExit(cleared.run, cleared.world));
 }
 
 describe('the Sima del Eclipse (data)', () => {
@@ -53,10 +58,10 @@ describe('the Sima del Eclipse (data)', () => {
     expect(dungeonById(ECL)).toBe(ECLIPSE);
   });
 
-  it('puts an echo on every 5th floor: the Eclipse Echo on every 10th, the guardians (Aegislash, Trevenant, Decidueye, Dhelmise, Nihilego) in turn between', () => {
+  it('puts an echo on every 5th floor: the Eclipse Echo on every 10th, the guardians in turn between (the nominal order; a run shuffles them)', () => {
     expect([1, 2, 3, 4, 5, 6, 9, 10, 15, 20].map((f) => isEchoFloor(ENDLESS, f))).toEqual([false, false, false, false, true, false, false, true, true, true]);
     // The Sendas' wounds take 35, 55, 75... (core/sima-story.ts): the guardians' turn skips them.
-    expect([5, 10, 15, 20, 25, 45, 65, 85].map((f) => echoAt(ENDLESS, f).room)).toEqual(['boss', 'eclipse', 'hollow', 'eclipse', 'roost', 'wreck', 'rift', 'boss']);
+    expect([5, 10, 15, 20, 25, 45, 65, 85].map((f) => echoAt(ENDLESS, f).room)).toEqual(['boss', 'eclipse', 'hollow', 'eclipse', 'roost', 'wreck', 'rift', 'vault']);
     expect([35, 45, 55, 65, 75].map((f) => isWoundFloor(ENDLESS, f))).toEqual([true, false, true, false, true]);
     expect(planAt(ECLIPSE, 7)).toEqual({ kind: 'generated' });
     expect(planAt(ECLIPSE, 65)).toEqual({ kind: 'room', room: 'rift', role: 'echo' });
@@ -209,7 +214,7 @@ describe('depth scaling', () => {
     expect(isBossFloor(run)).toBe(false);
     expect(isBossFloor(startRun(SEED, {}, CRYPT.plan.length).run)).toBe(true);
     // Standing at the top does nothing while it stands.
-    expect(progressRun(run, toEchoExit(world)).entered).toBe(false);
+    expect(progressRun(run, toEchoExit(run, world)).entered).toBe(false);
     const next = down({ run, world, entered: false, outcome: null });
     expect(next.entered).toBe(true);
     expect(next.run.floor).toBe(6);
@@ -228,7 +233,7 @@ describe('endless run', () => {
       // A lost shadow's floor (core/sima-story.ts) is its arena instead.
       if (floorPlanOf(p.run).kind === 'generated') {
         // A floor that holds a wave room gets its hall (data/dungeon.ts `WAVE_ROOM`).
-        const drawn = generateFloor(floorSeed(SEED, floor), floor, endlessSpawns(ENDLESS, floor), { hall: holdsWaveRoom(ECLIPSE, SEED, floor, p.run.kind, 'easy') });
+        const drawn = generateFloor(floorSeed(SEED, floor), floor, endlessSpawns(ENDLESS, floor), { hall: holdsWaveRoom(ECLIPSE, SEED, floor, p.run.kind, 'easy', p.run.rift) });
         const doors = p.world.gate?.doors;
         expect(p.world.arena.tiles!.tiles).toEqual(doors ? withDoors(drawn, doors, true).tiles : drawn.tiles);
       }
@@ -282,8 +287,8 @@ describe('the run clock', () => {
     const again = progressRun(fell.run, fell.world);
     expect(again.run.clockMs).toBe(fell.run.clockMs);
     expect(again.bonusMs ?? 0).toBe(0);
-    const on = progressRun(again.run, toEchoExit(again.world));
-    expect(on.run.clockMs).toBe(480_000 + ENDLESS.clock.echoMs + descendBonusMs(ENDLESS.clock, 6));
+    const on = progressRun(again.run, toEchoExit(again.run, again.world));
+    expect(on.run.clockMs).toBe(480_000 + ENDLESS.clock.echoMs + descendBonusMs(ENDLESS.clock, 6) * (riftRules(on.run.rift).descendTime ?? 1));
   });
 
   it('at 0 the eclipse swallows the floor: an eclipse end, not a defeat; a guest waits for the host', () => {

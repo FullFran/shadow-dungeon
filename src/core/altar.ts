@@ -11,6 +11,7 @@ import { playerMove } from './rank-effects';
 import { deriveSeed } from './rng';
 import { dungeonOf, floorEventOf, floorPlanOf, floorSeed, type RunState } from './run';
 import { draws } from './sima';
+import { giftOn } from './sima-rifts';
 import type { PlayerState, WorldState } from './state';
 import { tileCenter } from './tiles';
 import { distance, type Vec2 } from './vec';
@@ -48,8 +49,10 @@ function findAltar(run: RunState, tier: Difficulty): Altar | null {
   if (!def.altars || run.kind !== 'normal' || floorPlanOf(run).kind !== 'generated') return null;
   const seed = floorSeed(run.seed, run.floor);
   const draw = draws(deriveSeed(seed, ALTAR_SALT + run.floor));
-  if (draw() >= chanceAt(def.altars, run.floor)) return null;
-  const floor = generatedFloor(def, run.floor, seed, tier, holdsWaveRoom(def, run.seed, run.floor, run.kind, tier));
+  const roll = draw();
+  // A Sima rift may promise one (core/sima-rifts.ts).
+  if (giftOn(def.endless, run.seed, run.floor, run.rift) !== 'altar' && roll >= chanceAt(def.altars, run.floor)) return null;
+  const floor = generatedFloor(def, run.floor, seed, tier, holdsWaveRoom(def, run.seed, run.floor, run.kind, tier, run.rift));
   const event = floorEventOf(run, floor, tier);
   const rooms = floor.rooms.map((_, i) => i).filter((i) => i !== floor.startRoom && i !== floor.stairsRoom && i !== event?.room);
   const room = rooms[Math.floor(draw() * rooms.length)];
@@ -60,7 +63,7 @@ function findAltar(run: RunState, tier: Difficulty): Altar | null {
 
 /** The altar of the run's current floor on tier `difficulty`, if it has one (remembered: the floor is generated once). */
 export function floorAltar(run: RunState, difficulty: Difficulty): Altar | null {
-  const key = `${run.dungeon}:${run.seed}:${run.floor}:${run.kind}:${difficulty}`;
+  const key = `${run.dungeon}:${run.seed}:${run.floor}:${run.kind}:${difficulty}:${run.rift?.id ?? ''}${run.rift?.from ?? ''}`;
   let altar = placed.get(key);
   if (altar === undefined) {
     altar = findAltar(run, difficulty);

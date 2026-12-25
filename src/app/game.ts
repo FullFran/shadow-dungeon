@@ -27,6 +27,8 @@ import { boonOptions } from './altar-model';
 import { altarOffer, floorAltar, nearAltar, pickBoon } from '../core/altar';
 import { altarUsed, type HeldBoon } from '../core/boons';
 import type { AltarMark } from '../adapters/altar-view';
+import { RIFTS } from '../data/sima-rifts';
+import type { RunRift } from '../core/sima-rifts';
 import { openSimaChoice, type SimaChoiceOption } from './sima-choice';
 import type { ItemId } from '../data/items';
 import { MOVES, type MoveId } from '../data/moves';
@@ -36,7 +38,7 @@ import type { UpgradeLevels } from '../data/upgrades';
 import { floorEventRules, rareArrival } from '../core/floor-spawns';
 import { roomCleared } from '../core/rooms';
 import { collapseProximity } from '../core/collapse';
-import { atLeavingPoint, bossFell, bossPickDue, chooseItem, dungeonOf, floorPlanOf, followToFloor, isBossFloor, progressRun, picksAfterReturn, returnToFloor, roomExit, runClockStep, setClock, startRun, strayHere, withFogWall, withRewardOffer, floorMusic, type RunState } from '../core/run';
+import { atLeavingPoint, bossFell, bossPickDue, chooseItem, dungeonOf, floorPlanOf, followToFloor, isBossFloor, progressRun, picksAfterReturn, returnToFloor, roomExits, runClockStep, riftUnder, setClock, startRun, strayHere, withFogWall, withRewardOffer, floorMusic, type RunState } from '../core/run';
 import { lookText, simaFoeLook, type SimaMemory } from './sima-lore';
 import { simaCardKey, type SimaSceneId } from '../data/sima-scenes';
 import type { SimaSceneInfo } from './sima-cinematic';
@@ -211,6 +213,8 @@ export interface GameOptions {
   difficulty?: Difficulty;
   /** Development only: start on this floor of the run (`?floor=` on the dev server). */
   startFloor?: number;
+  /** The Sima rift the run starts under (a guest that joins mid-run, core/sima-rifts.ts). */
+  startRift?: RunRift;
   /** Development only: the endless clock starts at this many ms (`?clock=` on the dev server). */
   startClockMs?: number;
   /** Development only, solo: replace the first floor with the test arena and these enemies (`?spawn=` on the dev server). */
@@ -413,7 +417,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
   };
   // The boss shrine: its first arena at its expected level, no items or upgrades (scaled for the room's party online).
   const trialStart = options.trial && options.trial.length > 0 ? startTrial(options.seed ?? 1, runOptions, options.trial) : null;
-  const started = trialStart ?? startRun(options.seed ?? 1, runOptions, options.startFloor, options.dungeon);
+  const started = trialStart ?? startRun(options.seed ?? 1, runOptions, options.startFloor, options.dungeon, options.startRift);
   /** The shrine trial under way, and whether a hit was taken in it («Sin rasguños»). */
   let trial: TrialState | null = trialStart?.trial ?? null;
   let trialHit = false;
@@ -1043,9 +1047,11 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     const shared = net !== undefined;
     // The stairs ask to go down, a room's exit to move on, a boss room's fog to cross it.
     const kind = world.fogWall ? 'fog.' : floorPlanOf(run).kind === 'room' ? 'exit.' : '';
-    showChoice(t(`leave.${kind}title`), t(shared ? `leave.${kind}hintShared` : wordingKey('leave.hint', hintDevice())), [
-      { name: t(`leave.${kind}go`), description: t(shared ? 'leave.goShared' : `leave.${kind}goText`), look: 'rare' },
-      { name: t('leave.stay'), description: t(`leave.${kind}stayText`), look: 'common' },
+    // A Sima rift says what it brings, good and bad (data/sima-rifts.ts).
+    const rift = world.fogWall ? undefined : riftUnder(run, world.player.pos);
+    showChoice(rift ? t(`sima.rift.${rift}.name`) : t(`leave.${kind}title`), t(rift && shared ? 'leave.rift.hintShared' : shared ? `leave.${kind}hintShared` : wordingKey('leave.hint', hintDevice())), [
+      { name: t(rift ? 'leave.rift.go' : `leave.${kind}go`), description: rift ? t(`sima.rift.${rift}.text`) : t(shared ? 'leave.goShared' : `leave.${kind}goText`), look: 'rare' },
+      { name: t('leave.stay'), description: t(rift ? 'leave.rift.stayText' : `leave.${kind}stayText`), look: 'common' },
     ], (index) => {
       if (index === 0) {
         ready = true;
@@ -1720,6 +1726,8 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       hidePick();
     }
     const left = floorPlanOf(run);
+    const taken = next.run.rift;
+    if (taken && taken.from !== run.rift?.from) say(t(`sima.rift.${taken.id}.name`), 'item');
     tally = tallyFloor(tally, run.floor, next.run.escape?.floor === run.floor ? next.run.escape.ms : null, left.kind === 'room' && left.role === 'midboss');
     floorStartTally = tally;
     floorStartKills = kills;
@@ -1836,6 +1844,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       if (bossFell(run, before, world)) {
         audio?.play('bossDefeated');
         music();
+        if (roomExits(run).some((e) => e.rift)) say(t('sima.rift.open'), 'good');
       }
       // The first perilous wind-up this device ever sees (the red "!"): its tip, ahead of any tutorial sign.
       if (options.perilousTip && !options.perilousTip.seen() && perilousInSight(world) && takePerilousTip(options.perilousTip)) signQueue.unshift('perilous');
@@ -1919,9 +1928,9 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       }
       else if (progress.entered) {
         enterFloor(progress);
-        if (net) net.session.sendFloor(netFloor());
+        if (net) net.session.sendFloor(netFloor(), run.rift);
         if (net && run.clockMs !== undefined) net.session.sendClock(run.clockMs, run.floor);
-      } else if (!trial && hostFloor !== null && hostFloor > run.floor) enterFloor(followToFloor(run, world, hostFloor));
+      } else if (!trial && hostFloor !== null && hostFloor > run.floor) enterFloor(followToFloor(run, world, hostFloor, net?.session.hostRift()));
       else {
         if (wiped) {
           // Someone got up before the decision (a revive): the wipe is over.
@@ -2060,8 +2069,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     // The rumble stops while paused or after the run ends.
     const rumble = closeMenu || ended ? 0 : rumbleLevel(collapseProximity(world));
     audio?.setRumble(rumble);
-    const plan = floorPlanOf(run);
-    const exit = roomExit(plan, dungeonOf(run));
+    const exits = roomExits(run).map((e) => ({ rect: e.rect, ...(e.rift ? { color: RIFTS[e.rift].color, label: t(`sima.rift.${e.rift}.name`) } : {}) }));
     const band = simaBand();
     // Click-to-lock hover: the enemy a click would lock (same rule as the core).
     const hovered =
@@ -2088,8 +2096,9 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       device: device.current(),
       padStyle: options.hints?.padStyle?.() ?? 'xbox',
       floor: run.floor,
-      exit,
-      exitOpen: exit !== null && roomCleared(world),
+      exits,
+      exitOpen: exits.length > 0 && roomCleared(world),
+      rift: run.rift?.id ?? null,
       timeMs: realMs,
       sinceHurtMs: realMs - lastHurtAt,
       defeatedAt,

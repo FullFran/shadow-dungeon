@@ -743,7 +743,9 @@ export function musicFor(dungeon: DungeonDef, plan: FloorPlan, kind: FloorKind, 
       // A Senda boss in the Sima (core/sima-story.ts) plays its own track; the echoes theirs.
       const story = simaStoryBossOf(plan.room);
       if (story) return story.wound ? SIMA_STORY.wounds.music : SIMA_STORY.strays.music;
-      return echoAt(endless, floor).music;
+      // The echo that stands there (a run draws them shuffled), whatever the floor's nominal one is.
+      const here = [...endless.echoes, endless.eclipseEcho, endless.heralds?.echo].find((e) => e?.room === plan.room);
+      return (here ?? echoAt(endless, floor)).music;
     }
     return plan.role === 'midboss' ? dungeon.music.midboss : dungeon.music.guardian;
   }

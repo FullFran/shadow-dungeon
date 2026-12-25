@@ -94,7 +94,7 @@ export function createMovePreview(options: { sheets?: Promise<SheetStore> }): Mo
       view,
       pixelScale,
       floor: 1,
-      exit: null,
+      exits: [],
       exitOpen: false,
       timeMs: realMs,
       sinceHurtMs: Number.POSITIVE_INFINITY,

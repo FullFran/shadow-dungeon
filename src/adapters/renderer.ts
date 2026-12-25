@@ -15,6 +15,8 @@ import { rootLanes } from '../core/treant';
 import { TYPE_COLORS } from '../ui/tokens';
 import { drawEclipseZones, ECHO_FILTER } from './eclipse-echo-view';
 import { isWound, woundScale } from '../data/story-quests';
+import { pixelText } from '../ui/canvas';
+import type { RiftId } from '../data/sima-rifts';
 import { drawNest, drawSimaEvent, drawSimaHud } from './sima-events-view';
 import { drawShadowSelf, shadowLook } from './shadow-view';
 import { shadowReach } from '../core/shadow';
@@ -80,6 +82,12 @@ import { cacheLeft } from '../core/wisp';
 import { drawDeadTree, drawGas, drawPool, drawReeds, drawSpores, drawSwampArena, drawSwampBlock, drawToxicMist, swampDecor, type SwampDecor } from './swamp-decor';
 import { drawFallingLight, drawSimaBackdrop, eliteFilter, type SimaLook } from './sima-backdrop';
 
+export interface ExitView {
+  rect: Rect;
+  color?: string;
+  label?: string;
+}
+
 /** Everything one rendered frame needs; the renderer keeps no game state of its own. */
 export interface RenderFrame {
   /** The world alone, without the screen-space HUD and notices (the move tutor's preview). */
@@ -100,8 +108,11 @@ export interface RenderFrame {
   padStyle?: PadStyle;
   /** Current floor of the run (1-based), for the HUD. */
   floor: number;
-  exit: Rect | null;
+  /** The room's ways on; a Sima rift brings its colour and name. */
+  exits: readonly ExitView[];
   exitOpen: boolean;
+  /** The Sima rift in force, for the HUD. */
+  rift?: RiftId | null;
   /** Real time, for looping animations. */
   timeMs: number;
   sinceHurtMs: number;
@@ -846,20 +857,28 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
     ctx.fillRect(at.x - 2, at.y - 9 - flicker, 4, 6 + flicker);
   }
 
-  function exitGate(exit: Rect, open: boolean, timeMs: number): void {
+  function exitGate({ rect: exit, color, label }: ExitView, open: boolean, timeMs: number): void {
     if (open) fx?.drawLoop(ctx, WORLD_CUES.exit, { x: exit.x + exit.width / 2, y: exit.y + exit.height / 2, placement: 'body', fit: exit.width }, timeMs, 0.7);
     if (open) {
       const pulse = 0.6 + 0.4 * Math.sin(timeMs / 180);
-      ctx.fillStyle = COLORS.exitOpen;
-      ctx.globalAlpha = pulse;
+      ctx.fillStyle = color ?? COLORS.exitOpen;
+      ctx.globalAlpha = color ? pulse * 0.55 : pulse;
       ctx.fillRect(exit.x, exit.y, exit.width, exit.height);
       ctx.globalAlpha = 1;
       ctx.fillStyle = '#e8e4f0';
       ctx.font = canvasFont(FONT.hudPx, true);
       ctx.textAlign = 'center';
-      ctx.fillText(t('hud.exitOpen'), exit.x + exit.width / 2, exit.y - 4);
+      // A rift's name goes under it, inside the arena, on a dark plate clear of the gate's rings.
+      if (label) {
+        const x = exit.x + exit.width / 2;
+        const y = exit.y + exit.height + 40;
+        const width = ctx.measureText(label).width + 14;
+        ctx.fillStyle = 'rgba(12, 8, 14, 0.82)';
+        ctx.fillRect(x - width / 2, y - 12, width, 17);
+        pixelText(ctx, label, x, y, color ?? '#e8e4f0', 'center');
+      } else ctx.fillText(t('hud.exitOpen'), exit.x + exit.width / 2, exit.y - 4);
     } else {
-      ctx.strokeStyle = COLORS.exitClosed;
+      ctx.strokeStyle = color ?? COLORS.exitClosed;
       ctx.lineWidth = 2;
       for (let y = exit.y + 6; y < exit.y + exit.height; y += 10) {
         ctx.beginPath();
@@ -1824,7 +1843,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
     if (frame.sima?.abyss) drawFallingLight(ctx, view, timeMs);
     if (current.arena.stairs) stairsTile(current.arena.stairs, timeMs);
     gateMarks(current, timeMs);
-    if (frame.exit) exitGate(frame.exit, frame.exitOpen, timeMs);
+    for (const exit of frame.exits) exitGate(exit, frame.exitOpen, timeMs);
     if (frame.bonfire) bonfireProp(frame.bonfire, timeMs);
     if (frame.memory) memoryProp(frame.memory, timeMs);
     if (frame.altar) drawBoonAltar(ctx, frame.altar, timeMs);
@@ -2023,7 +2042,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
     if (frame.spell) drawBossCaption(ctx, frame.spell, timeMs, hud, { scale: hudScale, touch: frame.touchUi ?? false }, slotCount(current.player.loadout));
     if (frame.capture) drawCaptureNotice(ctx, frame.capture, timeMs, hud.width, hud.height, t('card.mastered'), t('card.reward').replace('{coins}', String(frame.capture.coins)).replace('{heal}', String(frame.capture.heal)));
     if (frame.clock) drawRunClock(ctx, frame.clock, timeMs, hud.width);
-    if (current.simaEvent || current.simaPact) drawSimaHud(ctx, current.simaEvent, current.simaPact, hud.width, timeMs, worldDifficulty(current));
+    if (current.simaEvent || current.simaPact || frame.rift) drawSimaHud(ctx, current.simaEvent, current.simaPact, hud.width, timeMs, worldDifficulty(current), frame.rift);
     // The floor's gate, while it holds: one line under the floor card while the card shows, then at the top under the clock.
     const gateY = frame.card && cardAlpha(frame.card, timeMs - frame.card.shownAtMs) > 0 ? hud.height / 2 + 52 : current.simaEvent ? 132 : 78;
     if (current.gate && !current.gate.done) drawGateLine(ctx, current.gate, hud.width, gateY, timeMs);

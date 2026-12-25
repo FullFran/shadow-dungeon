@@ -1,3 +1,4 @@
+import { seedMeeting } from './sima-seed';
 import { describe, expect, it } from 'vitest';
 import { AEGISLASH, spellCardKey } from '../../src/data/enemies';
 import { ECLIPSE } from '../../src/data/dungeons';
@@ -174,7 +175,7 @@ describe('Aegislash phase 2: "El Rey desenvaina"', () => {
 
 describe('Aegislash echo in the Sima del Eclipse', () => {
   it('stays in phase 1 on an echo floor (the same throne room, pillars and all), however low its HP', () => {
-    const run = startRun(7, {}, 5, ECLIPSE.id);
+    const run = startRun(seedMeeting('aegislash', 5), {}, 5, ECLIPSE.id);
     expect(run.world.enemies.map((e) => e.species)).toEqual(['aegislash']);
     expect(run.world.enemyScale?.echo).toBe(true);
     expect(run.world.arena.obstacles?.filter((o) => o.cover)).toHaveLength(4);

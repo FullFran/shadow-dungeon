@@ -197,6 +197,22 @@ describe('a dropped link gets a grace window before anyone is gone', () => {
     expect(guest.session.takeFloorChange()).toBe(3);
   });
 
+  it('the Sima rift goes with the floor: to the party, to one that comes back, and to one let in late', () => {
+    const { scheduler, hub, host, guest } = room();
+    host.session.sendFloor(6, { id: 'quiet', from: 5 });
+    expect(guest.session.takeFloorChange()).toBe(6);
+    expect(guest.session.hostRift()).toEqual({ id: 'quiet', from: 5 });
+    hub.drop('a');
+    host.session.sendFloor(11, { id: 'salt', from: 10 });
+    scheduler.advance(2000);
+    hub.restore('a');
+    expect(guest.session.takeFloorChange()).toBe(11);
+    expect(guest.session.hostRift()).toEqual({ id: 'salt', from: 10 });
+    const late = peer(hub, 'b', scheduler);
+    late.session.join('mimikyu', LOADOUT);
+    expect(late.started).toMatchObject({ floor: 11, rift: { id: 'salt', from: 10 } });
+  });
+
   it('a guest that comes back to the town finds the run the host began meanwhile', () => {
     const { scheduler, hub, host, guest } = room(false);
     hub.drop('a');

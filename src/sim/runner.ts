@@ -12,7 +12,7 @@ import { armSprout, disarmSprout, useConsumable } from '../core/consumables';
 import { spendFromBag, type Bag, type BagSlot } from '../core/consumable-stock';
 import { botBagChoice } from './bag-policy';
 import { rewardsItems } from '../core/sima-events';
-import { bossPickDue, chooseItem, floorPlanOf, progressRun, roomExit, startRun, tickRunClock, withRewardOffer, type RunState } from '../core/run';
+import { bossPickDue, chooseItem, floorPlanOf, progressRun, roomExits, startRun, tickRunClock, withRewardOffer, type RunState } from '../core/run';
 import type { Rect, WorldState } from '../core/state';
 import { step } from '../core/step';
 import { FIXED_DT_MS } from '../core/timestep';
@@ -106,7 +106,8 @@ function eventOf(run: RunState, world: WorldState, altars: boolean): Pick<BotCon
 function exitOf(run: RunState, world: WorldState): Rect | null {
   const plan = floorPlanOf(run);
   if (plan.kind === 'generated') return world.arena.stairs ?? null;
-  return roomExit(plan, dungeonById(run.dungeon));
+  // At a Sima boss the bots take the first rift.
+  return roomExits(run)[0]?.rect ?? null;
 }
 
 function floorMeta(run: RunState): Pick<FloorResult, 'floor' | 'kind' | 'boss'> {

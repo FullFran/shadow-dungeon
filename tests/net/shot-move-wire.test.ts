@@ -40,8 +40,8 @@ function wire(projectiles: ProjectileState[]): WorldState {
 }
 
 describe('an enemy shot crosses the wire with its move (#67)', () => {
-  it('bumped the protocol to 7 (an older guest would draw the anonymous bullet)', () => {
-    expect(PROTOCOL_VERSION).toBe(7);
+  it("bumped the protocol (7; 8 came with the Sima's rifts): an older guest would draw the anonymous bullet", () => {
+    expect(PROTOCOL_VERSION).toBe(8);
   });
 
   it('a plain shot, a curse shot, a kinematic shot and a weakened, positional one keep their move and every other field', () => {

@@ -1,3 +1,4 @@
+import type { RunRift } from '../core/sima-rifts';
 import { DEFAULT_DIFFICULTY, toDifficulty, type Difficulty } from '../data/difficulty';
 import type { MoveId } from '../data/moves';
 import type { SpeciesId } from '../data/species';
@@ -84,6 +85,8 @@ export interface StartInfo {
   /** The host's tier; absent = easy (an easy host, or an older one, sends none). */
   difficulty?: Difficulty;
   localId: string;
+  /** The Sima rift the party is under (core/sima-rifts.ts). */
+  rift?: RunRift;
   /** A shrine trial for the whole room instead of a dungeon run (absent: a run). */
   trial?: RoomTrial;
 }
@@ -168,10 +171,12 @@ export interface NetSession {
    * sending). Null when nothing was heard from it on that floor.
    */
   status(id: string, floor: number): { ready: boolean; active: boolean } | null;
-  /** Host: everyone goes to `floor`. */
-  sendFloor(floor: number): void;
+  /** Host: everyone goes to `floor`, through `rift` in the Sima. */
+  sendFloor(floor: number, rift?: RunRift): void;
   /** Guest: the floor the host moved to since the last call, if any. */
   takeFloorChange(): number | null;
+  /** Guest: the Sima rift the host's party is under, as last told. */
+  hostRift(): RunRift | undefined;
   /** Host, after a full party wipe (core/bonfire.ts): everyone back to the bonfire on `floor` (`go`), or the run ends; also a join point. */
   sendRetry(floor: number, go: boolean): void;
   /** Guest: the host's latest wipe decision since the last call, if any. */
@@ -286,6 +291,8 @@ export function createSession(options: SessionOptions): NetSession {
   let roster: RosterEntry[] = [];
   let seed = 0;
   let hostFloor = 1;
+  /** The Sima rift the party is under: the host's own, or as the host told it. */
+  let rift: RunRift | undefined;
   /** Host: the dungeon sent with every `start`. */
   let dungeon: string | undefined;
   /** The room's tier: the host's pick, or the latest a guest heard. */
@@ -481,7 +488,7 @@ export function createSession(options: SessionOptions): NetSession {
     if (lobby) send(lobbyMessage(), true);
     else {
       send(startMessage(), true);
-      send({ t: 'floor', floor: hostFloor }, true);
+      send(floorMessage(), true);
     }
   }
 
@@ -504,7 +511,8 @@ export function createSession(options: SessionOptions): NetSession {
 
   /** The tier goes on the wire only when it is not the default (absent reads as easy, as for an older host). */
   const tierField = (): { difficulty?: Difficulty } => (tier === DEFAULT_DIFFICULTY ? {} : { difficulty: tier });
-  const startMessage = (): NetMessage => ({ t: 'start', seed, floor: hostFloor, ...(dungeon ? { dungeon } : {}), ...tierField(), players: roster, ...(running ? { trial: running } : {}), r: round, ...VERSION });
+  const floorMessage = (): NetMessage => ({ t: 'floor', floor: hostFloor, ...(rift ? { rift } : {}) });
+  const startMessage = (): NetMessage => ({ t: 'start', seed, floor: hostFloor, ...(dungeon ? { dungeon } : {}), ...tierField(), players: roster, ...(running ? { trial: running } : {}), ...(rift ? { rift } : {}), r: round, ...VERSION });
   const lobbyMessage = (): NetMessage => ({ t: 'lobby', players: roster, ...tierField(), ...(picked ? { trial: picked } : {}), ...VERSION });
 
   transport.onMessage((from, wire) => {
@@ -613,7 +621,8 @@ export function createSession(options: SessionOptions): NetSession {
         seed = message.seed;
         tier = toDifficulty(message.difficulty);
         running = parseRoomTrial(message.trial);
-        for (const handler of startHandlers) handler({ seed, floor: message.floor, ...(typeof message.dungeon === 'string' ? { dungeon: message.dungeon } : {}), ...tierField(), localId: me.id, ...(running ? { trial: running } : {}) });
+        rift = message.rift;
+        for (const handler of startHandlers) handler({ seed, floor: message.floor, ...(typeof message.dungeon === 'string' ? { dungeon: message.dungeon } : {}), ...tierField(), localId: me.id, ...(running ? { trial: running } : {}), ...(rift ? { rift } : {}) });
         return;
       }
       case 'state': {
@@ -644,7 +653,10 @@ export function createSession(options: SessionOptions): NetSession {
         if (role === 'guest' && message.to === localId) berryGrants = [...berryGrants, message.id];
         return;
       case 'floor':
-        if (role === 'guest') floorChange = Math.max(floorChange ?? 0, message.floor);
+        if (role === 'guest') {
+          if (message.floor >= (floorChange ?? 0)) rift = message.rift;
+          floorChange = Math.max(floorChange ?? 0, message.floor);
+        }
         // Held for the next floor (a rejoin, or a guest that left the run): knock again at each join point, so a held
         // hello lost on the host (a late peer-leave for this peer's old link drops it) cannot leave it waiting for good.
         if (toldToWait) knock();
@@ -714,6 +726,7 @@ export function createSession(options: SessionOptions): NetSession {
       localId = 'p1';
       seed = runSeed;
       hostFloor = floor;
+      rift = undefined;
       dungeon = hostOptions?.dungeon;
       tier = hostOptions?.difficulty ?? DEFAULT_DIFFICULTY;
       lobby = hostOptions?.lobby ?? false;
@@ -774,6 +787,7 @@ export function createSession(options: SessionOptions): NetSession {
       lobby = true;
       seed = nextSeed;
       hostFloor = 1;
+      rift = undefined;
       running = null;
       resetRun();
       // Players held during the last run come into the room now.
@@ -868,9 +882,10 @@ export function createSession(options: SessionOptions): NetSession {
       if (!heard || heard.floor !== floor) return null;
       return { ready: heard.ready, active: !heard.afk && scheduler.now() - heard.heardAt < STALE_MS };
     },
-    sendFloor(floor) {
+    sendFloor(floor, taken) {
       hostFloor = floor;
-      send({ t: 'floor', floor }, true);
+      rift = taken;
+      send(floorMessage(), true);
       if (role === 'host') openJoin();
     },
     sendRetry(floor, go) {
@@ -891,6 +906,7 @@ export function createSession(options: SessionOptions): NetSession {
       floorChange = null;
       return floor;
     },
+    hostRift: () => rift,
     sendClock(ms, floor) {
       if (role === 'host') send({ t: 'clock', ms: Math.round(ms), floor }, true);
     },

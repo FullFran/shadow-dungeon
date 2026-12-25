@@ -1,3 +1,4 @@
+import type { RunRift } from '../core/sima-rifts';
 import type { Difficulty } from '../data/difficulty';
 import type { MoveId } from '../data/moves';
 import type { SpeciesId } from '../data/species';
@@ -37,6 +38,8 @@ export interface AutoJoinResult {
   dungeon?: string;
   /** The host's tier (a guest's comes from its `start`); absent = easy. */
   difficulty?: Difficulty;
+  /** The Sima rift a guest joins under (from its `start`). */
+  rift?: RunRift;
 }
 
 /** Deterministic tie-break: the lowest id among this tab and the other searching tabs hosts. */
@@ -57,7 +60,7 @@ export function autoJoin(options: AutoJoinOptions): Promise<AutoJoinResult> {
       finish({ role: 'host', localId: 'p1', seed, floor, ...picked });
     };
     session.onStart((start) =>
-      finish({ role: 'guest', localId: start.localId, seed: start.seed, floor: start.floor, ...(start.dungeon !== undefined ? { dungeon: start.dungeon } : {}), ...(start.difficulty ? { difficulty: start.difficulty } : {}) }),
+      finish({ role: 'guest', localId: start.localId, seed: start.seed, floor: start.floor, ...(start.dungeon !== undefined ? { dungeon: start.dungeon } : {}), ...(start.difficulty ? { difficulty: start.difficulty } : {}), ...(start.rift ? { rift: start.rift } : {}) }),
     );
     if (options.forceHost) return asHost();
     session.join(species, loadout);

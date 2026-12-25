@@ -1,3 +1,4 @@
+import { riftFrom } from '../core/sima-rifts';
 import { restoredBoons } from '../core/boons';
 import type { KeyValueStore } from '../adapters/storage';
 import { bagLeftOk } from './bag-model';
@@ -183,6 +184,7 @@ function runOk(r: unknown): boolean {
   if (typeof r.kind !== 'string' || !FLOOR_KINDS.includes(r.kind)) return false;
   if (r.escape !== null && !(isRecord(r.escape) && num(r.escape.floor) && num(r.escape.ms))) return false;
   if (r.offer !== null && !(Array.isArray(r.offer) && r.offer.every((i) => typeof i === 'string' && Object.hasOwn(ITEMS, i)))) return false;
+  if (r.rift !== undefined && !riftFrom(r.rift, r.floor)) return false;
   return (r.clockMs === undefined || num(r.clockMs)) && (r.graceMs === undefined || num(r.graceMs));
 }
 

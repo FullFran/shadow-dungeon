@@ -1,3 +1,4 @@
+import { RIFTS, type RiftId } from '../data/sima-rifts';
 import { WORLD_CUES } from './fx/cues';
 import type { FxSystem } from './fx/system';
 import { eventRulesOf } from '../core/floor-spawns';
@@ -234,8 +235,8 @@ export function drawSimaEvent(ctx: CanvasRenderingContext2D, event: SimaEventSta
   }
 }
 
-/** One line of event HUD under the run clock (screen units), and the pact in force under it. */
-export function drawSimaHud(ctx: CanvasRenderingContext2D, event: SimaEventState | undefined, pact: SimaPactState | undefined, width: number, timeMs: number, difficulty: Difficulty = 'easy'): void {
+/** One line of event HUD under the run clock (screen units), the pact and the rift in force under it. */
+export function drawSimaHud(ctx: CanvasRenderingContext2D, event: SimaEventState | undefined, pact: SimaPactState | undefined, width: number, timeMs: number, difficulty: Difficulty = 'easy', rift?: RiftId | null): void {
   const lines: { text: string; color: string }[] = [];
   if (event && !event.done) {
     if (event.kind === 'waves' && (event.wave ?? 0) > 0) lines.push({ text: t('sima.hud.wave').replace('{wave}', String(event.wave)).replace('{waves}', String(simaWaves(eventRulesOf(event), difficulty))), color: PALETTE.danger });
@@ -243,6 +244,7 @@ export function drawSimaHud(ctx: CanvasRenderingContext2D, event: SimaEventState
     if (event.kind === 'hunter' && (event.remainingMs ?? 0) < 3000) lines.push({ text: t('sima.hud.hunter'), color: Math.floor(timeMs / 250) % 2 === 0 ? PALETTE.danger : PALETTE.text });
   }
   if (pact) lines.push({ text: t('sima.hud.pact').replace('{name}', t(`sima.pact.${pact.id}.name`)).replace('{floors}', String(pact.floorsLeft)), color: PALETTE.eclipseGlow });
+  if (rift) lines.push({ text: t(`sima.rift.${rift}.name`), color: RIFTS[rift].color });
   ctx.font = canvasFont();
   lines.forEach((line, i) => pixelText(ctx, line.text, width / 2, 94 + i * 12, line.color, 'center'));
 }

@@ -191,6 +191,16 @@ describe('a run survives a reload', () => {
     expect(plain(advance({ run: restored.part.run, world: restored.part.world, trial: null }, 120, 90).world)).toEqual(plain(advance(before, 120, 90).world));
   });
 
+  it('round-trips the Sima rift in force; a record with a broken one is not a run', () => {
+    const started = startRun(5, {}, 7, ECLIPSE.id, { id: 'salt', from: 5 });
+    const before = { run: started.run, world: started.world, trial: null };
+    const restored = roundTrip(recordOf(before, ECLIPSE.id));
+    if (restored?.kind !== 'run') throw new Error('not restored');
+    expect(restored.part.run.rift).toEqual({ id: 'salt', from: 5 });
+    const broken = { ...before, run: { ...started.run, rift: { id: 'nope', from: 5 } as never } };
+    expect(roundTrip(recordOf(broken, ECLIPSE.id))).toBeNull();
+  });
+
   const trials = [
     { name: 'a boss', stops: SHRINE_BOSSES.slice(0, 1) },
     { name: 'a gauntlet', stops: gauntletStops('oaths') },

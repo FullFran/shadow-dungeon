@@ -1,3 +1,4 @@
+import { seedMeeting } from './sima-seed';
 import { describe, expect, it } from 'vitest';
 import { spawnShot, telegraph } from '../../src/core/brain';
 import { eliteTimeScale, tierEliteRule } from '../../src/core/difficulty';
@@ -337,12 +338,11 @@ describe('the caves and the swamp in the Sima', () => {
   });
 
   it('Dhelmise and Nihilego join the guardian echoes, and as echoes never reach phase 2', () => {
-    expect(ENDLESS.echoes.map((e) => e.room)).toEqual(['boss', 'hollow', 'roost', 'wreck', 'rift']);
     for (const [floor, species] of [
       [45, 'dhelmise'],
       [65, 'nihilego'],
     ] as const) {
-      let w = startRun(4242, {}, floor, ECL).world;
+      let w = startRun(seedMeeting(species, floor), {}, floor, ECL).world;
       expect(w.enemyScale?.echo).toBe(true);
       const boss = w.enemies.find((e) => e.species === species)!;
       expect(boss).toBeDefined();

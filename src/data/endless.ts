@@ -123,7 +123,11 @@ export interface EchoDef {
 }
 
 export interface EndlessDef {
-  /** Every `echoEvery`th floor is a guardian echo; the echoes rotate in this order. */
+  /**
+   * Every `echoEvery`th floor is a guardian echo. A run draws them shuffled by
+   * its seed (core/sima-story.ts `guardAt`); this order is the nominal one
+   * (`echoAt`), the yardstick of what a floor is worth.
+   */
   echoEvery: number;
   echoes: readonly EchoDef[];
   /** Every `eclipseEvery`th floor (a multiple of `echoEvery`) holds the dungeon's own boss instead of a guardian echo. */
@@ -190,6 +194,10 @@ export const ENDLESS: EndlessDef = {
     // The Flooded Caves' and Toxic Swamp's guardians (integration); phase 1 only, as every echo.
     { room: 'wreck', music: 'caves-guardian' },
     { room: 'rift', music: 'forest-guardian' },
+    // The three mid-bosses, last so the nominal order of the guardians stays as it was.
+    { room: 'vault', music: 'guardian' },
+    { room: 'grotto', music: 'caves-guardian' },
+    { room: 'den', music: 'forest-guardian' },
   ],
   // The Sima's own boss on 10, 20, 30...; the guardian echoes keep 5, 15, 25... in turn.
   eclipseEvery: 10,
@@ -240,7 +248,8 @@ export const isEchoFloor = (endless: Pick<EndlessDef, 'echoEvery'> & Partial<Pic
   (floor > 0 && floor % endless.echoEvery === 0) || isHeraldFloor(endless, floor);
 
 /**
- * The echo of an echo floor: the Eclipse Echo on every `eclipseEvery`th floor
+ * The nominal echo of an echo floor (a run draws its own from its seed:
+ * core/sima-story.ts `guardAt`): the Eclipse Echo on every `eclipseEvery`th floor
  * (when the dungeon has one), otherwise the guardian echoes in turn (the first
  * on floor 5, the next on the next guardian echo floor, and round again; the
  * wound floors skip a turn). On a wound floor it is the guardian the wound

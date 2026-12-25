@@ -1,4 +1,4 @@
-import { echoAt, isHeraldFloor, isWoundFloor, type EndlessDef } from '../data/endless';
+import { isHeraldFloor } from '../data/endless';
 import { echoShare, echoStageAt, fightOf, type EchoStage } from './cards';
 import { ECHO_CARDS } from '../data/cards';
 import { behaviourFor } from './tricks';
@@ -16,12 +16,14 @@ import { placeBerries } from './berries';
 import { shallowWater } from './water';
 import { placePools } from './toxic';
 import type { Floor } from './dungeon';
-import { chooseGate, gateShut, placeGate } from './gates';
+import { gateShut, placeGate } from './gates';
 import type { SimaEventKind } from '../data/sima';
 import type { Difficulty } from '../data/difficulty';
 import { tierHealing, worldDifficulty } from './difficulty';
 import { expectedLevel } from './fairness';
-import { floorEventPool, floorEventRules, generatedFloor, holdsWaveRoom } from './floor-spawns';
+import { floorEventPool, floorEventRules, floorGate, generatedFloor, holdsWaveRoom, riftRoll } from './floor-spawns';
+import { giftOn, riftElites, riftRules, riftsAt, votedRift, type RunRift } from './sima-rifts';
+import { RIFT_OFFSET, type RiftId } from '../data/sima-rifts';
 import { addItem, playerStats } from './items';
 import { loadFloor, onStairs } from './floor';
 import { wispCache } from './wisp';
@@ -29,7 +31,7 @@ import { partyDefeated, partyField, partySizeOf, presentPartySize } from './part
 import { deriveSeed, nextRandom } from './rng';
 import { loadRoom, roomCleared } from './rooms';
 import { atFogWall, closeFogWall, crossFogWall, FOG_ANTE } from './fog-wall';
-import { runPlanAt } from './sima-story';
+import { isStrayFloor, runPlanAt } from './sima-story';
 import { SIMA_STORY, simaStoryBossOf } from '../data/sima-story';
 import type { WorldState } from './state';
 import { vec, type Vec2 } from './vec';
@@ -68,6 +70,8 @@ export interface RunState {
   eventPaid?: boolean;
   /** Endless: breathing room left on this floor before the clock runs again (ms). */
   graceMs?: number;
+  /** Sima: the rift taken at the last boss (core/sima-rifts.ts); absent before the first. */
+  rift?: RunRift;
 }
 
 /** `eclipse`: the endless dungeon's clock ran out (a score end, not a defeat). */
@@ -95,8 +99,8 @@ export const floorPlanOf = (run: Pick<RunState, 'floor' | 'dungeon'> & Partial<P
 
 /** The Sima's lost shadow («Sombra extraviada») of this floor, if it is a stray floor (docs/sima-redesign.md §4). */
 export function strayHere(run: Pick<RunState, 'floor' | 'dungeon'> & Partial<Pick<RunState, 'seed'>>): boolean {
-  const plan = floorPlanOf(run);
-  return plan.kind === 'room' && dungeonOf(run).endless !== undefined && simaStoryBossOf(plan.room)?.wound === false;
+  const endless = dungeonOf(run).endless;
+  return endless !== undefined && run.seed !== undefined && isStrayFloor(endless, run.seed, run.floor);
 }
 
 /** Number of floors of the run's dungeon (the last is its guardian); infinite for the endless dungeon. */
@@ -111,6 +115,32 @@ export function roomExit(plan: FloorPlan, dungeon: DungeonDef): RoomRect | null 
   return { x: Math.round(room.width / 2 - width / 2), y: 0, width, height };
 }
 
+/** A way out of a room; `rift`: the Sima's rift that opens there. */
+export interface RoomExit {
+  rect: RoomRect;
+  rift?: RiftId;
+}
+
+/** The ways on of the run's floor when it is a room: its one exit, or the two rifts of a Sima boss floor, side by side at the top. */
+export function roomExits(run: RunState): readonly RoomExit[] {
+  const dungeon = dungeonOf(run);
+  const exit = roomExit(floorPlanOf(run), dungeon);
+  if (!exit) return [];
+  const rifts = riftsAt(dungeon.endless, run.seed, run.floor);
+  if (rifts.length === 0) return [{ rect: exit }];
+  return rifts.map((rift, i) => ({ rect: { ...exit, x: exit.x + (i === 0 ? -RIFT_OFFSET : RIFT_OFFSET) }, rift }));
+}
+
+/** The rift `pos` stands in, if any. */
+export const riftUnder = (run: RunState, pos: Vec2): RiftId | undefined => roomExits(run).find((e) => insideRect(pos, e.rect))?.rift;
+
+/** The rift the party goes through (`votedRift`): where its standing players are, the local one (the host) first. */
+function riftTaken(run: RunState, world: WorldState): RunRift | undefined {
+  const party = [world.player, ...world.remotes.map((r) => r.player)].filter((p) => p.hp > 0);
+  const id = votedRift(party.flatMap((p) => riftUnder(run, p.pos) ?? []));
+  return id ? { id, from: run.floor } : undefined;
+}
+
 /** Salt that keeps the urgent-floor draw independent of the floor generator's seed. */
 const URGENT_SALT = 0x51ab;
 
@@ -119,12 +149,15 @@ const URGENT_SALT = 0x51ab;
  * dungeon's urgent weights for that depth, taken in order (never floor 1 so
  * far); fixed rooms are normal.
  */
-export function floorKind(runSeed: number, floor: number, dungeon: DungeonDef = CRYPT): FloorKind {
+export function floorKind(runSeed: number, floor: number, dungeon: DungeonDef = CRYPT, rift?: RunRift): FloorKind {
   if (runPlanAt(dungeon, floor, runSeed)?.kind !== 'generated') return 'normal';
+  // A rift's gift needs a calm floor to stand on.
+  if (giftOn(dungeon.endless, runSeed, floor, rift)) return 'normal';
+  const scale = riftRules(rift).urgent ?? 1;
   const roll = nextRandom(deriveSeed(runSeed, floor + URGENT_SALT)).value;
   let threshold = 0;
   for (const urgent of dungeon.urgent) {
-    threshold += chanceAt(urgent.chance, floor);
+    threshold += chanceAt(urgent.chance, floor) * scale;
     if (roll < threshold) return urgent.kind;
   }
   return 'normal';
@@ -205,15 +238,6 @@ export const withRewardOffer = (run: RunState, world: Pick<WorldState, 'localId'
 /** The boss fell between these two states: its track ends and the fanfare sounds. Read from the state, so a guest hears it for a boss the host finished. */
 export const bossFell = (run: RunState, before: Pick<WorldState, 'fogWall' | 'enemies'>, after: Pick<WorldState, 'fogWall' | 'enemies'>): boolean => !bossGone(run, before) && bossGone(run, after);
 
-/** Which meeting with this floor's guardian echo it is in the run (1 on its first floor; the echoes come round in turn). */
-function guardianEncounter(endless: EndlessDef, floor: number): number {
-  const room = echoAt(endless, floor).room;
-  let n = 0;
-  // A wound's floor is not a meeting with the guardian it replaced.
-  for (let f = endless.echoEvery; f <= floor; f += endless.echoEvery) if (echoAt(endless, f).room === room && !isWoundFloor(endless, f)) n++;
-  return Math.max(1, n);
-}
-
 /**
  * A card guardian's echo holds only the HP of the cards it plays (core/cards.ts
  * `echoShare`), at `ECHO_CARDS.hpScale` of the guardian's HP whatever the
@@ -245,10 +269,13 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
   const story = endless && plan.kind === 'room' ? simaStoryBossOf(plan.room) : undefined;
   const echo = plan.kind === 'room' && plan.role === 'echo' && !story;
   // A card guardian's echo plays its tier's cards by depth (core/cards.ts `echoStageAt`): the stage rides on the floor's enemy scale.
-  const stage = endless && echo ? echoStageAt(run.floor, guardianEncounter(endless, run.floor)) : undefined;
+  const stage = endless && echo ? echoStageAt(run.floor) : undefined;
   const depth = endless ? depthScale(endless.scaling, run.floor, echo) : undefined;
   const scaled = depth && story ? { hp: SIMA_STORY.hp, damage: depth.damage } : depth;
-  const enemyScale = scaled && stage ? { ...scaled, echoStage: stage } : scaled;
+  // The rift in force weighs on the generated floors only: a boss fights as it was proven.
+  const rules = riftRules(run.rift);
+  const weighed = scaled && plan.kind === 'generated' ? { ...scaled, hp: scaled.hp * (rules.enemyHp ?? 1), damage: scaled.damage * (rules.enemyDamage ?? 1) } : scaled;
+  const enemyScale = weighed && stage ? { ...weighed, echoStage: stage } : weighed;
   // A Sima event and a gate belong to their floor (the pact outlasts it).
   // The one-hit cap's yardstick (core/fairness.ts): the level expected on this floor, the same on every peer.
   const referenceLevel = expectedLevel(run.dungeon, run.floor, worldDifficulty(world));
@@ -262,12 +289,12 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
   // Harder tiers: more enemies per room (core/difficulty.ts); every peer generates the same floor from the host's tier.
   const tier = worldDifficulty(world);
   // The generator's rooms, the Sima's squads and the leaders (core/floor-spawns.ts, shared with core/fairness.ts).
-  const floor = generatedFloor(dungeonOf(run), run.floor, seed, tier, holdsWaveRoom(dungeonOf(run), run.seed, run.floor, run.kind, tier));
+  const floor = generatedFloor(dungeonOf(run), run.floor, seed, tier, holdsWaveRoom(dungeonOf(run), run.seed, run.floor, run.kind, tier, run.rift));
   const berries = placeBerries(floor, seed, run.floor, tierHealing(tier).berryChance);
   // The Forest's spirit light and its berry cache (none elsewhere).
   const wisp = wispCache(floor, seed, run.floor, dungeonOf(run), berries);
   // Elites: one system; the Sima's rule joins its depth ramp to the tier's chance (core/sima.ts `eliteRuleAt`), elsewhere the tier's.
-  const loaded = loadFloor(deeper, floor, run.kind, endless?.elites ? eliteRuleAt(endless.elites, run.floor, tier) : undefined);
+  const loaded = loadFloor(deeper, floor, run.kind, endless?.elites ? riftElites(eliteRuleAt(endless.elites, run.floor, tier), run.rift) : undefined);
   // The caves lay shallow pools over their floors (seeded by the floor, the same on every peer).
   const water = dungeonOf(run).water;
   const arena = water ? { ...loaded.arena, water: shallowWater(floor, water) } : loaded.arena;
@@ -275,10 +302,10 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
   // The Toxic Swamp's pools come from the floor seed too, so every peer places the same ones.
   const pooled = dungeonOf(run).toxicPools ? { ...placed, pools: placePools(floor, seed) } : placed;
   // The floor's gate, if any (core/gates.ts): at most one, never on floor 1 or an urgent floor.
-  const drawnGate = chooseGate(run.seed, run.floor, run.kind, dungeonOf(run).gates);
-  const rules = floorEventRules(dungeonOf(run));
+  const drawnGate = floorGate(dungeonOf(run), run.seed, run.floor, run.kind, run.rift);
+  const eventRules = floorEventRules(dungeonOf(run));
   const event = floorEventOf(run, floor, tier);
-  const withEvent = event && rules ? placeSimaEvent(pooled, event, floor, seed, run.floor, rules, floorEventPool(dungeonOf(run), run.floor, tier), tier) : pooled;
+  const withEvent = event && eventRules ? placeSimaEvent(pooled, event, floor, seed, run.floor, eventRules, floorEventPool(dungeonOf(run), run.floor, tier), tier) : pooled;
   // Outside the Sima the event names its dungeon: the step and the HUD follow that dungeon's rules.
   const evented = withEvent.simaEvent && !endless ? { ...withEvent, simaEvent: { ...withEvent.simaEvent, dungeon: run.dungeon } } : withEvent;
   // The hunter already pushes (no gate then); a key gate beside a wave room becomes a seal (their doors must not mix).
@@ -290,8 +317,8 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
 export function floorEventOf(run: RunState, floor: Floor, tier: Difficulty): { kind: SimaEventKind; room: number } | null {
   const rules = floorEventRules(dungeonOf(run));
   if (!rules) return null;
-  const rolled = chooseSimaEvent(floorSeed(run.seed, run.floor), run.floor, floor, run.kind, rules, tier);
-  return chooseGate(run.seed, run.floor, run.kind, dungeonOf(run).gates) === 'waves' ? waveRoomOf(floor, rolled) : rolled;
+  const rolled = chooseSimaEvent(floorSeed(run.seed, run.floor), run.floor, floor, run.kind, rules, tier, riftRoll(dungeonOf(run), run.seed, run.floor, run.rift));
+  return floorGate(dungeonOf(run), run.seed, run.floor, run.kind, run.rift) === 'waves' ? waveRoomOf(floor, rolled) : rolled;
 }
 
 /** Loads `run`'s current floor into `world` with no heal (the boss shrine's arenas, core/shrine.ts). */
@@ -307,13 +334,15 @@ function waveRoomOf(floor: Floor, rolled: { kind: SimaEventKind; room: number } 
 
 /**
  * Starts a run of `dungeon` (the Crypt by default) on floor 1, or on `floor`
- * for development: the same floor that seed would reach.
+ * for development: the same floor that seed would reach. `rift`: the Sima rift
+ * the party is under (a guest that joins mid-run).
  */
 export function startRun(
   seed: number,
   options: Omit<WorldOptions, 'seed' | 'arena' | 'playerPos'>,
   floor = 1,
   dungeon: DungeonId = CRYPT.id,
+  rift?: RunRift,
 ): { run: RunState; world: WorldState } {
   // A Senda's challenge on Hard or Nightmare walks that chapter's own road (data/dungeons.ts `roadFor`); every peer maps it the same way.
   const def = roadFor(dungeonById(dungeon), options.difficulty);
@@ -323,10 +352,11 @@ export function startRun(
     seed,
     dungeon: def.id,
     floor: start,
-    kind: floorKind(seed, start, def),
+    kind: floorKind(seed, start, def, rift),
     escape: null,
     offer: null,
     ...(def.endless ? { clockMs: def.endless.clock.startMs, echoPaid: false, ...(def.endless.clock.graceMs ? { graceMs: def.endless.clock.graceMs } : {}) } : {}),
+    ...(rift ? { rift } : {}),
   };
   return { run, world: enterFloor(base, run, partySizeOf(base)) };
 }
@@ -345,17 +375,18 @@ function heal(world: WorldState, base: number = RUN.floorHeal): WorldState {
   return { ...world, player: { ...world.player, hp: Math.min(maxHp, hp + share * maxHp) } };
 }
 
-/** Moves the run to `floor` (the next one): records a collapse escape, heals, and loads it. */
-function goDown(leaving: RunState, leavingWorld: WorldState, floor: number): { run: RunState; world: WorldState; bonusMs: number } {
+/** Moves the run to `floor` (the next one) under `rift`: records a collapse escape, heals, and loads it. */
+function goDown(leaving: RunState, leavingWorld: WorldState, floor: number, rift = leaving.rift): { run: RunState; world: WorldState; bonusMs: number } {
   // An offer left unpicked (a shared run does not wait) is never lost: the first card goes with the player.
   const { run, world } = chooseItem(leaving, leavingWorld, 0);
   const escape = world.collapse ? { floor: run.floor, ms: world.collapse.elapsedMs } : null;
   const endless = dungeonOf(run).endless;
-  const bonusMs = endless && run.clockMs !== undefined && run.clockMs > 0 ? descendBonusMs(endless.clock, floor, FLOOR_SHAPES[worldDifficulty(leavingWorld)].walkScale) : 0;
+  const bonusMs = endless && run.clockMs !== undefined && run.clockMs > 0 ? descendBonusMs(endless.clock, floor, FLOOR_SHAPES[worldDifficulty(leavingWorld)].walkScale * (riftRules(rift).descendTime ?? 1)) : 0;
   const grace = endless?.clock.graceMs ? { graceMs: endless.clock.graceMs } : {};
   const clock = run.clockMs !== undefined ? { clockMs: addTime(run.clockMs, bonusMs), echoPaid: false, eventPaid: false, ...grace } : {};
-  const next: RunState = { ...run, floor, kind: floorKind(run.seed, floor, dungeonOf(run)), escape, ...clock };
-  return { run: next, world: enterFloor(descendPact(heal(world, dungeonOf(run).floorHeal ?? tierHealing(worldDifficulty(world)).floorHeal)), next), bonusMs };
+  const next: RunState = { ...run, floor, kind: floorKind(run.seed, floor, dungeonOf(run), rift), escape, ...clock, ...(rift ? { rift } : {}) };
+  const share = riftRules(rift).noHeal ? 0 : (dungeonOf(run).floorHeal ?? tierHealing(worldDifficulty(world)).floorHeal);
+  return { run: next, world: enterFloor(descendPact(heal(world, share)), next), bonusMs };
 }
 
 /** The run clock after `dtMs` more of play (the endless dungeon only; other runs have none). */
@@ -408,8 +439,7 @@ export function atLeavingPoint(run: RunState, world: WorldState, pos: Vec2): boo
   if (run.floor >= floorCount(run)) return false;
   const plan = floorPlanOf(run);
   if (plan.kind === 'generated') return onStairs(world, pos) && !gateShut(world);
-  const exit = roomExit(plan, dungeonOf(run));
-  return exit !== null && roomCleared(world) && insideRect(pos, exit);
+  return roomCleared(world) && roomExits(run).some((e) => insideRect(pos, e.rect));
 }
 
 /**
@@ -437,7 +467,7 @@ export function progressRun(current: RunState, world: WorldState, agreed?: boole
   const past = leaving && world.fogWall !== undefined && onStairs(world, world.player.pos);
   if (world.fogWall && !past) return { run, world: leaving ? crossFogWall(world) : world, entered: false, outcome: null, ...bonus, ...(leaving ? { crossed: true } : {}) };
   if (last || !leaving) return { run, world, entered: false, outcome: null, ...bonus };
-  const down = goDown(run, world, run.floor + 1);
+  const down = goDown(run, world, run.floor + 1, riftTaken(run, world) ?? run.rift);
   const total = paid.bonusMs + down.bonusMs;
   return { run: down.run, world: down.world, entered: true, outcome: null, ...(total > 0 ? { bonusMs: total } : {}) };
 }
@@ -448,15 +478,15 @@ export function progressRun(current: RunState, world: WorldState, agreed?: boole
  * stands up with the floor heal; every peer generates it from the run seed.
  */
 export function returnToFloor(run: RunState, world: WorldState, floor: number): { run: RunState; world: WorldState } {
-  const back: RunState = { ...run, floor, kind: floorKind(run.seed, floor, dungeonOf(run)), escape: null, offer: null };
+  const back: RunState = { ...run, floor, kind: floorKind(run.seed, floor, dungeonOf(run), run.rift), escape: null, offer: null };
   const { hp, maxHp } = world.player;
   const stood = hp > 0 ? world : { ...world, player: { ...world.player, hp: Math.max(1, Math.round(RUN.floorHeal * maxHp)) } };
   return { run: back, world: enterFloor(stood, back) };
 }
 
-/** Guest: the host went down to `floor`; every peer generates it from the shared run seed. */
-export function followToFloor(run: RunState, world: WorldState, floor: number): { run: RunState; world: WorldState } {
+/** Guest: the host went down to `floor` through `rift`; every peer generates it from the shared run seed. */
+export function followToFloor(run: RunState, world: WorldState, floor: number, rift = run.rift): { run: RunState; world: WorldState } {
   if (floor <= run.floor || floor > floorCount(run)) return { run, world };
-  const down = goDown(run, world, floor);
+  const down = goDown(run, world, floor, rift);
   return { run: down.run, world: down.world };
 }

@@ -754,24 +754,18 @@ export interface ProofCase {
   fights: readonly Difficulty[];
 }
 
+/** The floors an echo is proven on: the first of each stage (core/cards.ts `echoStageAt`) a guardian can stand on (35 is a wound's). */
+export const ECHO_FLOORS = [5, 25, 45] as const;
+
 /**
- * The Sima echoes of the card guardians, each on the first floor it meets
- * (core/cards.ts `echoStageAt`: Aegislash and Trevenant in phase 1, Decidueye
- * with phase 2, Dhelmise and Nihilego with everything), at that floor's
- * depth scale and the echo's kept HP share.
+ * The Sima echoes of the guardians and mid-bosses. The run seed shuffles them
+ * (core/sima-story.ts `guardAt`), so each is proven at every stage it can be
+ * met in, at that floor's depth scale and the echo's kept HP share.
  */
-export const ECHO_BOSSES: readonly BossCase[] = (
-  [
-    { species: 'aegislash', room: 'boss', floor: 5 },
-    { species: 'trevenant', room: 'hollow', floor: 15 },
-    { species: 'decidueye', room: 'roost', floor: 25 },
-    { species: 'dhelmise', room: 'wreck', floor: 45 },
-    { species: 'nihilego', room: 'rift', floor: 65 },
-  ] as const
-).map(({ species, room, floor }) => ({
+export const ECHO_BOSSES: readonly BossCase[] = ENDLESS.echoes.flatMap(({ room }) => ECHO_FLOORS.map((floor) => ({ species: ROOMS[room].spawns[0]!.species, room, floor }))).map(({ species, room, floor }) => ({
   species,
   room,
-  label: `${species}-echo`,
+  label: `${species}-echo-${floor}`,
   where: { dungeon: 'eclipse-chasm' as DungeonId, floor },
   prepare: (s: WorldState): WorldState => {
     const stage = echoStageAt(floor);

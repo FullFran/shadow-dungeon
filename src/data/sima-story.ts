@@ -57,6 +57,13 @@ export interface SimaStoryDef {
    */
   strays: { fromFloor: number; chance: number; bonusMs: number; music: MusicContext };
   /**
+   * Shadows on the boss floors (5, 15, 25...): from `fromFloor`, a guardian
+   * echo's floor holds a Senda's shadow instead with this chance, as that
+   * floor's boss (the echo's full time bonus, no way past). Never before the
+   * strays' own first floor: that is where their fights are proven from.
+   */
+  guards: { fromFloor: number; chance: number };
+  /**
    * HP of a Senda boss in the Sima: `hp` of its Senda fight's on the run's
    * tier, whatever the depth (the depth raises only its damage), so its kill
    * margin is proven on its first Sima floor for every deeper one too
@@ -68,6 +75,7 @@ export interface SimaStoryDef {
 export const SIMA_STORY: SimaStoryDef = {
   wounds: { music: 'forest-guardian' },
   strays: { fromFloor: 12, chance: 0.07, bonusMs: 20_000, music: 'guardian' },
+  guards: { fromFloor: 15, chance: 0.5 },
   hp: 0.6,
 };
 

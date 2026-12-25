@@ -10,7 +10,9 @@ import type { WorldState } from '../../src/core/state';
 import { step } from '../../src/core/step';
 import { FIXED_DT_MS } from '../../src/core/timestep';
 import { behaviourFor } from '../../src/core/tricks';
+import { ROOMS } from '../../src/data/rooms';
 import { IDLE } from './helpers';
+import { seedMeeting } from './sima-seed';
 
 /**
  * Sima echoes of the card guardians (user decision 2026-10-26 C; data/cards.ts
@@ -21,18 +23,13 @@ import { IDLE } from './helpers';
  * timers. Easy keeps the duel.
  */
 
-const ECHO_GUARDIANS = [
-  { species: 'aegislash', floor: 5 },
-  { species: 'trevenant', floor: 15 },
-  { species: 'decidueye', floor: 25 },
-  { species: 'dhelmise', floor: 45 },
-  { species: 'nihilego', floor: 65 },
-] as const;
+const ECHO_GUARDIANS = ENDLESS.echoes.map((e) => ({ species: ROOMS[e.room].spawns[0]!.species }));
+/** A floor of each stage: any of them may stand on any (tests/core/sima-guards.test.ts). */
+const STAGE_FLOORS = [5, 25, 45];
 
 describe('echo cards: the stages', () => {
-  it('phase 1 on the first stratum, phase 2 from floor 25, everything from 35 or on a second meeting', () => {
+  it('phase 1 on the first stratum, phase 2 from floor 25, everything from 35', () => {
     expect([5, 15, 25, 35, 45].map((f) => echoStageAt(f))).toEqual([1, 1, 2, 3, 3]);
-    expect(echoStageAt(5, 2)).toBe(3);
     expect(ECHO_CARDS.phase2FromFloor).toBe(25);
     expect(ECHO_CARDS.fullFromFloor).toBe(35);
   });
@@ -65,11 +62,11 @@ describe('echo cards: the stages', () => {
 });
 
 describe('echo cards: in the Sima', () => {
-  const echoWorld = (floor: number, d: Difficulty): WorldState => startRun(7, { difficulty: d }, floor, 'eclipse-chasm').world;
+  const echoWorld = (floor: number, d: Difficulty, species = 'aegislash'): WorldState => startRun(seedMeeting(species, floor), { difficulty: d }, floor, 'eclipse-chasm').world;
 
-  for (const { species, floor } of ECHO_GUARDIANS) {
+  for (const { species, floor } of ECHO_GUARDIANS.flatMap((g) => STAGE_FLOORS.map((f) => ({ ...g, floor: f })))) {
     it(`${species}'s echo on floor ${floor} plays its stage of the nightmare cards with only their HP`, () => {
-      const world = echoWorld(floor, 'nightmare');
+      const world = echoWorld(floor, 'nightmare', species);
       const boss = world.enemies.find((e) => e.species === species)!;
       expect(boss, species).toBeTruthy();
       expect(world.enemyScale?.echoStage).toBe(echoStageAt(floor));
@@ -95,7 +92,7 @@ describe('echo cards: in the Sima', () => {
   });
 
   it('on easy the echo keeps the duel (no cards)', () => {
-    let s = startRun(7, {}, 5, 'eclipse-chasm').world;
+    let s = echoWorld(5, 'easy');
     s = { ...s, player: { ...s.player, hp: 1e9, maxHp: 1e9, disguiseBroken: true } };
     for (let i = 0; i < 3000 / FIXED_DT_MS; i++) s = step(s, IDLE, FIXED_DT_MS);
     const boss = s.enemies.find((e) => e.species === 'aegislash')!;
