@@ -3,8 +3,8 @@ import type { HeldItem } from '../../src/adapters/hud';
 import { CHALLENGES, DUNGEONS } from '../../src/data/dungeons';
 import { DIFFICULTIES } from '../../src/data/difficulty';
 import { PLAYER_SLOT_LAYOUT } from '../../src/data/slots';
-import { PLAYABLE_SPECIES } from '../../src/data/species';
-import { catalog, LANGUAGES } from '../../src/i18n';
+import { PLAYABLE_SPECIES, SPECIES } from '../../src/data/species';
+import { catalog, LANGUAGES, t } from '../../src/i18n';
 import { pauseEntries, type MenuActions, type PauseEntry } from '../../src/app/menu';
 import { formatRunTime, nextTab, PAUSE_TABS, pauseActions, pauseSummary, type PauseRunInfo } from '../../src/app/pause-model';
 import { PAUSE_ICONS } from '../../src/ui/icons/pause-icons';
@@ -196,10 +196,12 @@ describe('pause summary: level, XP and passive', () => {
     expect(nextTab('actions', -1)).toBe('items');
   });
 
-  it('every playable species gets its passive line in the summary', () => {
+  it('every playable species with a passive gets its line in the summary, and no other does', () => {
     for (const species of PLAYABLE_SPECIES) {
       const s = pauseSummary(info({ species, passive: passiveStatus({ species, disguiseBroken: true, illusionBroken: false, flashFire: false }) }), []);
-      expect(s.passive.text, species).toContain(':');
+      const { passive } = SPECIES[species];
+      if (passive) expect(s.passive?.text, species).toContain(`${t(`passive.${passive}`)}:`);
+      else expect(s.passive, species).toBeNull();
     }
   });
 });

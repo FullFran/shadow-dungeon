@@ -77,10 +77,12 @@ export function itemsChip(count: number, touch: boolean, boons = 0): string | nu
 /**
  * The passive line of the status window: Disguise and Illusion are intact or
  * broken for the room, Flash Fire is waiting or has powered up the next heavy
- * move, Battle Armor is always ready (it acts during heavy wind-ups).
+ * move, Battle Armor is always ready (it acts during heavy wind-ups). Null for
+ * a species without a passive (the gacha lines).
  */
-export function passiveStatus(player: Pick<PlayerState, 'species' | 'disguiseBroken' | 'illusionBroken' | 'flashFire'>): { text: string; ready: boolean } {
-  const passive = SPECIES[player.species].passive ?? 'disguise';
+export function passiveStatus(player: Pick<PlayerState, 'species' | 'disguiseBroken' | 'illusionBroken' | 'flashFire'>): { text: string; ready: boolean } | null {
+  const passive = SPECIES[player.species].passive;
+  if (!passive) return null;
   const [ready, key] =
     passive === 'disguise'
       ? [!player.disguiseBroken, player.disguiseBroken ? 'hud.disguise.broken' : 'hud.disguise.intact']

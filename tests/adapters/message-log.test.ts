@@ -91,7 +91,7 @@ describe('HUD line', () => {
 
 describe('HUD passive line', () => {
   afterEach(() => setLanguage('es'));
-  const player = (species: 'mimikyu' | 'zorua' | 'litwick' | 'cubone') => createWorld({ seed: 1, arena: { width: 100, height: 100 }, playerPos: vec(50, 50), species }).player;
+  const player = (species: 'mimikyu' | 'zorua' | 'litwick' | 'cubone' | 'axew') => createWorld({ seed: 1, arena: { width: 100, height: 100 }, playerPos: vec(50, 50), species }).player;
 
   it('shows the passive of the species being played', () => {
     setLanguage('es');
@@ -100,5 +100,9 @@ describe('HUD passive line', () => {
     expect(passiveStatus({ ...player('litwick'), flashFire: true })).toEqual({ text: 'Absorbe Fuego: potenciado', ready: true });
     expect(passiveStatus(player('litwick'))).toEqual({ text: 'Absorbe Fuego: en espera', ready: false });
     expect(passiveStatus(player('cubone'))).toEqual({ text: 'Armadura Batalla: lista', ready: true });
+  });
+
+  it('has no line for a species without a passive (it used to claim Mimikyu\'s Disguise)', () => {
+    expect(passiveStatus(player('axew'))).toBeNull();
   });
 });

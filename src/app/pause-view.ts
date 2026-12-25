@@ -171,10 +171,12 @@ export function pauseView(options: PauseViewOptions): PauseView {
         h('strong', { className: 'pz-stat-value', textContent: `${t('hud.status.level').replace('{n}', String(summary.level))} · ${summary.xpText}` }),
         xpBar,
       ]),
-      h('div', { className: `pz-stat pz-passive${summary.passive.ready ? ' is-ready' : ''}` }, [
-        h('span', { className: 'pz-stat-label', textContent: t('pause.stat.passive') }),
-        h('strong', { className: 'pz-stat-value', textContent: summary.passive.text }),
-      ]),
+      summary.passive
+        ? h('div', { className: `pz-stat pz-passive${summary.passive.ready ? ' is-ready' : ''}` }, [
+            h('span', { className: 'pz-stat-label', textContent: t('pause.stat.passive') }),
+            h('strong', { className: 'pz-stat-value', textContent: summary.passive.text }),
+          ])
+        : null,
     ]),
     h('section', { className: 'pz-section' }, [h('h4', { className: 'pz-section-title', textContent: t('pause.moves') }), h('ul', { className: 'pz-moves' }, moveTiles)]),
     summary.coop ? h('p', { className: 'pz-coop', textContent: t('pause.coop') }) : null,

@@ -347,14 +347,16 @@ function statusWindow(ctx: Ctx, state: WorldState, screen: HudSize, view: Combat
 
   // The passive: one small mask icon (bright while ready); its state in words only when it changes, and while idle.
   const passive = passiveStatus(player);
-  const noted = view.state.passive.update(passive.text, view.nowMs);
-  const rowY = y + 28 + (height - 28) / 2;
-  smallIcon(ctx, 'mask', x0, rowY - ui.s / 2, ui, passive.ready ? 1 : 0.45);
-  const labelAlpha = noted ? 1 : 1 - combat;
-  if (labelAlpha > 0.02) {
-    const before = dimBy(ctx, labelAlpha);
-    fitted(ctx, passive.text, barX, y + height - 4, right - barX, passive.ready ? PALETTE.cursor : PALETTE.disabled);
-    ctx.globalAlpha = before;
+  if (passive) {
+    const noted = view.state.passive.update(passive.text, view.nowMs);
+    const rowY = y + 28 + (height - 28) / 2;
+    smallIcon(ctx, 'mask', x0, rowY - ui.s / 2, ui, passive.ready ? 1 : 0.45);
+    const labelAlpha = noted ? 1 : 1 - combat;
+    if (labelAlpha > 0.02) {
+      const before = dimBy(ctx, labelAlpha);
+      fitted(ctx, passive.text, barX, y + height - 4, right - barX, passive.ready ? PALETTE.cursor : PALETTE.disabled);
+      ctx.globalAlpha = before;
+    }
   }
 
   // The chips: floor and coins as tiny icon + number, low opacity in a fight; the held items line only while idle.

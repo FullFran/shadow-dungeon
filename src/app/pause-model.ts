@@ -113,8 +113,8 @@ export interface PauseRunInfo {
   loadout: readonly (MoveId | null)[];
   /** The run's total experience; the level and how far into it are derived from it. */
   xp: number;
-  /** The partner's passive and its state now (`passiveStatus`): hidden in combat, read here. */
-  passive: { text: string; ready: boolean };
+  /** The partner's passive and its state now (`passiveStatus`; null: it has none): hidden in combat, read here. */
+  passive: { text: string; ready: boolean } | null;
   /** The altar boons held (absent: none). */
   boons?: readonly HeldBoon[];
   /** A shared run: it keeps going for the partners while this menu is open. */
@@ -144,7 +144,7 @@ export interface PauseSummary {
   /** How far into the level (0..1) and its words: "62 %", or "Máximo" at the cap. */
   xpFill: number;
   xpText: string;
-  passive: { text: string; ready: boolean };
+  passive: { text: string; ready: boolean } | null;
 }
 
 /** "12:34", or "1:02:05" past the hour. */
