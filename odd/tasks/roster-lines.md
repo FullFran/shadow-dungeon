@@ -1,0 +1,45 @@
+# Dreepy, Torchic and Rowlet lines (#70, #33)
+
+Three playable gacha lines with everything an existing line has. Branch `feat/roster-lines` (on top of `feat/altar-boons`), tests with Vitest (`npx vitest run <files> --testTimeout=30000`).
+Pattern to copy: the Axew line (`git show --stat 202adedb b25df166 bdb99f65 5c6a09da`). Where this document and issue #70 differ, this document wins. Eevee, Umbreon leaving the gacha and the Lunatic tier are planned for 0.18.0: pending, not dropped.
+
+## Specs
+
+- **S1 The lines.** "Dreepy → Drakloak → Dragapult (Ghost/Dragon). Fits the game's tone. Ranged: Dragapult fires Dreepys as its signature shot." "Torchic → Combusken → Blaziken (Fire, then Fire/Fighting). Fast melee, kicks." The owner on Rowlet: "pues metemos tambien a rowlet en la siguiente version." "Note: Decidueye is already a guardian boss (Misty Forest), so its playable line needs its own Senda bosses and must not reuse the guardian fight."
+- **S2 Getting them.** All three by gacha, so also by Mimikyu's direct purchase. Rarity (assumption, provisional): Dreepy `rare`; Torchic and Rowlet `common`.
+- **S3 Shiny.** The current system (gacha pulls) for every form, until the Lunatic tier.
+- **S4 Playable Decidueye.** The boss keeps the id `decidueye`. The playable form is a new id, `decidueye-partner`, drawn with the `decidueye` sprite and named "Decidueye" on screen. The boss, its cards, witnesses, rooms, Sima echo and lore stay exactly as they are.
+- **S5 Movepool.** Full canon learnset like the other lines (level-up, TM, tutor, egg from PokeAPI): tiers, rank effects, offers, recommended and full builds, one stage move per evolution. Dragapult's signature is Dragon Darts, two shots drawn as Dreepys. Blaziken's is Blaze Kick. Decidueye's is Spirit Shackle, and it must not be the guardian's pattern.
+- **S6 Sendas.** Three chapters, each with its own road, two shadows of its own and the line's wound, cinematics, fragments and lines es/en. Shadows are new to the game (upstream sheets checked):
+
+| Line | Heart of the story | I | II | III |
+|---|---|---|---|---|
+| Dreepy | Lived once in an old sea and does not remember dying; afraid that being launched means being thrown away | golurk, cofagrigus | flygon, kingdra | hydreigon, tyrantrum |
+| Torchic | Carries a small fire and fears the dark of the Eclipse; learns the fire is to share, not to burn | magcargo, breloom | toxicroak, hitmonlee | lucario, arcanine |
+| Rowlet | Sleeps by day in a world without days, admires the forest's guardian and fears ending up like it | ariados, leavanny | scizor, talonflame | crobat, honchkrow |
+
+  A shadow may be swapped for another unused species if its sheet lacks an animation the kit needs; log it. The existing rules hold: shadows do not fly, every card is beatable and meets its kill margin, and enemies can hurt the line.
+- **S7 Town, lore, looks.** Per line: a resident neighbour, place and gallery icons, lore gallery and lore graph entries, portraits, female art where it exists (Combusken, Blaziken), GDD tables in Spanish, `docs/story-quests.md`.
+- **S8 No line left behind.** No existing line, boss, seed or proof changes. Hardcoded lists the map found that fail silently become derived where it is cheap (`src/sim/prove.ts` gacha set, `src/sim/type-balance.ts` list), and a test requires a `story-prove-<line>` shard and a wound shard for every line.
+
+## Tasks
+
+- [ ] T1 (S1, S3, S4, S7) Sprites, portraits and credits of the nine species. Route: same writer as T2.
+- [ ] T2 (S1-S3, S5-S8) Dreepy line, whole. Route: delegated writer (long-session backstop).
+- [ ] T3 (S1-S3, S5-S7) Torchic line, whole. Route: delegated writer, after T2 (same shared files).
+- [ ] T4 (S1-S7) Rowlet line, whole. Route: delegated writer, after T3.
+- [ ] T5 Nightmare band and proofs once for all, balance sweep per line, browser check, full gate.
+
+## Parity checklist (each line)
+
+- [ ] Species, every form playable; normal, shiny and female sprites; portraits; gender.
+- [ ] Movepool, tutor, tiers, rank effects, builds, altar boons (derived), evolutions, materials.
+- [ ] Gacha, Mimikyu's purchase, save and sanitize, net, achievements and missions (derived).
+- [ ] Senda: roads, shadows, wound, cinematics, lines, Sima entry (derived), town resident, lore.
+- [ ] i18n es/en, GDD, story-quests, credits.
+- [ ] Proofs, Nightmare band, tank audit, balance sweep.
+
+## Log
+
+- L1 2026-12-25, the owner on the 0.17.0 scope with these lines: "me cuadra!", "pues vamos a ello!"; after the altars, told that Dreepy, Torchic and Rowlet come next: "perfecto! si, hazlo!"
+- L2 2026-12-25, read-only map done. Decidueye's id also keys the guardian's behaviour, rooms, cards, witnesses, echo and Zorua's road, hence S4. The lines share about twenty files, so they go one after another, never in parallel. The bosses, stories and rarities of S2 and S6 are the agent's proposal, to be shown to the owner.
