@@ -206,6 +206,12 @@ const TARGETS = [
   { dex: '0106', form: '0000', species: 'hitmonlee', formName: 'base' },
   { dex: '0448', form: '0000', species: 'lucario', formName: 'base' },
   { dex: '0059', form: '0000', species: 'arcanine', formName: 'base' },
+  // Rowlet's Senda's shadows (docs/story-quests.md); Ariados is already listed above.
+  { dex: '0542', form: '0000', species: 'leavanny', formName: 'base' },
+  { dex: '0212', form: '0000', species: 'scizor', formName: 'base' },
+  { dex: '0663', form: '0000', species: 'talonflame', formName: 'base' },
+  { dex: '0169', form: '0000', species: 'crobat', formName: 'base' },
+  { dex: '0430', form: '0000', species: 'honchkrow', formName: 'base' },
 ];
 
 // Every playable sprite also has a shiny (odd/tasks/shiny-echo.md; AnimData 2026-10-26: all 21 have

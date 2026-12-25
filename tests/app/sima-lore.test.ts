@@ -17,7 +17,7 @@ import { LANGUAGES, setLanguage, t } from '../../src/i18n';
  */
 const GUARDIANS = ENDLESS.echoes.map((e) => ROOMS[e.room].spawns[0]!.species);
 const NEW: SimaMemory = { beaten: new Set(), sendas: undefined };
-const ALL: SimaMemory = { beaten: new Set(GUARDIANS), sendas: { mimikyu: 3, cubone: 3, litwick: 3, zorua: 3, abra: 3, piplup: 3, shinx: 3, axew: 3, dreepy: 3, torchic: 3 } };
+const ALL: SimaMemory = { beaten: new Set(GUARDIANS), sendas: { mimikyu: 3, cubone: 3, litwick: 3, zorua: 3, abra: 3, piplup: 3, shinx: 3, axew: 3, dreepy: 3, torchic: 3, rowlet: 3 } };
 
 describe('the Sima as the player remembers it', () => {
   it('a guardian not yet beaten is a faceless guardian; beaten, it has its name', () => {

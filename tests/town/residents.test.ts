@@ -18,7 +18,7 @@ const NPCS = Object.values(WORLD).flatMap((map) => map.npcs.map((npc) => ({ map:
 
 describe('Senda residents', () => {
   it('gives every Senda line exactly one resident in the world', () => {
-    expect(LINES).toHaveLength(10);
+    expect(LINES).toHaveLength(11);
     for (const line of LINES) expect(NPCS.filter(({ npc }) => npc.resident?.line === line).length, line).toBe(1);
   });
 
@@ -56,6 +56,7 @@ describe('Senda residents', () => {
     expect(residentOf('axew')!.map).toBe('refugio');
     expect(residentOf('dreepy')!.map).toBe('lago');
     expect(residentOf('torchic')!.map).toBe('ruinas');
+    expect(residentOf('rowlet')!.map).toBe('mirador');
     expect(residentOf('piplup')!.map).toBe('lago');
     expect(residentOf('shinx')!.map).toBe('crater');
     expect(residentOf('cubone')!.npc.id).toBe('fisher');

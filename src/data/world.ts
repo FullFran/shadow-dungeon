@@ -244,7 +244,8 @@ export const MIRADOR: WorldMap = {
     { kind: 'tree-small', x: 30, y: 17 },
     { kind: 'flat-rocks', x: 12, y: 14 },
   ],
-  npcs: [],
+  // Rowlet above the treeline, a few steps from the Misty Forest, keeping the watch it wants to be able to keep.
+  npcs: [{ id: 'dozer', role: 'dozer', species: 'rowlet', x: 11, y: 15, lines: ['town.resident.rowlet.1', 'town.resident.rowlet.2'], resident: { line: 'rowlet', after: ['town.resident.rowlet.after.1', 'town.resident.rowlet.after.2'] } }],
   links: [
     { id: 'west', x: 0, y: 11, width: 1, height: 2, to: 'ruinas', toLink: 'east' },
     { id: 'east', x: 43, y: 11, width: 1, height: 2, to: 'lago', toLink: 'west' },

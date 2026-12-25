@@ -106,6 +106,9 @@ export type SpeciesId =
   | 'dreepy'
   | 'drakloak'
   | 'dragapult'
+  | 'rowlet'
+  | 'dartrix'
+  | 'decidueye-partner'
   | 'torchic'
   | 'combusken'
   | 'blaziken'
@@ -145,15 +148,17 @@ const SHINX: readonly MoveId[] = ['spark', 'thunderbolt', 'agility', 'snarl'];
 const AXEW: readonly MoveId[] = ['dragon-claw', 'dragon-pulse', 'swords-dance', 'earthquake'];
 const DREEPY: readonly MoveId[] = ['dragon-breath', 'shadow-ball', 'double-team', 'surf'];
 const TORCHIC: readonly MoveId[] = ['low-kick', 'temper-flare', 'focus-energy', 'heat-wave'];
+const ROWLET: readonly MoveId[] = ['leafage', 'razor-leaf', 'swords-dance', 'air-cutter'];
 
 /**
  * A form of a gacha line: its sprite has its own name; its movepool is its
  * kit (the first form's four moves and its stage moves, known from the
  * start) then the line's tutor offer (odd/tasks/roster-parity.md); its
- * default loadout is the first form's kit.
+ * default loadout is the first form's kit. It is drawn with the sheet of its
+ * own name, unless `sprite` names another (an id that is not a species).
  */
-function lineForm(id: SpeciesId & keyof typeof SPRITE_KEYS, types: readonly PokemonType[], maxHp: number, speedScale: number, kit: readonly MoveId[], line: keyof typeof TUTOR_OFFER): SpeciesDef {
-  return { id, types, maxHp, radius: 10, sprite: id, speedScale, movepool: [...kit, ...TUTOR_OFFER[line]], defaultLoadout: kit.slice(0, 4) };
+function lineForm(id: SpeciesId, types: readonly PokemonType[], maxHp: number, speedScale: number, kit: readonly MoveId[], line: keyof typeof TUTOR_OFFER, sprite = id as keyof typeof SPRITE_KEYS): SpeciesDef {
+  return { id, types, maxHp, radius: 10, sprite, speedScale, movepool: [...kit, ...TUTOR_OFFER[line]], defaultLoadout: kit.slice(0, 4) };
 }
 
 /**
@@ -341,6 +346,10 @@ export const SPECIES: Record<SpeciesId, SpeciesDef> = {
   torchic: lineForm('torchic', ['fire'], 100, 1.1, TORCHIC, 'torchic'),
   combusken: lineForm('combusken', ['fire', 'fighting'], 100, 1.1, [...TORCHIC, 'double-kick'], 'torchic'),
   blaziken: lineForm('blaziken', ['fire', 'fighting'], 100, 1.1, [...TORCHIC, 'double-kick', 'blaze-kick'], 'torchic'),
+  rowlet: lineForm('rowlet', ['grass', 'flying'], 105, 1.05, ROWLET, 'rowlet'),
+  dartrix: lineForm('dartrix', ['grass', 'flying'], 105, 1.05, [...ROWLET, 'leaf-blade'], 'rowlet'),
+  // The playable Decidueye: its own id, because `decidueye` is the Misty Forest's guardian; drawn with the same sheet.
+  'decidueye-partner': lineForm('decidueye-partner', ['grass', 'ghost'], 105, 1.05, [...ROWLET, 'leaf-blade', 'spirit-shackle'], 'rowlet', 'decidueye'),
   // The starters' evolved forms (odd/tasks/roster-parity.md): the starter's kit, its stage moves, then its tutor offer.
   zoroark: starterForm('zorua', 'zoroark', ['night-slash']),
   lampent: starterForm('litwick', 'lampent', ['lash-out']),
@@ -371,7 +380,7 @@ export const STARTER_SPECIES: readonly StarterId[] = ['mimikyu', 'zorua', 'litwi
  */
 export const PLAYABLE_SPECIES: readonly SpeciesId[] = [
   ...STARTER_SPECIES,
-  ...(['abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus', 'dreepy', 'drakloak', 'dragapult', 'torchic', 'combusken', 'blaziken'] as const),
+  ...(['abra', 'kadabra', 'alakazam', 'piplup', 'prinplup', 'empoleon', 'shinx', 'luxio', 'luxray', 'axew', 'fraxure', 'haxorus', 'dreepy', 'drakloak', 'dragapult', 'torchic', 'combusken', 'blaziken', 'rowlet', 'dartrix', 'decidueye-partner'] as const),
   // The starters' evolved forms (odd/tasks/roster-parity.md): playable once a starter evolves.
   ...(['zoroark', 'lampent', 'chandelure', 'marowak'] as const),
 ];

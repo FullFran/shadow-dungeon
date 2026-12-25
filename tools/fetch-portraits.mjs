@@ -35,6 +35,7 @@ const SPEAKERS = new Set([
   'drowzee', 'hypno', 'musharna', 'munna', 'mr-mime', 'weavile', 'froslass', 'manectric', 'absol', 'bisharp', 'salamence', 'dragonite',
   'golurk', 'cofagrigus', 'flygon', 'kingdra', 'hydreigon', 'tyrantrum',
   'magcargo', 'breloom', 'toxicroak', 'hitmonlee', 'lucario', 'arcanine',
+  'ariados', 'leavanny', 'scizor', 'talonflame', 'crobat', 'honchkrow',
   'kangaskhan', 'dusknoir', 'banette', 'mismagius', 'houndoom', 'haunter', 'drifblim', 'kecleon', 'mightyena',
 ]);
 // Keys that are not sprite keys but hold a speaker's art: Pumpkaboo's sizes have no portraits, its base form does.

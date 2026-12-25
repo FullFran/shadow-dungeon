@@ -1,6 +1,7 @@
 import { bestiaryLines } from './bestiary';
 import { devPerfProbe } from '../adapters/perf-probe';
 import { perfSampler } from '../adapters/perf-sampler';
+import { SPECIES, type SpeciesId } from '../data/species';
 import { lookKey, SPRITE_KEYS } from '../data/sprites';
 import { GROUND_SHEETS, TOWN_GROUND, TOWN_PROPS, type TownNpc } from '../data/town';
 import { HUB, WORLD, type DungeonEntrance, type LorePoint, type MapLink, type WorldMap, type WorldMapId } from '../data/world';
@@ -220,9 +221,11 @@ export async function loadTownImages(): Promise<TownImages> {
 
 export const tileCentre = (x: number, y: number): Vec2 => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE });
 
-/** A walker's sheet: its species' (Mimikyu for an unknown name), its shiny, its female. */
+/** A walker's sheet: its species' sprite (Mimikyu's for an unknown name), its shiny, its female. */
 export function playerSprite(species: string, shiny = false, female = false): string {
-  const key = Object.hasOwn(SPRITE_KEYS, species) ? SPRITE_KEYS[species as keyof typeof SPRITE_KEYS] : SPRITE_KEYS.mimikyu;
+  // The sheet is the species' `sprite`, which is not always its id (`decidueye-partner` draws with `decidueye`).
+  const name = Object.hasOwn(SPECIES, species) ? SPECIES[species as SpeciesId].sprite : species;
+  const key = Object.hasOwn(SPRITE_KEYS, name) ? SPRITE_KEYS[name as keyof typeof SPRITE_KEYS] : SPRITE_KEYS.mimikyu;
   return lookKey(key, shiny, female);
 }
 

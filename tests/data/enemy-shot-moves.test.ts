@@ -7,8 +7,9 @@ import { bossOf, everyShot } from './enemy-shots';
 /**
  * Issue #67 (design note 2): every moving enemy shot is a move a Pokémon can
  * learn, and its type is that move's type. One listed exception (owner,
- * 2026-11-24): no Flying move exists, so the Flying shots of two Senda bosses
- * keep their Flying damage and are drawn as Swift.
+ * 2026-11-24): no Flying move existed, so the Flying shots of two Senda bosses
+ * keep their Flying damage and are drawn as Swift. Air Cutter, added later for
+ * Rowlet's line, does not change them.
  */
 
 describe('enemy shots are learnable moves (#67)', () => {
@@ -38,8 +39,9 @@ describe('enemy shots are learnable moves (#67)', () => {
     expect(disagree.filter((s) => !exception.includes(s)).map((s) => `${s.source} ${s.shot.type} -> ${String(s.shot.move)}`).slice(0, 20)).toEqual([]);
   }, 60_000);
 
-  it('the Flying exception: no Flying move exists, two Senda bosses only, drawn as Swift', () => {
-    expect(Object.values(MOVES).filter((m) => m.type === 'flying')).toEqual([]);
+  it('the Flying exception: pinned before any Flying move existed, two Senda bosses only, drawn as Swift', () => {
+    // The only Flying move is the player's Air Cutter (Rowlet's line); the two bosses' exception is unchanged.
+    expect(Object.values(MOVES).filter((m) => m.type === 'flying').map((m) => m.id)).toEqual(['air-cutter']);
     expect(FLYING_SHOT_MOVE).toBe('swift');
     expect([...FLYING_SHOT_BOSSES].sort()).toEqual(['axew-dragonite', 'litwick-drifblim']);
     const flying = shots.filter((s) => s.shot.type === 'flying');

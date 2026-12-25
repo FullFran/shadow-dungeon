@@ -30,7 +30,7 @@ const TOWN_ICONS: Record<WorldMapId, PlaqueIconId> = { refugio: 'refuge', ruinas
 /** A map of the town and the roads out of it: always the warm variant. */
 export const townPlace = (map: WorldMapId): PlaceDef => ({ id: `town:${map}`, nameKey: `world.map.${map}`, icon: TOWN_ICONS[map], variant: 'town' });
 
-const LINE_ICONS: Record<ChallengeLine, PlaqueIconId> = { abra: 'dream', piplup: 'frost', shinx: 'storm', axew: 'fangs', dreepy: 'darts', torchic: 'brazier', mimikyu: 'mask', zorua: 'mirror', litwick: 'flame', cubone: 'bone' };
+const LINE_ICONS: Record<ChallengeLine, PlaqueIconId> = { abra: 'dream', piplup: 'frost', shinx: 'storm', axew: 'fangs', dreepy: 'darts', torchic: 'brazier', rowlet: 'branch', mimikyu: 'mask', zorua: 'mirror', litwick: 'flame', cubone: 'bone' };
 
 const DUNGEON_ICONS: Record<string, PlaqueIconId> = {
   'crypt-of-the-sword-king': 'crypt',

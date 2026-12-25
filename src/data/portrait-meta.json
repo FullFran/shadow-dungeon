@@ -203,6 +203,30 @@
       "Determined",
       "Pain"
     ],
+    "0168/0000": [
+      "Normal",
+      "Angry"
+    ],
+    "0169/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0212/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0219/0000": [
       "Normal",
       "Happy",
@@ -618,6 +642,16 @@
       "Determined",
       "Pain"
     ],
+    "0430/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0448/0000": [
       "Normal",
       "Happy",
@@ -689,6 +723,16 @@
       "Pain"
     ],
     "0518/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
+    "0542/0000": [
       "Normal",
       "Happy",
       "Sad",
@@ -890,6 +934,9 @@
       "Happy",
       "Sad",
       "Determined"
+    ],
+    "0663/0000": [
+      "Normal"
     ],
     "0681/0000": [
       "Normal"

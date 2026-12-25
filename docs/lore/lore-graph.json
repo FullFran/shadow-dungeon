@@ -543,7 +543,7 @@
    "label": "Paso del Mirador",
    "type": "lugar",
    "status": "canon",
-   "summary": "Una grieta y un solo puente; desde aquí el eclipse se ve enorme. Boca del Bosque Brumoso.",
+   "summary": "Una grieta y un solo puente; desde aquí el eclipse se ve enorme. Boca del Bosque Brumoso. Rowlet hace como que vela sobre la linde.",
    "sources": [
     "i18n:world.map.mirador",
     "i18n:world.lore.view.1",
@@ -760,7 +760,7 @@
    "summary": "Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.",
    "sources": [
     "i18n:story.zorua.1.before.1",
-    "src/data/world.ts:363"
+    "src/data/world.ts:364"
    ]
   },
   {
@@ -3049,6 +3049,214 @@
    "sources": [
     "i18n:story.torchic.3.fragment.2.name",
     "i18n:story.torchic.3.fragment.2.text"
+   ]
+  },
+  {
+   "id": "rowlet",
+   "label": "Rowlet",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Línea jugable y Caminante. Duerme de día y ya no hay día. Admira al que vela en el claro del Bosque Brumoso y teme acabar como él. En el Paso del Mirador hace como que vela sobre la linde del bosque: la Senda de la Siesta es su herida.",
+   "sources": [
+    "i18n:species.rowlet",
+    "i18n:challenge.rowlet.lore",
+    "docs/story-quests.md:185",
+    "docs/gdd.md:423"
+   ]
+  },
+  {
+   "id": "senda-rowlet",
+   "label": "La Senda de la Siesta",
+   "type": "senda",
+   "status": "canon",
+   "summary": "También se vela por turnos. Duerme de día y ya no hay día. Admira al que vela en el claro del Bosque Brumoso y teme acabar como él. Al cerrar el III evoluciona en Decidueye. Phantump: «A veces duerme en mi isla, a mediodía. Yo no le digo que no hay mediodía.»",
+   "sources": [
+    "i18n:story.rowlet.title",
+    "i18n:challenge.rowlet.subtitle",
+    "i18n:story.rowlet.phantump",
+    "docs/story-quests.md:185"
+   ]
+  },
+  {
+   "id": "rowlet-wound",
+   "label": "Decidueye de la Rama Alta",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "La herida de Rowlet: el propio Pokémon, enorme y corrompido. Última palabra en Pesadilla.",
+   "sources": [
+    "i18n:species.rowlet-wound",
+    "docs/story-quests.md:189"
+   ]
+  },
+  {
+   "id": "senda-rowlet-1",
+   "label": "Rowlet I. La siesta sin hora",
+   "type": "senda",
+   "status": "canon",
+   "summary": "Desde que se fue el sol no hay día. Nadie avisó a los que duermen de día. Final: De vuelta junto a la hoguera, Rowlet se sube a la rama más baja que hay y busca la postura.",
+   "sources": [
+    "i18n:story.rowlet.1.title",
+    "i18n:story.rowlet.1.before.1",
+    "i18n:story.rowlet.1.after.1",
+    "docs/story-quests.md:191"
+   ]
+  },
+  {
+   "id": "ariados",
+   "label": "Ariados",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que no se fía». Ariados ha tendido hilos de tronco a tronco: «Si te duermes, pasan. Yo pongo hilos y los cuento.»",
+   "sources": [
+    "i18n:story.rowlet.1.boss.3.title",
+    "i18n:story.rowlet.1.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "leavanny",
+   "label": "Leavanny",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «La que arropa». Leavanny cose una manta de hojas sin mirar: «Menudas ojeras. Todo el mundo a dormir, ya, y sin rechistar.»",
+   "sources": [
+    "i18n:story.rowlet.1.boss.6.title",
+    "i18n:story.rowlet.1.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-rowlet-1-1",
+   "label": "Antifaz de hoja",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una hoja ancha atada con un junco, del tamaño de una cara redonda. Alguien quiso hacerse un poco más de noche.",
+   "sources": [
+    "i18n:story.rowlet.1.fragment.1.name",
+    "i18n:story.rowlet.1.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-rowlet-1-2",
+   "label": "Rama gastada",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una rama baja pulida por dos patas pequeñas, siempre en el mismo sitio. Desde ella se ve el claro del arquero.",
+   "sources": [
+    "i18n:story.rowlet.1.fragment.2.name",
+    "i18n:story.rowlet.1.fragment.2.text"
+   ]
+  },
+  {
+   "id": "senda-rowlet-2",
+   "label": "Rowlet II. Hacer guardia",
+   "type": "senda",
+   "status": "canon",
+   "summary": "En la ciénaga nadie duerme de un tirón. Siempre chapotea algo. Final: Dartrix se planta junto a la hoguera y te manda dormir. Que hoy guarda él.",
+   "sources": [
+    "i18n:story.rowlet.2.title",
+    "i18n:story.rowlet.2.before.1",
+    "i18n:story.rowlet.2.after.1",
+    "docs/story-quests.md:192"
+   ]
+  },
+  {
+   "id": "scizor",
+   "label": "Scizor",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que no baja las pinzas». Scizor no se mueve del agua: «Las bajé una vez. No te cuento lo que pasó porque no pasó nada. Pero pudo.»",
+   "sources": [
+    "i18n:story.rowlet.2.boss.3.title",
+    "i18n:story.rowlet.2.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "talonflame",
+   "label": "Talonflame",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que avisa». Talonflame grita desde el barro: «¡Alguien! ¡Viene alguien! ¡Arriba todo el mundo!»",
+   "sources": [
+    "i18n:story.rowlet.2.boss.6.title",
+    "i18n:story.rowlet.2.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-rowlet-2-1",
+   "label": "Pluma mordida",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una pluma afilada por un extremo y mordisqueada por el otro. Alguien la mordía para no dar cabezadas.",
+   "sources": [
+    "i18n:story.rowlet.2.fragment.1.name",
+    "i18n:story.rowlet.2.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-rowlet-2-2",
+   "label": "Tronco de turnos",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un tronco con rayas de dos en dos: una larga y una corta. Dos que se turnaban. La última larga no tiene su corta.",
+   "sources": [
+    "i18n:story.rowlet.2.fragment.2.name",
+    "i18n:story.rowlet.2.fragment.2.text"
+   ]
+  },
+  {
+   "id": "senda-rowlet-3",
+   "label": "Rowlet III. Bajar de la rama",
+   "type": "senda",
+   "status": "canon",
+   "summary": "Sobre la cripta ha crecido un árbol seco, altísimo. Arriba hay algo que no ha bajado en mucho tiempo. Final: Al pie del árbol ha caído una capucha de hojas. Dartrix se sienta al lado, por si vuelven a por ella. No vuelve nadie.",
+   "sources": [
+    "i18n:story.rowlet.3.title",
+    "i18n:story.rowlet.3.before.1",
+    "i18n:story.rowlet.3.after.1",
+    "docs/story-quests.md:193"
+   ]
+  },
+  {
+   "id": "crobat",
+   "label": "Crobat",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que no se posa». Crobat da vueltas a pie, arrastrando las alas: «Si me poso, me duermo. Si me duermo, ¿quién oye?»",
+   "sources": [
+    "i18n:story.rowlet.3.boss.3.title",
+    "i18n:story.rowlet.3.boss.3.pre.1"
+   ]
+  },
+  {
+   "id": "honchkrow",
+   "label": "Honchkrow",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Sombra de Senda: «El que manda velar». Honchkrow abre un ojo desde su sillón de piedra: «Yo duermo de maravilla. Otros miran por mí. Te veo cara de mirar.»",
+   "sources": [
+    "i18n:story.rowlet.3.boss.6.title",
+    "i18n:story.rowlet.3.boss.6.pre.1"
+   ]
+  },
+  {
+   "id": "frag-rowlet-3-1",
+   "label": "Cuenco al pie del árbol",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Un cuenco con comida reseca entre las raíces. Alguien la dejaba ahí cada vez, por si bajaban a buscarla.",
+   "sources": [
+    "i18n:story.rowlet.3.fragment.1.name",
+    "i18n:story.rowlet.3.fragment.1.text"
+   ]
+  },
+  {
+   "id": "frag-rowlet-3-2",
+   "label": "Cuerda enrollada",
+   "type": "objeto",
+   "status": "canon",
+   "summary": "Una cuerda de arco floja y bien enrollada. Quien la guardó así pensaba volver a usarla, pero mañana.",
+   "sources": [
+    "i18n:story.rowlet.3.fragment.2.name",
+    "i18n:story.rowlet.3.fragment.2.text"
    ]
   },
   {
@@ -6314,6 +6522,318 @@
    ]
   },
   {
+   "from": "rowlet",
+   "to": "senda-rowlet",
+   "relation": "protagoniza",
+   "sources": [
+    "i18n:story.rowlet.title"
+   ]
+  },
+  {
+   "from": "rowlet",
+   "to": "caminantes",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/gdd.md:422"
+   ]
+  },
+  {
+   "from": "rowlet",
+   "to": "mirador",
+   "relation": "vive_en",
+   "sources": [
+    "i18n:town.name.dozer"
+   ]
+  },
+  {
+   "from": "rowlet-wound",
+   "to": "rowlet",
+   "relation": "es_herida_de",
+   "sources": [
+    "docs/story-quests.md:189"
+   ]
+  },
+  {
+   "from": "rowlet-wound",
+   "to": "herida",
+   "relation": "es_un",
+   "sources": [
+    "docs/story-quests.md:189"
+   ]
+  },
+  {
+   "from": "herida-ajena",
+   "to": "rowlet-wound",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:428"
+   ]
+  },
+  {
+   "from": "senda-rowlet",
+   "to": "senda-rowlet-1",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.rowlet.1.title"
+   ]
+  },
+  {
+   "from": "senda-rowlet-1",
+   "to": "bosque",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/rowlet.ts:46"
+   ]
+  },
+  {
+   "from": "rowlet-wound",
+   "to": "senda-rowlet-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.1.boss.7.title"
+   ]
+  },
+  {
+   "from": "ariados",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "ariados",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "ariados",
+   "to": "senda-rowlet-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.1.boss.3.title"
+   ]
+  },
+  {
+   "from": "leavanny",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "leavanny",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "leavanny",
+   "to": "senda-rowlet-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.1.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-rowlet-1-1",
+   "to": "senda-rowlet-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.1.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-rowlet-1-2",
+   "to": "senda-rowlet-1",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.1.fragment.2.name"
+   ]
+  },
+  {
+   "from": "senda-rowlet",
+   "to": "senda-rowlet-2",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.rowlet.2.title"
+   ]
+  },
+  {
+   "from": "senda-rowlet-2",
+   "to": "pantano",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/rowlet.ts:47"
+   ]
+  },
+  {
+   "from": "rowlet-wound",
+   "to": "senda-rowlet-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.2.boss.7.title"
+   ]
+  },
+  {
+   "from": "scizor",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "scizor",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "scizor",
+   "to": "senda-rowlet-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.2.boss.3.title"
+   ]
+  },
+  {
+   "from": "talonflame",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "talonflame",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "talonflame",
+   "to": "senda-rowlet-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.2.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-rowlet-2-1",
+   "to": "senda-rowlet-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.2.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-rowlet-2-2",
+   "to": "senda-rowlet-2",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.2.fragment.2.name"
+   ]
+  },
+  {
+   "from": "senda-rowlet",
+   "to": "senda-rowlet-3",
+   "relation": "tiene_capitulo",
+   "sources": [
+    "i18n:story.rowlet.3.title"
+   ]
+  },
+  {
+   "from": "senda-rowlet-3",
+   "to": "cripta",
+   "relation": "recorre",
+   "sources": [
+    "src/data/story/rowlet.ts:48"
+   ]
+  },
+  {
+   "from": "rowlet-wound",
+   "to": "senda-rowlet-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.3.boss.7.title"
+   ]
+  },
+  {
+   "from": "crobat",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "crobat",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "crobat",
+   "to": "senda-rowlet-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.3.boss.3.title"
+   ]
+  },
+  {
+   "from": "honchkrow",
+   "to": "sombra-senda",
+   "relation": "pertenece_a",
+   "sources": [
+    "docs/story-quests.md:52"
+   ]
+  },
+  {
+   "from": "sombra-extraviada",
+   "to": "honchkrow",
+   "relation": "puede_ser",
+   "sources": [
+    "docs/gdd.md:429"
+   ]
+  },
+  {
+   "from": "honchkrow",
+   "to": "senda-rowlet-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.3.boss.6.title"
+   ]
+  },
+  {
+   "from": "frag-rowlet-3-1",
+   "to": "senda-rowlet-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.3.fragment.1.name"
+   ]
+  },
+  {
+   "from": "frag-rowlet-3-2",
+   "to": "senda-rowlet-3",
+   "relation": "aparece_en",
+   "sources": [
+    "i18n:story.rowlet.3.fragment.2.name"
+   ]
+  },
+  {
    "from": "hambre",
    "to": "eclipse",
    "relation": "causa",
@@ -6669,7 +7189,7 @@
    "to": "cienaga",
    "relation": "conecta_con",
    "sources": [
-    "src/data/world.ts:391"
+    "src/data/world.ts:392"
    ]
   },
   {
@@ -6733,7 +7253,7 @@
    "to": "crater",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:301"
+    "src/data/world.ts:302"
    ]
   },
   {
@@ -6741,7 +7261,7 @@
    "to": "lago",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:381"
+    "src/data/world.ts:382"
    ]
   },
   {
@@ -6749,7 +7269,7 @@
    "to": "cienaga",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:437"
+    "src/data/world.ts:438"
    ]
   },
   {
@@ -6806,7 +7326,7 @@
    "relation": "vive_en",
    "sources": [
     "i18n:travel.at",
-    "src/data/world.ts:373"
+    "src/data/world.ts:374"
    ]
   },
   {
@@ -6854,7 +7374,7 @@
    "to": "cienaga",
    "relation": "vive_en",
    "sources": [
-    "src/data/world.ts:431"
+    "src/data/world.ts:432"
    ]
   },
   {
@@ -7680,7 +8200,7 @@
    "to": "cubone",
    "relation": "junto_a",
    "sources": [
-    "src/data/world.ts:349"
+    "src/data/world.ts:350"
    ]
   },
   {
@@ -7688,7 +8208,7 @@
    "to": "fuente",
    "relation": "se_sienta_en",
    "sources": [
-    "src/data/world.ts:363",
+    "src/data/world.ts:364",
     "i18n:story.zorua.1.before.1"
    ]
   },

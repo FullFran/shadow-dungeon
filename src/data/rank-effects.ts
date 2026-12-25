@@ -199,6 +199,13 @@ export const RANK_EFFECTS: Readonly<Record<MoveId, readonly [RankEffect, RankEff
   'dragon-darts': [crit(0.15), split(2, 0.3)],
   // --- Torchic's line ---
   'blaze-kick': [crit(0.1), dot('burn', 0.3)],
+  // Rowlet's line (odd/tasks/roster-lines.md).
+  leafage: [crit(0.15), split(2, 0.3)],
+  'razor-leaf': [size(1.2), crit(0.15)],
+  'air-cutter': [size(1.2), weaken(0.85, 3000)],
+  'leaf-blade': [crit(0.15), IFRAMES],
+  'spirit-shackle': [weaken(0.85, 3000), mark(0.25, 900)],
+  'leaf-storm': [size(1.15), aftershock(30, 66, 500)],
   // --- Tutor: Axew's line ---
   outrage: [ward(0.7, 2000), stagger(1.3)],
   'dragon-dance': [buff({ durationMs: 1000 }), buff({ critChance: 0.1 })],

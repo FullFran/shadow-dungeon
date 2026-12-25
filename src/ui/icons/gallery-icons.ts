@@ -125,6 +125,16 @@ const bone = (): PixelIcon => {
   return g.icon({ w: '#ece3d3', s: '#b8ab92' });
 };
 
+/** A fletched leaf, point down: Rowlet's arrow at rest. */
+const leafArrow = (): PixelIcon => {
+  const g = new Grid();
+  g.line(3, 12, 11, 4, 'w');
+  g.disc(11, 4.5, 2.6, 'g').set(14, 1, 'g').set(13, 2, 'g');
+  g.line(2, 10, 5, 13, 's').line(2, 13, 4, 11, 's');
+  g.outline();
+  return g.icon({ w: '#c8a878', g: '#6ab04a', s: '#ece3d3' });
+};
+
 /** One emblem per gallery group id (`galleryGroups()`): the parity test fails when a new group has none. */
 export const GALLERY_ICONS: Record<string, PixelIcon> = {
   prologue: book(),
@@ -136,6 +146,7 @@ export const GALLERY_ICONS: Record<string, PixelIcon> = {
   'senda-axew': fang(),
   'senda-dreepy': darts(),
   'senda-torchic': twinFlames(),
+  'senda-rowlet': leafArrow(),
   'senda-mimikyu': mask(),
   'senda-zorua': mirror(),
   'senda-litwick': flame(),

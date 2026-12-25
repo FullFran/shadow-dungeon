@@ -10,8 +10,9 @@ import type { PokemonType } from './types';
 
 /**
  * The one exception to "a shot's type is its move's type" (owner, 2026-11-24):
- * no Flying move exists, so the Flying shots of these Senda bosses keep their
- * Flying damage and are drawn as Swift's star.
+ * no Flying move existed, so the Flying shots of these Senda bosses keep their
+ * Flying damage and are drawn as Swift's star (Air Cutter, a player move added
+ * later for Rowlet's line, leaves them as they were).
  */
 export const FLYING_SHOT_MOVE = 'swift' satisfies MoveId;
 export const FLYING_SHOT_BOSSES = ['litwick-drifblim', 'axew-dragonite'] as const;
@@ -19,7 +20,7 @@ export const FLYING_SHOT_BOSSES = ['litwick-drifblim', 'axew-dragonite'] as cons
  * The move a shot of each type is drawn as when its source does not pick one
  * (Senda templates, Sima heralds, card helpers): the player's projectile of
  * that type where one exists, else a same-type move drawn at shot size.
- * Flying has no move and borrows Swift (the listed exception above).
+ * Flying keeps Swift for them (the listed exception above).
  */
 export const DEFAULT_SHOT_MOVE = {
   normal: 'swift',

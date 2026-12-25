@@ -7,7 +7,8 @@
  * same spelling as `MoveId`. `other` is PokeAPI's `train` method. Only this
  * derived table is kept; the raw learnsets (88, 84, 72 and 96 moves) are not.
  * Dreepy's line (dreepy, drakloak and dragapult) and Torchic's (torchic, combusken
- * and blaziken) were read the same way on 2026-12-25.
+ * and blaziken) and Rowlet's (rowlet, dartrix and decidueye) were read the same
+ * way on 2026-12-25.
  *
  * Two moves of the original kits are not in these learnsets and stay as
  * grandfathered moves (data/tutor.ts `GRANDFATHERED`): Mimikyu's Shadow Force
@@ -18,7 +19,7 @@ export type LearnMethod = 'level' | 'tm' | 'tutor' | 'egg' | 'other';
 export type StarterId = 'mimikyu' | 'zorua' | 'litwick' | 'cubone';
 
 /** Every line with a movepool, by its first form: the starters and the gacha lines (odd/tasks/roster-parity.md). */
-export type LineId = StarterId | 'abra' | 'piplup' | 'shinx' | 'axew' | 'dreepy' | 'torchic';
+export type LineId = StarterId | 'abra' | 'piplup' | 'shinx' | 'axew' | 'dreepy' | 'torchic' | 'rowlet';
 
 export const LEARNSETS: Readonly<Record<LineId, Readonly<Record<string, readonly LearnMethod[]>>>> = {
   mimikyu: {
@@ -291,6 +292,37 @@ export const LEARNSETS: Readonly<Record<LineId, Readonly<Record<string, readonly
     'fire-spin': ['level', 'tm', 'other'],
     bulldoze: ['tm', 'other'],
   },
+  rowlet: {
+    leafage: ['level'],
+    'razor-leaf': ['level'],
+    'swords-dance': ['tm', 'other'],
+    'air-cutter': ['tm', 'other'],
+    'leaf-blade': ['level', 'tm', 'other'],
+    'spirit-shackle': ['level', 'other'],
+    astonish: ['level'],
+    'shadow-sneak': ['level', 'other'],
+    'shadow-claw': ['tm', 'tutor', 'other'],
+    swift: ['tm', 'tutor'],
+    'u-turn': ['level', 'tm', 'other'],
+    'knock-off': ['tm', 'egg', 'other'],
+    'sucker-punch': ['level', 'other'],
+    'night-shade': ['tm', 'other'],
+    'psycho-cut': ['tm', 'tutor', 'other'],
+    'low-kick': ['tm', 'other'],
+    'shadow-ball': ['tm', 'other'],
+    hex: ['tm', 'other'],
+    'energy-ball': ['tm', 'tutor', 'other'],
+    'giga-drain': ['tm', 'tutor', 'other'],
+    'grass-knot': ['tm', 'other'],
+    poltergeist: ['tm', 'tutor', 'other'],
+    'solar-beam': ['tm', 'other'],
+    'take-down': ['tm'],
+    'nasty-plot': ['level', 'tm', 'other'],
+    'double-team': ['tm', 'egg', 'other'],
+    'phantom-force': ['level', 'tm', 'other'],
+    'leaf-storm': ['level', 'tm', 'other'],
+    curse: ['tm', 'egg', 'other'],
+  },
 };
 
 /**
@@ -340,5 +372,10 @@ export const COMPETITIVE_SOURCES: Readonly<Record<LineId, readonly string[]>> = 
     'Blaziken gen9 OU Swords Dance: Swords Dance / Close Combat / Flare Blitz / Stone Edge | Knock Off | Protect',
     'Blaziken gen8 OU Swords Dance + 3 Attacks: Swords Dance / Flare Blitz / Close Combat / Knock Off | Thunder Punch',
     'Combusken gen8 NFE Swords Dance: Swords Dance / Protect / Flare Blitz / Brick Break | Thunder Punch',
+  ],
+  rowlet: [
+    'Rowlet gen7 LC Swords Dance: Swords Dance / Brave Bird / Leaf Blade / Sucker Punch',
+    'Decidueye gen9 NU Swords Dance: Swords Dance / Spirit Shackle | Poltergeist / Leaf Blade / Shadow Sneak',
+    'Decidueye gen7 NU Nasty Plot: Nasty Plot / Shadow Ball / Leaf Storm / Roost',
   ],
 };

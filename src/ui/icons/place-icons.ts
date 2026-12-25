@@ -183,6 +183,15 @@ const brazier = (): PixelIcon => {
   return g.icon({ o: '#e8582a', y: '#ffd447', m: '#8a7c6a' });
 };
 
+/** A bare branch with two leaves: where Rowlet naps. */
+const branch = (): PixelIcon => {
+  const g = new Grid();
+  g.line(1, 11, 14, 8, 'm').line(1, 12, 14, 9, 'm').line(8, 9, 11, 4, 'm');
+  g.disc(5, 7, 2.2, 'g').disc(12, 3.5, 2, 'g');
+  g.outline();
+  return g.icon({ m: '#8a6a4a', g: '#6ab04a' });
+};
+
 /** A rag-cloth face with two ink eyes and a scrawled smile: Mimikyu's disguise. */
 const mask = (): PixelIcon => {
   const g = new Grid();
@@ -216,7 +225,7 @@ const bone = (): PixelIcon => {
   return g.icon({ w: '#ece3d3', s: '#b3a690' });
 };
 
-export const PLACE_ICON_IDS = ['refuge', 'crypt', 'forest', 'caves', 'swamp', 'sima', 'lookout', 'crater', 'lake', 'boss', 'dream', 'frost', 'storm', 'fangs', 'darts', 'brazier', 'mask', 'flame', 'bone'] as const;
+export const PLACE_ICON_IDS = ['refuge', 'crypt', 'forest', 'caves', 'swamp', 'sima', 'lookout', 'crater', 'lake', 'boss', 'dream', 'frost', 'storm', 'fangs', 'darts', 'brazier', 'branch', 'mask', 'flame', 'bone'] as const;
 export type PlaceIconId = (typeof PLACE_ICON_IDS)[number];
 
 export const PLACE_ICONS: Record<PlaceIconId, PixelIcon> = {
@@ -236,6 +245,7 @@ export const PLACE_ICONS: Record<PlaceIconId, PixelIcon> = {
   fangs: fangs(),
   darts: darts(),
   brazier: brazier(),
+  branch: branch(),
   mask: mask(),
   flame: flame(),
   bone: bone(),

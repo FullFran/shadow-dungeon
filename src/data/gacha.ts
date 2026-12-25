@@ -10,7 +10,7 @@ import type { SpeciesId } from './species';
  * sells any missing line outright for Pokémonedas or tokens (`GACHA_PRICES`;
  * owner, 2026-12-25), so luck alone never decides who you play.
  * Abra, Axew and Dreepy are rare (their lines end in the strongest forms);
- * Piplup, Shinx and Torchic are common. Provisional numbers.
+ * Piplup, Shinx, Torchic and Rowlet are common. Provisional numbers.
  *
  * Shiny (odd/tasks/shiny-echo.md, docs/gacha-roster-plan.md §5.1): any pull
  * is shiny with `shinyRate`, and surely by the `shinyPity`-th pull since the
@@ -34,4 +34,5 @@ export const GACHA_POOL: readonly { species: SpeciesId; rarity: GachaRarity }[] 
   { species: 'axew', rarity: 'rare' },
   { species: 'dreepy', rarity: 'rare' },
   { species: 'torchic', rarity: 'common' },
+  { species: 'rowlet', rarity: 'common' },
 ];

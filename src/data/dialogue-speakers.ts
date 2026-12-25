@@ -115,11 +115,19 @@ export interface PlayerLook {
   female?: boolean;
 }
 
+const spriteOf = (species: SpeciesId): BaseSpriteKey => SPRITE_KEYS[SPECIES[species].sprite] as BaseSpriteKey;
+
+/**
+ * Whether a speaker is the player: the inner voice, or a line that names the player's own species. A form drawn with
+ * a namesake's sprite (`decidueye-partner` beside the guardian `decidueye`) is not the one that name refers to.
+ */
+function isPlayer(speaker: Speaker, me: PlayerLook): boolean {
+  return speaker.kind === 'self' || (SPECIES[me.species].sprite === me.species && speaker.sprite === spriteOf(me.species));
+}
+
 /** The sprite key whose portrait a speaker shows: the player's own look for itself (also when named), the base look of anyone else. */
 export function speakerLook(speaker: Speaker, me: PlayerLook): string {
-  const mine = SPRITE_KEYS[SPECIES[me.species].sprite] as BaseSpriteKey;
-  if (speaker.kind === 'self' || speaker.sprite === mine) return lookKey(mine, me.shiny ?? false, me.female ?? false);
-  return speaker.sprite;
+  return speaker.kind === 'self' || isPlayer(speaker, me) ? lookKey(spriteOf(me.species), me.shiny ?? false, me.female ?? false) : speaker.sprite;
 }
 
 /**
@@ -129,7 +137,5 @@ export function speakerLook(speaker: Speaker, me: PlayerLook): string {
 export function lineFace(text: string | null, moment: DialogueMoment, me: PlayerLook): { sprite: string; emotion: PortraitEmotion } | null {
   const speaker = text === null ? ({ kind: 'self' } as const) : spokenLine(text, moment)?.speaker;
   if (!speaker) return null;
-  const sprite = speakerLook(speaker, me);
-  const self = sprite === speakerLook({ kind: 'self' }, me);
-  return { sprite, emotion: momentEmotion(moment, self) };
+  return { sprite: speakerLook(speaker, me), emotion: momentEmotion(moment, isPlayer(speaker, me)) };
 }
