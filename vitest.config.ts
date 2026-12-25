@@ -14,6 +14,8 @@ export default defineConfig({
     // One proof file at a time: run side by side they starve each worker's RPC ("Timeout calling onTaskUpdate").
     fileParallelism: process.env.PROOFS !== '1',
     environment: 'node',
+    // The deploy gate's limit, here so CI's plain `npm test` uses it too: its runner is slower than a dev machine.
+    testTimeout: 30_000,
     setupFiles: ['tests/setup.ts'],
   },
 });
