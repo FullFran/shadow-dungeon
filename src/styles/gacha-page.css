@@ -131,6 +131,18 @@ html.touch body:has(.gp) .touch-back { display: none; }
 .gp-own.is-missing .gp-own-art canvas { filter: brightness(0) drop-shadow(0 0 1px rgba(201, 164, 90, 0.7)); opacity: 0.6; }
 .gp-own-spark { position: absolute; top: 2px; right: 6px; width: 20px; height: 20px; }
 .gp-own-name { font-size: 16px; line-height: 1; color: var(--md-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.gp-own-buy { all: unset; box-sizing: border-box; display: grid; justify-items: center; gap: 2px; width: 100%; min-width: 0; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.gp-own-buy:hover, .gp-own-buy:focus-visible { background: rgba(255, 191, 94, 0.12); box-shadow: 0 0 0 2px var(--md-border); }
+.gp-own-buy .gp-own-state { color: var(--md-border); }
+.gp-wallet { display: flex; gap: 10px; justify-self: end; }
+/* One missing line's card: who it is and its two prices. */
+.gp-offer { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 8px var(--gp-gutter); }
+.gp-offer-card { position: relative; display: grid; justify-items: center; gap: 8px; width: min(30rem, 100%); max-height: 100%; overflow: auto; }
+.gp-offer-card h2 { margin: 0; font-size: 26px; line-height: 1; color: var(--md-text); text-shadow: 0 2px 0 var(--md-ink); }
+.gp-offer-card .gp-pull-row { width: 100%; }
+.gp-offer-card .gp-reveal-btn { color: var(--md-text); background: linear-gradient(180deg, #2c1519, #170a0d 60%, #0f0709); border-color: var(--relic-gold-deep); }
+.gp-offer-art { width: 100%; height: 96px; }
+.gp-offer-rarity { display: flex; align-items: center; gap: 6px; margin: 0; font-family: var(--md-text-font); font-size: 14px; color: var(--md-text-dim); }
 .gp-own.is-missing .gp-own-name { color: var(--md-text-dim); }
 .gp-own-state { display: inline-flex; align-items: center; gap: 4px; font-family: var(--md-text-font); font-size: 12px; color: var(--md-text-dim); }
 .gp-own-state .px-icon { width: 14px; height: 14px; }
@@ -241,7 +253,14 @@ html.touch body:has(.gp) .touch-back { display: none; }
   .gp-own-list { gap: 6px; }
   .gp-own-art { height: 44px; }
   .gp-own-name { font-size: 13px; }
-  .gp-own-state { display: none; }
+  .gp-own.is-owned .gp-own-state { display: none; }
+  .gp-own-buy { gap: 1px; }
+  .gp-own-buy .gp-own-art { height: 34px; }
+  .gp-own-buy .gp-own-state { font-size: 11px; line-height: 1; }
+  .gp-own-buy .gp-own-state .px-icon { width: 11px; height: 11px; }
+  .gp-wallet { gap: 6px; }
+  .gp-offer-art { height: 60px; }
+  .gp-offer-card h2 { font-size: 20px; }
   .gp-bubble { padding: 5px 10px; }
   .gp-say { font-size: 13px; }
   .gp-overlay { padding: 8px var(--gp-gutter) 8px; --card-extra: 66px; }

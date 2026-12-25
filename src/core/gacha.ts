@@ -1,4 +1,4 @@
-import { GACHA, GACHA_POOL, type GachaRarity } from '../data/gacha';
+import { GACHA, GACHA_POOL, GACHA_PRICES, type GachaRarity } from '../data/gacha';
 import type { SpeciesId } from '../data/species';
 import type { Collection } from './collection';
 import { lineOf } from './evolution';
@@ -39,8 +39,21 @@ export function pull(state: Collection, rng: number): { result: PullResult; stat
     ...state,
     coins: state.coins - GACHA.cost + refund,
     owned: duplicate ? owned : [...owned, species],
+    ...(duplicate ? { tokens: (state.tokens ?? 0) + GACHA.duplicateTokens } : {}),
     pity: rarity === 'rare' ? 0 : pity + 1,
     shinyPity: shiny ? 0 : shinyPity + 1,
   };
   return { result: { species, rarity, duplicate, refund, shiny }, state: shiny ? unlockShiny(next, species) : next, rng: shinyRoll.state };
+}
+
+/** What pays for a Pokémon bought outright. */
+export type SpeciesPay = 'coins' | 'tokens';
+
+/** The collection after buying `species` outright; null (nothing changes) when it is not for sale, its line is owned or the payment falls short. Neither pity moves. */
+export function buySpecies(state: Collection, species: SpeciesId, pay: SpeciesPay): Collection | null {
+  const entry = GACHA_POOL.find((e) => e.species === species);
+  const owned = state.owned ?? [];
+  if (!entry || owned.some((id) => lineOf(id) === species)) return null;
+  const left = (state[pay] ?? 0) - GACHA_PRICES[entry.rarity][pay];
+  return left < 0 ? null : { ...state, [pay]: left, owned: [...owned, species] };
 }

@@ -1,7 +1,7 @@
 import type { SheetStore } from '../adapters/assets';
 import type { SoundId } from '../adapters/audio';
 import type { KeyValueStore } from '../adapters/storage';
-import type { PullResult } from '../core/gacha';
+import type { PullResult, SpeciesPay } from '../core/gacha';
 import { GACHA, type GachaRarity } from '../data/gacha';
 import { t } from '../i18n';
 import { buildStall, cameraFor, STALL, STALL_LIGHTS } from '../ui/gacha-stall';
@@ -10,8 +10,9 @@ import { pixelIconSvg, pixelSvgOf } from '../ui/pixel-icons';
 import { RARITY } from '../ui/tokens';
 import { h } from '../ui/window';
 import { coinText } from './coin-lines';
-import { pullAt, revealText, stallInfo } from './gacha';
-import { collectionStrip, pityView, pullState, revealPlan, type PityBar, type RevealStep } from './gacha-model';
+import type { SpeciesId } from '../data/species';
+import { buyAt, pullAt, revealText, stallInfo, tokenText } from './gacha';
+import { collectionStrip, pityView, pullState, revealPlan, saleRows, type PityBar, type RevealStep } from './gacha-model';
 import { portrait } from './loadout';
 import { loadSave } from './save';
 import { hubStep } from './title-hub';
@@ -28,6 +29,8 @@ import { deviceHint } from '../ui/device-hint';
  * colour and flips the result card; a ten reveals capsule by capsule. Every rule is
  * the window's (core/gacha.ts via `pullAt`): the cost, the odds, the pity, the shiny pity,
  * the refund of a duplicate, the sounds and the achievements settle on leaving (main.ts).
+ * A line still missing is a button on the strip: it opens its card with the two prices
+ * Mimikyu sells it for (Pokémonedas or duplicate tokens; owner, 2026-12-25).
  * Motion has a reason (anticipation, then payoff), is skippable at any time and is
  * instant under prefers-reduced-motion. No timers, no scarcity, no pressure copy.
  */
@@ -96,10 +99,12 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
   back.addEventListener('click', () => options.onBack());
   const balanceValue = h('span', { className: 'gp-chip-value' });
   const balance = h('div', { className: 'gp-chip' }, [pixelIconSvg('coin'), balanceValue]);
+  const tokensValue = h('span', { className: 'gp-chip-value' });
+  const tokens = h('div', { className: 'gp-chip' }, [icon('token'), tokensValue]);
   const header = h('header', { className: 'gp-top' }, [
     back,
     h('div', { className: 'gp-title' }, [h('h1', { textContent: t('gacha.title') }), h('p', { textContent: t('gacha.intro') })]),
-    balance,
+    h('div', { className: 'gp-wallet' }, [tokens, balance]),
   ]);
 
   // --- The dock: pull buttons with cost, reason and odds beside them.
@@ -162,7 +167,7 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
 
   // --- Reveal overlay (built per pull).
   let overlay: HTMLElement | null = null;
-  let state: 'idle' | 'revealing' | 'done' = 'idle';
+  let state: 'idle' | 'revealing' | 'done' | 'offer' = 'idle';
   let trigger: HTMLElement | null = null;
   let finishReveal: () => void = () => undefined;
   let revealAction: () => void = () => undefined;
@@ -186,6 +191,8 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
   function refresh(): void {
     balanceValue.textContent = save.coins.toLocaleString();
     balance.setAttribute('aria-label', `${t('gacha.page.balance')}: ${save.coins}`);
+    tokensValue.textContent = String(save.tokens ?? 0);
+    tokens.setAttribute('aria-label', `${t('gacha.tokens')}: ${save.tokens ?? 0}`);
     for (const [pullEl, count] of [[pull1, 1], [pull10, 10]] as const) {
       const text = shortText(count);
       pullEl.button.setAttribute('aria-disabled', String(text !== ''));
@@ -209,11 +216,19 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
         strip.map((e) => {
           const face = portrait(options.sheets, e.species, 1, e.shiny);
           const state = e.owned ? t('gacha.page.collection.owned') : t('gacha.page.collection.missing');
-          const li = h('li', { className: `gp-own ${e.owned ? 'is-owned' : 'is-missing'}` }, [
+          const inside = [
             h('div', { className: 'gp-own-art sprite-box' }, [face, ...(e.shiny ? [icon('sparkle', 'px-icon gp-own-spark')] : [])]),
             h('span', { className: 'gp-own-name', textContent: t(`species.${e.species}`) }),
-            h('span', { className: 'gp-own-state' }, [icon(e.owned ? 'owned' : 'unknown'), state]),
-          ]);
+            h('span', { className: 'gp-own-state' }, [icon(e.owned ? 'owned' : 'token'), e.owned ? state : t('gacha.page.collection.buy')]),
+          ];
+          if (!e.owned) {
+            const buy = h('button', { className: 'gp-own-buy', type: 'button' }, inside);
+            buy.dataset.gp = `buy-${e.species}`;
+            buy.setAttribute('aria-label', t('gacha.buy').replace('{species}', t(`species.${e.species}`)));
+            buy.addEventListener('click', () => openOffer(e.species));
+            return h('li', { className: 'gp-own is-missing' }, [buy]);
+          }
+          const li = h('li', { className: 'gp-own is-owned' }, inside);
           li.setAttribute('aria-label', `${t(`species.${e.species}`)}: ${state}${e.shiny ? `, ${t('gacha.page.collection.shiny')}` : ''}`);
           li.title = e.shiny ? t('gacha.page.collection.shiny') : '';
           return li;
@@ -331,6 +346,59 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
     }
   }
 
+  /** One missing line's card with its two prices; paying or leaving returns to the strip. */
+  function openOffer(species: SpeciesId): void {
+    const row = saleRows(save).find((r) => r.species === species);
+    if (state !== 'idle' || !row) return;
+    state = 'offer';
+    const name = t(`species.${species}`);
+    const close = (bought: boolean): void => {
+      box.remove();
+      overlay = null;
+      state = 'idle';
+      refresh();
+      sayKey(bought ? 'gacha.page.say.bought' : 'gacha.page.say.idle');
+      (element.querySelector<HTMLElement>(`[data-gp="buy-${species}"]`) ?? pull1.button).focus({ preventScroll: true });
+    };
+    const payButton = (pay: SpeciesPay, price: string): HTMLElement => {
+      const missing = row.price[pay] - (save[pay] ?? 0);
+      const button = h('button', { className: `gp-pull gp-pull-${pay === 'coins' ? 1 : 10}${row.can[pay] ? '' : ' is-short'}`, type: 'button' }, [
+        pay === 'coins' ? pixelIconSvg('coin', 'px-icon gp-pull-icon') : icon('token', 'px-icon gp-pull-icon'),
+        h('span', { className: 'gp-pull-text' }, [h('span', { className: 'gp-pull-name', textContent: price }), h('small', { className: 'gp-pull-cost', textContent: row.can[pay] ? t(`gacha.buy.${pay}`) : t('gacha.buy.short').replace('{n}', pay === 'coins' ? coins(missing) : tokenText(missing)) })]),
+      ]);
+      button.dataset.gp = `pay-${pay}`;
+      button.setAttribute('aria-disabled', String(!row.can[pay]));
+      button.addEventListener('click', () => {
+        const next = buyAt(options.store, species, pay);
+        if (!next) return play('denied');
+        save = next;
+        play('item');
+        close(true);
+      });
+      return button;
+    };
+    const leave = h('button', { className: 'gp-reveal-btn', type: 'button' }, [h('span', { textContent: t('gacha.buy.no') })]);
+    leave.dataset.gp = 'pay-no';
+    leave.addEventListener('click', () => close(false));
+    const box = h('div', { className: 'gp-offer' }, [
+      h('div', { className: 'gp-veil' }),
+      h('div', { className: 'gp-panel gp-offer-card' }, [
+        h('div', { className: 'gp-offer-art sprite-box' }, [portrait(options.sheets, species, 1)]),
+        h('h2', { textContent: name }),
+        h('p', { className: 'gp-offer-rarity' }, [rarityDot(row.rarity), t(`gacha.rarity.${row.rarity}`)]),
+        h('div', { className: 'gp-pull-row' }, [payButton('coins', coins(row.price.coins)), payButton('tokens', tokenText(row.price.tokens))]),
+        leave,
+      ]),
+    ]);
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', t('gacha.buy').replace('{species}', name));
+    overlay = box;
+    revealAction = () => close(false);
+    element.append(box);
+    (box.querySelector<HTMLElement>('.gp-pull:not(.is-short)') ?? leave).focus({ preventScroll: true });
+  }
+
   /** Mimikyu's line once the reveal is over: the best thing that came out. */
   function sayAfter(results: PullResult[]): void {
     const best = results.find((r) => r.shiny) ?? results.find((r) => r.rarity === 'rare') ?? results.find((r) => !r.duplicate) ?? results[0]!;
@@ -338,7 +406,7 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
   }
 
   // --- Keyboard: Enter pulls one, arrows move between the controls, Esc goes back (or skips/closes a reveal).
-  const controls = (): HTMLElement[] => [...element.querySelectorAll<HTMLElement>('[data-gp]')].filter((el) => el.offsetParent !== null);
+  const controls = (): HTMLElement[] => [...(overlay ?? element).querySelectorAll<HTMLElement>('[data-gp]')].filter((el) => el.offsetParent !== null);
   const onKey = (e: KeyboardEvent): void => {
     if (!element.isConnected) {
       window.removeEventListener('keydown', onKey);
@@ -349,8 +417,9 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
       if (e.code === 'Escape') {
         e.preventDefault();
         revealAction();
+        return;
       }
-      return;
+      if (state !== 'offer') return;
     }
     if (e.code === 'Escape') {
       e.preventDefault();
@@ -369,7 +438,7 @@ export function gachaPage(options: GachaPageOptions): { element: HTMLElement; fo
     e.preventDefault();
     const current = list.includes(document.activeElement as HTMLElement) ? (document.activeElement as HTMLElement) : null;
     if (!current) {
-      pull1.button.focus();
+      (state === 'offer' ? list[0]! : pull1.button).focus();
       return;
     }
     const points = list.map((el, i) => {

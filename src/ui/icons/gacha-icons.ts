@@ -74,6 +74,28 @@ export const GACHA_ICONS: Record<string, PixelIcon> = {
       '................',
     ],
   },
+  /** A bronze token with Mimikyu's ears cut in it: what a duplicate leaves. */
+  token: {
+    palette: { k: INK, B: '#c98a4e', y: '#f0c48a', b: '#8a5530', e: '#3a2016' },
+    rows: [
+      '................',
+      '.....kkkkkk.....',
+      '...kkyyyyBBkk...',
+      '..kyyBBBBBBBbk..',
+      '..kyBeBBBBeBbk..',
+      '.kyBBeeBBeeBBbk.',
+      '.kyBBBeeeeBBBbk.',
+      '.kyBBeeeeeeBBbk.',
+      '.kyBBeyeeyeBBbk.',
+      '.kBBBeeeeeeBBbk.',
+      '.kBBBBeeeeBBBbk.',
+      '..kBBBBBBBBBbk..',
+      '..kBbBBBBBBbbk..',
+      '...kkbbbbbbkk...',
+      '.....kkkkkk.....',
+      '................',
+    ],
+  },
   /** Three small capsules together: ten pulls. */
   pullTen: {
     palette: { k: INK, r: '#c22a37', R: '#ff6b5e', G: '#e2b866', u: '#6a4a78', v: '#3d2a4a', w: '#24152e' },

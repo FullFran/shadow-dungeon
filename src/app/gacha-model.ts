@@ -1,7 +1,7 @@
 import { lineOf } from '../core/evolution';
 import type { PullResult } from '../core/gacha';
 import { hasShiny } from '../core/shiny';
-import { GACHA, GACHA_POOL, type GachaRarity } from '../data/gacha';
+import { GACHA, GACHA_POOL, GACHA_PRICES, type GachaRarity } from '../data/gacha';
 import type { SpeciesId } from '../data/species';
 import type { SaveData } from './save';
 
@@ -91,6 +91,15 @@ export const collectionStrip = (save: Pick<SaveData, 'owned' | 'shinies'>): { sp
     owned: (save.owned ?? []).some((id) => lineOf(id) === entry.species),
     shiny: hasShiny(save, entry.species),
   }));
+
+/** The lines still missing, with what each costs outright and which currency can pay for it now. */
+export const saleRows = (save: Pick<SaveData, 'coins' | 'tokens' | 'owned'>): { species: SpeciesId; rarity: GachaRarity; price: { coins: number; tokens: number }; can: { coins: boolean; tokens: boolean } }[] =>
+  collectionStrip(save)
+    .filter((e) => !e.owned)
+    .map(({ species, rarity }) => {
+      const price = GACHA_PRICES[rarity];
+      return { species, rarity, price, can: { coins: save.coins >= price.coins, tokens: (save.tokens ?? 0) >= price.tokens } };
+    });
 
 /** The price of `count` pulls and what the balance lacks. */
 export function pullState(save: Pick<SaveData, 'coins'>, count: number): { cost: number; canPull: boolean; missing: number } {

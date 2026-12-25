@@ -39,6 +39,7 @@ export const SAVE_KEY = 'mazmorra-sombria.save';
  * 4: achievements, lifetime Pokémonedas and missions (odd/tasks/achievements-missions.md); a v3 save reads with none.
  *    Since odd/tasks/shiny-echo.md (same version, optional fields only): `shinies`, `shinyWorn` and `shinyPity`.
  *    Since odd/tasks/pokemon-gender.md (same version, optional field only): `females`.
+ *    Since Mimikyu sells Pokémon (same version, optional field only): `tokens`.
  *    Since odd/tasks/items-bag.md (same version, optional fields only): `stock`, `unlockedConsumables`, `itemPity`, `itemRarePity`.
  */
 export const SAVE_VERSION = 4;
@@ -71,6 +72,8 @@ export interface SaveData {
   shinyWorn?: readonly SpeciesId[];
   /** Gacha pulls since the last shiny (absent = 0). */
   shinyPity?: number;
+  /** Tokens from the gacha's duplicates (absent = 0). */
+  tokens?: number;
   /** Lines picked as female, by first form (absent = all male; core/gender.ts). */
   females?: readonly SpeciesId[];
   /** Senda chapters closed per challenge line, 1..3 (absent = none; core/story.ts). */
@@ -127,6 +130,7 @@ export function sanitize(raw: unknown): SaveData {
   const shinies = sanitizeLines(raw.shinies);
   const shinyWorn = shinies ? sanitizeLines(raw.shinyWorn)?.filter((line) => shinies.includes(line)) : null;
   const shinyPity = Math.min(wholeCount(raw.shinyPity), GACHA.shinyPity - 1);
+  const tokens = wholeCount(raw.tokens);
   const females = sanitizeLines(raw.females)?.filter((line) => FEMALE_LINES.includes(line));
   const story = sanitizeStory(raw.story);
   const stock = sanitizeStock(raw.stock);
@@ -149,6 +153,7 @@ export function sanitize(raw: unknown): SaveData {
     ...(shinies ? { shinies } : {}),
     ...(shinyWorn && shinyWorn.length > 0 ? { shinyWorn } : {}),
     ...(shinyPity > 0 ? { shinyPity } : {}),
+    ...(tokens > 0 ? { tokens } : {}),
     ...(females && females.length > 0 ? { females } : {}),
     ...(story ? { story } : {}),
     ...(stock ? { stock } : {}),

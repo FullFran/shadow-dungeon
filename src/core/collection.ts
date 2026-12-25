@@ -21,6 +21,8 @@ export interface Collection {
   awakened?: Readonly<Partial<Record<SpeciesId, number>>>;
   /** Gacha pulls since the last rare (the pity counter). */
   pity?: number;
+  /** Tokens left by the gacha's duplicates, spent on buying a line outright (core/gacha.ts `buySpecies`). */
+  tokens?: number;
   /** Lines (keyed by their first form) whose shiny skin is unlocked (core/shiny.ts). */
   shinies?: readonly SpeciesId[];
   /** Lines whose unlocked shiny skin is worn (a subset of `shinies`). */

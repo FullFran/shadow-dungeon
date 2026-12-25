@@ -1157,7 +1157,10 @@ Por qué estos: Garra Umbría es eficaz contra los dos fantasmas (Gastly y Aegis
 
 ## 5. Conseguir Pokémon: gacha
 
-- Los Pokémon se consiguen con un gacha, no reclutando durante la partida.
+- Los Pokémon se consiguen en el puesto de Mimikyu, no reclutando durante la partida: por gacha o comprándolos.
+- **Compra directa** *(precios provisionales; propietario, 2026-12-25: «yo dejaria el gacha de pokemons pero que mimikyu te permita comprar pokemons con dinero o chapas de repetidos»)*. Mimikyu vende cualquier línea que aún no tengas: una común por 300 P o 4 chapas, una rara por 800 P o 8 chapas. Se paga con una cosa o con la otra, sin mezclar. Comprar no mueve las cuentas de la rara ni del shiny, y no da shiny.
+- **Chapas**: cada repetido del gacha deja 1 chapa además de las 40 P que ya devolvía. Se guardan en `tokens` (campo opcional, la versión sigue en 4) y al fusionar perfiles son economía. Tabla en `src/data/gacha.ts` (`GACHA_PRICES`), regla en `src/core/gacha.ts` (`buySpecies`).
+- En la página del gacha, quien te falta en «Tu colección» es un botón que abre su ficha con los dos precios; en la ventana de una sala en línea hay una fila por cada línea que falta.
 - Las tiradas se pagan solo con lo que ganas jugando (Pokémonedas o tickets). Nunca con dinero real, ni ahora ni después: es un fan game gratis.
 - No hay reclutamiento dentro de la mazmorra. Un compañero controlado por la máquina obliga a escribir una IA de compañero, y eso es caro y fácil que salga mal. Además, los compañeros ya son las personas del chat que juegan contigo.
 - Antes de entrar eliges con qué Pokémon de tu colección juegas.
