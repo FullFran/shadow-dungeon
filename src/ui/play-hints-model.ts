@@ -1,12 +1,12 @@
 import { INTERACT_KEY_CODES, inputLabel, primaryOf, type BindAction } from '../adapters/bindings';
-import { GAMEPAD_HELP, buttonName, type PadStyle } from '../app/gamepad-help-data';
+import { buttonName, gamepadHelp, type PadStyle } from '../app/gamepad-help-data';
 import type { FightKind } from './combat-hud-model';
 import { HUD_BOX, type HudDims, hudRects } from './hud-layout';
 
 /**
  * What the in-game hint bar shows (.agents/DESIGN.md §4 "Hint bar"): the actions available right now with the
  * glyph of the device in use. Pure. Keyboard glyphs come from the player's binding table the input code reads
- * (src/adapters/bindings.ts, rebindable since issue #62) and the pad glyphs from the controller help table (app/gamepad-help-data.ts), so a
+ * (src/adapters/bindings.ts, rebindable since issue #62) and the pad glyphs from the controller help table (app/gamepad-help-data.ts, which follows the pad's bindings), so a
  * label can never differ from the key or button that does the thing. Touch shows nothing: its buttons are on screen.
  */
 export type HintDevice = 'keyboard' | 'gamepad' | 'touch';
@@ -50,7 +50,7 @@ const LABELS: Record<HintId, string> = {
 
 const keys = (codes: readonly string[]): HintGlyph[] => codes.map((id) => ({ kind: 'key', id, label: inputLabel(id, undefined, true) }));
 const pad = (buttons: readonly string[], style: PadStyle): HintGlyph[] => buttons.map((id) => ({ kind: 'pad', id, label: buttonName(id, style) }));
-const row = (context: 'combat' | 'menus', action: string): readonly string[] => GAMEPAD_HELP[context].find((r) => r.action === action)?.buttons ?? [];
+const row = (context: 'combat' | 'menus', action: string): readonly string[] => gamepadHelp(context).find((r) => r.action === action)?.buttons ?? [];
 
 /** The first input of each action, skipping actions bound to nothing. */
 const firstOf = (...actions: BindAction[]): string[] => actions.map((a) => primaryOf(a)).filter((input): input is string => input !== null);
@@ -81,11 +81,11 @@ function padGlyphs(id: HintId): readonly string[] {
     case 'move':
       return row('combat', 'move');
     case 'attack':
-      return ['fast', 'heavy', 'boost', 'area'].map((action) => row('combat', action)[0]!);
+      return ['fast', 'heavy', 'boost', 'area'].flatMap((action) => row('combat', action).slice(0, 1));
     case 'roll':
       return row('combat', 'roll');
     case 'lock':
-      return [row('combat', 'lock')[0]!];
+      return row('combat', 'lock').slice(0, 1);
     case 'map':
     case 'wheel':
       return row('combat', 'minimap');
@@ -112,8 +112,8 @@ export function hintsFor(ctx: HintContext): Hint[] {
   }));
 }
 
-/** Changes whenever the bar would look different (device, pad style, which hints). */
-export const hintSignature = (ctx: HintContext, hints: readonly Hint[]): string => `${ctx.device}${ctx.device === 'gamepad' ? `:${ctx.padStyle}` : ''}|${ctx.place}|${hints.map((h) => h.id).join(',')}`;
+/** Changes whenever the bar would look different (device, pad style, which hints and their buttons). */
+export const hintSignature = (ctx: HintContext, hints: readonly Hint[]): string => `${ctx.device}${ctx.device === 'gamepad' ? `:${ctx.padStyle}` : ''}|${ctx.place}|${hints.map((h) => `${h.id}=${h.glyphs.map((g) => g.label).join('+')}`).join(',')}`;
 
 export interface HintFade {
   /** Tells the fade the context now on screen; a different one shows the bar again. */

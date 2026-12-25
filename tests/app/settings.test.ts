@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_BINDINGS } from '../../src/adapters/bindings';
+import { DEFAULT_PAD } from '../../src/adapters/pad-bindings';
 import { browserStore, memoryStore, type KeyValueStore } from '../../src/adapters/storage';
 import { defaultSettings, loadSettings, saveSettings, slotOptions, withSpecies, withStarter } from '../../src/app/settings';
 import { SPECIES, type SpeciesId, originalKit } from '../../src/data/species';
@@ -52,7 +53,7 @@ describe('settings', () => {
 
   /** A two-move save as it loads since four-slots: boost and area take the species defaults. */
   const pad = (species: SpeciesId, two: readonly MoveId[]): (MoveId | null)[] => [...two, ...SPECIES[species].defaultLoadout.slice(2)];
-  const SOUND = { masterVolume: 0.7, musicVolume: 0.5, sfxVolume: 0.8, muted: false, touchMode: 'auto', autoAim: true, haptics: true, touchSize: 1, touchOpacity: 1, touchLeftHanded: false, nickname: '', difficulty: 'normal', figurations: 'on', showHints: true, bossPhaseTipSeen: false, perilousTipSeen: false, cardTimerTipSeen: false, keyBindings: DEFAULT_BINDINGS, bag: [null, null, null] };
+  const SOUND = { masterVolume: 0.7, musicVolume: 0.5, sfxVolume: 0.8, muted: false, touchMode: 'auto', autoAim: true, haptics: true, touchSize: 1, touchOpacity: 1, touchLeftHanded: false, nickname: '', difficulty: 'normal', figurations: 'on', showHints: true, bossPhaseTipSeen: false, perilousTipSeen: false, cardTimerTipSeen: false, keyBindings: DEFAULT_BINDINGS, pad: DEFAULT_PAD, bag: [null, null, null] };
 
   it('defaults to the species loadout, toggle lock with click-to-lock on, sound on and the given language', () => {
     expect(defaultSettings('en')).toEqual({ language: 'en', lockType: 'toggle', clickToLock: true, species: 'mimikyu', starterChosen: false, loadout: SPECIES.mimikyu.defaultLoadout, loadouts: {}, ...SOUND });
@@ -86,6 +87,7 @@ describe('settings', () => {
       perilousTipSeen: true,
       cardTimerTipSeen: true,
       keyBindings: { ...DEFAULT_BINDINGS, roll: ['KeyC', null] as const },
+      pad: { ...DEFAULT_PAD, swapSticks: true },
       bag: ['dew-tonic', null, 'spore-bomb'] as const,
     };
     saveSettings(store, settings);

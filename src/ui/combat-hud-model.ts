@@ -1,6 +1,7 @@
 import { inputLabel, primaryOf } from '../adapters/bindings';
 import type { LastDevice } from '../adapters/last-device';
-import { GAMEPAD_HELP, buttonName, type PadStyle } from '../app/gamepad-help-data';
+import type { PadStyle } from '../app/gamepad-help-data';
+import { padActionName } from './pad-wording';
 import { bossBar, type BossBar } from '../core/boss';
 import { cooldownLeft } from '../core/boosts';
 import { playerStats } from '../core/items';
@@ -234,12 +235,10 @@ const slotKeyLabel = (kind: SlotKind): string => {
   return input ? inputLabel(input, undefined, true) : '—';
 };
 
-const padRow = (kind: SlotKind): string => GAMEPAD_HELP.combat.find((r) => r.action === kind)?.buttons[0] ?? '';
-
 export function moveSlotModel(player: PlayerState, index: number, device: LastDevice, padStyle: PadStyle): MoveSlotModel {
   const kind = PLAYER_SLOT_LAYOUT[index] ?? 'fast';
   const moveId = (player.loadout[index] ?? null) as MoveId | null;
-  const key: MoveSlotModel['key'] = device === 'touch' ? null : device === 'gamepad' ? { kind: 'pad', label: buttonName(padRow(kind), padStyle) } : { kind: 'key', label: slotKeyLabel(kind) };
+  const key: MoveSlotModel['key'] = device === 'touch' ? null : device === 'gamepad' ? { kind: 'pad', label: padActionName(kind, padStyle) } : { kind: 'key', label: slotKeyLabel(kind) };
   if (!moveId) return { index, kind, moveId: null, state: 'empty', name: t('hud.slot.empty'), type: null, key, cooldown: null, rank: null, glowing: false, charge: null };
   const move = MOVES[moveId];
   const left = cooldownLeft(player, moveId);

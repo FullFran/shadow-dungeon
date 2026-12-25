@@ -1,20 +1,24 @@
 import { IDLE_TOUCH, joystickVector, type TouchFrame } from './touch';
+import { PAD, activePad, type PadAction, type PadBindings } from './pad-bindings';
 import type { Vec2 } from '../core/vec';
+
+export { PAD };
 
 /**
  * A controller (Gamepad API, `standard` mapping), in one place. Outside combat
  * it acts as keys, so every screen, the town and the cinematics work as they
  * are. In combat it feeds a `TouchFrame`, the path touch already takes to the
  * PlayerInput: analogue move, auto-aim, charge while held, right stick to aim.
- * The core and the net protocol never know about it.
+ * The core and the net protocol never know about it. Which button does what in combat, the dead zone and the
+ * sticks' sides are the player's (adapters/pad-bindings.ts); confirm, back and navigation are fixed.
  */
 
-/** Standard mapping: Xbox names (A is Cross, B Circle, X Square, Y Triangle). */
-export const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, back: 8, start: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 } as const;
-
-export const STICK_DEAD_ZONE = 0.2;
-/** How far a stick must lean to count as an arrow key. */
+/** How far a stick must lean to count as an arrow key, and how far back it lets go (so a hover does not repeat). */
 export const STICK_KEY_LEAN = 0.5;
+export const STICK_KEY_RELEASE = 0.35;
+/** How far a trigger is pulled to count, and how far it is let go: a resting finger or a worn spring fires nothing. */
+export const TRIGGER_PRESS = 0.35;
+export const TRIGGER_RELEASE = 0.2;
 
 /** What is read from a controller each time. */
 export interface PadState {
@@ -28,26 +32,35 @@ export interface PadSource {
   buttons: readonly { pressed: boolean; value: number }[];
 }
 
-export function readPad(pad: PadSource): PadState {
+export function readPad(pad: PadSource, held: ReadonlySet<number> = new Set()): PadState {
   const pressed = new Set<number>();
   pad.buttons.forEach((b, i) => {
-    if (b.pressed || b.value > 0.5) pressed.add(i);
+    const down = i === PAD.lt || i === PAD.rt ? b.value > (held.has(i) ? TRIGGER_RELEASE : TRIGGER_PRESS) : b.pressed || b.value > 0.5;
+    if (down) pressed.add(i);
   });
   return { axes: pad.axes, pressed };
 }
 
-const stick = (state: PadState, x: number, y: number): Vec2 => joystickVector({ x: 0, y: 0 }, { x: state.axes[x] ?? 0, y: state.axes[y] ?? 0 }, 1, STICK_DEAD_ZONE);
+/** The axes of the stick that moves and of the one that aims. */
+const moveAxes = (): readonly [number, number] => (activePad().swapSticks ? [2, 3] : [0, 1]);
+const aimAxes = (): readonly [number, number] => (activePad().swapSticks ? [0, 1] : [2, 3]);
 
-/** The keys the pad holds outside combat: arrows, Enter, Escape and the 1 to 3 of the item picks. */
-export function padKeys(state: PadState): Set<string> {
+const stick = (state: PadState, [x, y]: readonly [number, number]): Vec2 => joystickVector({ x: 0, y: 0 }, { x: state.axes[x] ?? 0, y: state.axes[y] ?? 0 }, 1, activePad().deadZone);
+
+/** The keys the pad holds outside combat: arrows, Enter, Escape and the 1 to 3 of the item picks. `before`: the keys it held last. */
+export function padKeys(state: PadState, before: ReadonlySet<string> = new Set()): Set<string> {
   const keys = new Set<string>();
   const on = (button: number) => state.pressed.has(button);
-  const x = state.axes[0] ?? 0;
-  const y = state.axes[1] ?? 0;
-  if (on(PAD.up) || y <= -STICK_KEY_LEAN) keys.add('ArrowUp');
-  if (on(PAD.down) || y >= STICK_KEY_LEAN) keys.add('ArrowDown');
-  if (on(PAD.left) || x <= -STICK_KEY_LEAN) keys.add('ArrowLeft');
-  if (on(PAD.right) || x >= STICK_KEY_LEAN) keys.add('ArrowRight');
+  const [ax, ay] = moveAxes();
+  const x = state.axes[ax] ?? 0;
+  const y = state.axes[ay] ?? 0;
+  const lean = (code: string, amount: number, button: number) => {
+    if (on(button) || amount >= (before.has(code) ? STICK_KEY_RELEASE : STICK_KEY_LEAN)) keys.add(code);
+  };
+  lean('ArrowUp', -y, PAD.up);
+  lean('ArrowDown', y, PAD.down);
+  lean('ArrowLeft', -x, PAD.left);
+  lean('ArrowRight', x, PAD.right);
   if (on(PAD.a)) keys.add('Enter');
   if (on(PAD.b) || on(PAD.start)) keys.add('Escape');
   if (on(PAD.x)) keys.add('Digit1');
@@ -57,19 +70,22 @@ export function padKeys(state: PadState): Set<string> {
   return keys;
 }
 
+/** The buttons bound to an action now. */
+const boundTo = (action: PadAction, table: PadBindings = activePad().bindings): number[] => table[action].filter((b): b is number => b !== null);
+
 /** The keys that also work in combat: the menu and the minimap. */
 export function padCombatKeys(state: PadState): Set<string> {
   const keys = new Set<string>();
-  if (state.pressed.has(PAD.start)) keys.add('Escape');
-  if (state.pressed.has(PAD.back)) keys.add('Tab');
+  if (boundTo('menu').some((b) => state.pressed.has(b))) keys.add('Escape');
+  if (boundTo('map').some((b) => state.pressed.has(b))) keys.add('Tab');
   return keys;
 }
 
 /** `KeyboardEvent.key` of a synthetic key; screens read `code`, the prologue's skip reads `key`. */
 export const keyOf = (code: string): string => (code.startsWith('Digit') ? code.slice(5) : code);
 
-/** Slot of each button, in slot order (fast, heavy, boost, area). */
-const SLOT_BUTTONS = [PAD.x, PAD.y, PAD.lb, PAD.rb] as const;
+/** The action of each slot, in slot order. */
+const SLOT_ACTIONS = ['fast', 'heavy', 'boost', 'area'] as const;
 
 /** What a combat frame remembers: the buttons last seen, and the aim of each slot held. */
 export interface PadMemory {
@@ -82,40 +98,99 @@ export const padMemory = (state: PadState | null): PadMemory => ({ pressed: stat
 
 /**
  * One step of combat. A slot's button is the slot held, as on touch: a charged
- * move charges while held. The right stick aims the slot held, and it stays
+ * move charges while held. The aiming stick aims the slot held, and it stays
  * aimed if the stick recentres first. The step after the button lifts still
  * carries its aim, because that is the step that fires a charged move.
  */
 export function padFrame(state: PadState, memory: PadMemory): { frame: TouchFrame; memory: PadMemory } {
-  const on = (button: number) => state.pressed.has(button);
-  const edge = (button: number) => on(button) && !memory.pressed.has(button);
-  const right = stick(state, 2, 3);
-  const pushed = right.x !== 0 || right.y !== 0;
-  const held = SLOT_BUTTONS.map(on);
-  const aims = held.map((isHeld, slot) => (isHeld ? (pushed ? right : (memory.aims[slot] ?? null)) : null));
+  const on = (action: PadAction) => boundTo(action).some((b) => state.pressed.has(b));
+  const was = (action: PadAction) => boundTo(action).some((b) => memory.pressed.has(b));
+  const edge = (action: PadAction) => boundTo(action).some((b) => state.pressed.has(b) && !memory.pressed.has(b));
+  const aimed = stick(state, aimAxes());
+  const pushed = aimed.x !== 0 || aimed.y !== 0;
+  const held = SLOT_ACTIONS.map(on);
+  const aims = held.map((isHeld, slot) => (isHeld ? (pushed ? aimed : (memory.aims[slot] ?? null)) : null));
   // Only a button actually lifted this step: one held over a mode change never fired.
-  const lifted = SLOT_BUTTONS.findIndex((button) => memory.pressed.has(button) && !on(button));
+  const lifted = SLOT_ACTIONS.findIndex((action, i) => was(action) && !held[i]);
   const slot = held.findIndex(Boolean);
   const aim = lifted >= 0 ? { slot: lifted, dir: memory.aims[lifted] ?? null } : slot >= 0 ? { slot, dir: aims[slot] ?? null } : null;
   return {
     frame: {
       ...IDLE_TOUCH,
-      move: stick(state, 0, 1),
-      roll: edge(PAD.a),
+      move: stick(state, moveAxes()),
+      roll: edge('roll'),
       fast: held[0]!,
       heavy: held[1]!,
       boost: held[2]!,
       area: held[3]!,
-      lockHeld: on(PAD.lt) || on(PAD.r3),
-      lockTap: edge(PAD.lt) || edge(PAD.r3),
-      swipe: (edge(PAD.right) ? 1 : 0) - (edge(PAD.left) ? 1 : 0),
+      lockHeld: on('lock'),
+      lockTap: edge('lock'),
+      swipe: (edge('targetNext') ? 1 : 0) - (edge('targetPrev') ? 1 : 0),
       aim,
-      // The bag (odd/tasks/items-bag.md): RT uses the selected consumable, the D-pad's down and up pick the next or previous one.
+      // The bag (odd/tasks/items-bag.md): use the selected consumable, pick the next or previous one.
       // Only when pressed: an idle pad still gives the idle frame.
-      ...(edge(PAD.rt) ? { item: true } : {}),
-      ...(edge(PAD.down) !== edge(PAD.up) ? { itemCycle: edge(PAD.down) ? 1 : -1 } : {}),
+      ...(edge('item') ? { item: true } : {}),
+      ...(edge('itemNext') !== edge('itemPrev') ? { itemCycle: edge('itemNext') ? 1 : -1 } : {}),
     },
     memory: { pressed: state.pressed, aims },
+  };
+}
+
+/** One step of a button capture: the first button newly pressed; one already held counts only after a release. */
+export function capturePadStep(baseline: ReadonlySet<number>, pressed: ReadonlySet<number>): { button: number | null; baseline: ReadonlySet<number> } {
+  const button = [...pressed].find((b) => !baseline.has(b)) ?? null;
+  return { button, baseline: new Set([...baseline].filter((b) => pressed.has(b))) };
+}
+
+/** A controller among several, as far as choosing one cares. */
+export interface PadCandidate extends PadSource {
+  index: number;
+  connected: boolean;
+}
+
+/** A button down or the left or right stick pushed; only the four stick axes count, since other axes rest off centre on some pads. */
+const inUse = (pad: PadSource): boolean => pad.buttons.some((b) => b.pressed) || [0, 1].some((i) => Math.abs(pad.axes[i] ?? 0) >= STICK_KEY_LEAN);
+
+/**
+ * The controller to read: the current one while it is used, else any other being used, else the current one, else the
+ * first connected. A second pad left on the table (or a device that only looks like one) never takes over.
+ */
+export function pickPad<P extends PadCandidate>(pads: readonly (P | null)[], current: number | null): P | null {
+  const connected = pads.filter((p): p is P => p !== null && p.connected);
+  const held = connected.find((p) => p.index === current);
+  if (held && inUse(held)) return held;
+  return connected.find(inUse) ?? held ?? connected[0] ?? null;
+}
+
+/** A controller's rumble motor, where the browser exposes one (Chromium, Safari). */
+export interface RumblePad {
+  vibrationActuator?: { playEffect(type: 'dual-rumble', params: { duration: number; strongMagnitude: number; weakMagnitude: number }): Promise<unknown> } | null;
+}
+
+/** The touch pulse (adapters/haptics.ts) on a controller: longer, since a motor needs time to spin up. */
+export function padRumble(pad: RumblePad | null, ms: number): void {
+  if (!activePad().vibration || !pad?.vibrationActuator) return;
+  const strength = Math.min(1, ms / 40);
+  try {
+    void pad.vibrationActuator.playEffect('dual-rumble', { duration: ms * 4, strongMagnitude: strength, weakMagnitude: strength }).catch(() => {});
+  } catch {
+    // No rumble: nothing to do.
+  }
+}
+
+// ---- capturing a button for Settings > Controller
+
+let capture: { baseline: ReadonlySet<number> | null; onPress(button: number): void } | null = null;
+
+/**
+ * The next button newly pressed goes to `onPress` and nowhere else: while a capture waits the pad sends no keys.
+ * Returns the cancel.
+ */
+export function capturePadButton(onPress: (button: number) => void): () => void {
+  const own = { baseline: null, onPress };
+  capture = own;
+  return () => {
+    if (capture === own) capture = null;
   };
 }
 
@@ -260,29 +335,61 @@ export interface Gamepads {
   lost(): boolean;
   /** In combat the pad plays; otherwise it acts as keys. */
   setCombat(combat: boolean): void;
+  /** A short rumble on the controller in use, when the setting allows it. */
+  rumble(ms: number): void;
   dispose(): void;
 }
 
-/** The first controller connected, read on every animation frame. */
-export function createGamepads(options: { onConnect?(): void } = {}): Gamepads {
+/** The controller in use, read on every animation frame. */
+export function createGamepads(options: { onConnect?(standard: boolean): void } = {}): Gamepads {
+  let index: number | null = null;
+  let held: ReadonlySet<number> = new Set();
+  const device = (): Gamepad | null => {
+    const pad = pickPad<Gamepad>([...(navigator.getGamepads?.() ?? [])], index);
+    // Another pad took over: what the first one held says nothing about it.
+    if (pad && pad.index !== index) held = new Set();
+    index = pad?.index ?? null;
+    return pad;
+  };
   const current = (): PadState | null => {
-    const pad = navigator.getGamepads?.().find((p) => p !== null && p.connected);
-    return pad ? readPad(pad) : null;
+    const pad = device();
+    if (!pad) return null;
+    const state = readPad(pad, held);
+    held = state.pressed;
+    return state;
   };
   const emitter = keyEmitter((type, code, repeat) => sendPadKey(browserPadKeyPage, type, code, repeat));
   let combat = false;
   let memory = padMemory(null);
+  let sent: ReadonlySet<string> = new Set();
   let frameId = 0;
-  const keysOf = (state: PadState | null): Set<string> => (!state ? new Set() : combat ? padCombatKeys(state) : padKeys(state));
+  const keysOf = (state: PadState | null): Set<string> => (!state ? new Set() : combat ? padCombatKeys(state) : padKeys(state, sent));
+  const allKeys = (state: PadState | null): Set<string> => (state ? new Set([...padKeys(state), ...padCombatKeys(state)]) : new Set());
   const loss = padLossWatch();
   let lost = false;
+  /** A capture eats everything the pad does, including the press it takes, until it is released. */
+  const listen = (state: PadState | null) => {
+    const waiting = capture!;
+    const step = capturePadStep(waiting.baseline ?? state?.pressed ?? new Set(), state?.pressed ?? new Set());
+    waiting.baseline = step.baseline;
+    emitter.rearm(allKeys(state));
+    if (step.button === null) return;
+    capture = null;
+    waiting.onPress(step.button);
+    emitter.rearm(allKeys(state));
+  };
   const tick = (nowMs: number) => {
     if (loss.update((navigator.getGamepads?.() ?? []).filter((p) => p?.connected).length, combat)) lost = true;
-    emitter.update(keysOf(current()), nowMs);
+    const state = current();
+    if (capture) listen(state);
+    else {
+      sent = keysOf(state);
+      emitter.update(sent, nowMs);
+    }
     frameId = requestAnimationFrame(tick);
   };
   frameId = requestAnimationFrame(tick);
-  const onConnected = () => options.onConnect?.();
+  const onConnected = (e: Event) => options.onConnect?.((e as GamepadEvent).gamepad?.mapping !== '');
   window.addEventListener('gamepadconnected', onConnected);
   return {
     take() {
@@ -304,11 +411,15 @@ export function createGamepads(options: { onConnect?(): void } = {}): Gamepads {
     setCombat(next) {
       if (next === combat) return;
       combat = next;
+      if (combat) capture = null;
       lost = false;
       const state = current();
       memory = padMemory(state);
       // What is held now belongs to the mode being left: it fires nothing in this one.
-      emitter.rearm(state ? new Set([...padKeys(state), ...padCombatKeys(state)]) : new Set());
+      emitter.rearm(allKeys(state));
+    },
+    rumble(ms) {
+      padRumble(device() as RumblePad | null, ms);
     },
     dispose() {
       cancelAnimationFrame(frameId);

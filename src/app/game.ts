@@ -130,6 +130,7 @@ import { bossPlaque, cardPlaque, introPlaque } from '../adapters/floor-plaque';
 import { hintBand } from '../ui/play-hints-model';
 import { trackLastDevice } from '../adapters/last-device';
 import { wordingKey } from '../ui/device-wording';
+import { padActionName } from '../ui/pad-wording';
 import { bossStackRect, liftHintBand } from '../ui/hud-layout';
 import type { PadStyle } from './gamepad-help-data';
 import { boundTo, fillBindings, inputLabel, primaryOf, type BindAction } from '../adapters/bindings';
@@ -259,7 +260,7 @@ export interface GameOptions {
   /** Touch settings, read live (src/adapters/touch.ts); the on-screen controls exist only while `html.touch` is set. */
   touch?: { autoAim(): boolean; haptics(): boolean };
   /** The controller: in combat it plays, otherwise it acts as keys (adapters/gamepad.ts). */
-  gamepad?: Pick<Gamepads, 'take' | 'setCombat' | 'lost'>;
+  gamepad?: Pick<Gamepads, 'take' | 'setCombat' | 'lost' | 'rumble'>;
   /**
    * The Sima as this player remembers it (app/sima-lore.ts): names, epithets
    * and silhouettes of its bosses. Presentation only; absent, every boss goes
@@ -1880,10 +1881,9 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       juice = applyEvents(juice, events, world.player.pos);
       fxDirector.handleEvents(events, world.player);
       audio?.handleEvents(events);
-      if (isTouchUi() && options.touch?.haptics()) {
-        const pulse = hapticPulse(events);
-        if (pulse !== null) vibrate(pulse);
-      }
+      const pulse = hapticPulse(events);
+      if (pulse !== null && isTouchUi() && options.touch?.haptics()) vibrate(pulse);
+      if (pulse !== null && padInUse) options.gamepad?.rumble(pulse);
       for (const line of eventMessages(events, (id) => shownAs.get(id) ?? world.enemies.find((e) => e.id === id)?.species ?? null, world.player.species)) say(line.text, line.tone);
       for (const event of events) {
         if (event.type === 'playerHurt' || event.type === 'disguiseBroken' || event.type === 'collapseHurt') {
@@ -2191,7 +2191,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       );
     }
     // The bag's slots, the selection and the key that uses it (the controller's RT; none on touch: a tap uses it).
-    bagHud?.update(bag, bagSelected, isTouchUi() ? null : padInUse ? 'RT' : bagKeyLabel(), (id) => t(`consumable.${id}`));
+    bagHud?.update(bag, bagSelected, isTouchUi() ? null : padInUse ? padActionName('item') : bagKeyLabel(), (id) => t(`consumable.${id}`));
     raf = requestAnimationFrame(frame);
   }
 

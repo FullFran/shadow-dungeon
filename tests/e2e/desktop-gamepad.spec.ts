@@ -6,7 +6,7 @@ import { returningPlayer, settle } from './reach';
  * for the pad, and nothing else touches the page once a screen is up. Every screen answers B; A presses the focused
  * button; text fields say they need a keyboard and never trap the pad; losing the pad mid-run opens the run's menu.
  */
-const PAD = { a: 0, b: 1, back: 8, start: 9, up: 12, down: 13 } as const;
+const PAD = { a: 0, b: 1, y: 3, back: 8, start: 9, l3: 10, up: 12, down: 13, right: 15 } as const;
 
 async function plugPad(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -155,4 +155,82 @@ test('a run: Start opens the menu, and losing the pad while it plays opens it to
   await page.waitForTimeout(400);
   await page.evaluate(() => (window as unknown as { __pad: PadHandle }).__pad.unplug());
   await expect(page.locator('.overlay.pause')).toBeVisible();
+});
+
+/** From the Settings window's first row to the Controller section, with the D-pad alone. */
+async function toPadSection(page: Page): Promise<void> {
+  for (let i = 0; i < 6 && !(await focused(page)).startsWith('BUTTON:General'); i++) await press(page, PAD.up);
+  for (let i = 0; i < 8 && !(await focused(page)).startsWith('BUTTON:Mando'); i++) await press(page, PAD.down);
+  await press(page, PAD.right);
+}
+
+const box = (page: Page, action: string, slot: 0 | 1) => page.locator(`[data-row="pad-${action}"] .st-key[data-slot="${slot}"]`);
+const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mazmorra-sombria.settings') ?? '{}').pad);
+
+test('the pad rebinds itself: the captured press does nothing else, Start cancels, reset restores', async ({ page }) => {
+  await open(page, '?screen=settings');
+  await toPadSection(page);
+  for (let i = 0; i < 6 && !(await box(page, 'roll', 0).evaluate((e) => e === document.activeElement)); i++) await press(page, PAD.down);
+  await expect(box(page, 'roll', 0)).toBeFocused();
+  await press(page, PAD.a);
+  await expect(box(page, 'roll', 0)).toHaveClass(/is-listening/);
+  // Down would move the cursor: while a button is awaited it is the button taken.
+  await press(page, PAD.down);
+  await expect(box(page, 'roll', 0)).toHaveText('Cruceta ▼');
+  await expect(box(page, 'roll', 0)).toBeFocused();
+  expect((await stored(page)).bindings.roll).toEqual([PAD.down, null]);
+  expect((await stored(page)).bindings.itemNext).toEqual([PAD.a, null]);
+  // Taking A: its release must not click the box again.
+  await press(page, PAD.a);
+  await press(page, PAD.a);
+  await expect(box(page, 'roll', 0)).toHaveText('A');
+  await expect(page.locator('.st-key.is-listening')).toHaveCount(0);
+  await press(page, PAD.a);
+  await press(page, PAD.start);
+  await expect(page.locator('.st-key.is-listening')).toHaveCount(0);
+  await expect(box(page, 'roll', 0)).toHaveText('A');
+  // B is bindable, so it must not leave the screen while awaited.
+  await press(page, PAD.a);
+  await press(page, PAD.b);
+  await expect(box(page, 'roll', 0)).toHaveText('B');
+  await page.locator('.st-reset').click();
+  await expect(box(page, 'roll', 0)).toHaveText('A');
+});
+
+test('a rebound menu button opens the run menu', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mazmorra-sombria.settings', JSON.stringify({ starterChosen: true, pad: { bindings: { menu: [9, 10], roll: [1, null] } } }));
+  });
+  await open(page, '?screen=run');
+  await expect(page.locator('canvas.game')).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(1500);
+  await press(page, PAD.l3);
+  await expect(page.locator('.overlay.pause')).toBeVisible();
+});
+
+test('two pads: the one being used drives the menus', async ({ page }) => {
+  await open(page, '?screen=settings');
+  await page.evaluate(() => {
+    const first = navigator.getGamepads()[0]!;
+    const idle = { ...first, index: 0, axes: [0, 0, 0, 0], buttons: first.buttons.map(() => ({ pressed: false, value: 0 })) };
+    const used = first as unknown as { index: number };
+    used.index = 1;
+    navigator.getGamepads = () => [idle as unknown as Gamepad, first, null, null];
+  });
+  await press(page, PAD.down);
+  await expect(page.locator('.st-input')).toBeFocused();
+});
+
+test('a click cancels the wait for a button and leaves the window open', async ({ page }) => {
+  await open(page, '?screen=settings');
+  await page.getByRole('tab', { name: 'Mando' }).click();
+  const roll = box(page, 'roll', 0);
+  for (const [x, y] of [[5, 5], [600, 80]] as const) {
+    await roll.click();
+    await expect(roll).toHaveClass(/is-listening/);
+    await expect(page.locator('.st-bind-status')).toContainText('Pulsa un botón del mando');
+    await page.mouse.click(x, y);
+    await expect(roll).toHaveText('A');
+    await expect(page.locator('.st-bind-status')).toHaveText('Sin cambios.');
+  }
 });

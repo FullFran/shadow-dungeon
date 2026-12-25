@@ -5,7 +5,8 @@ import { CREDITS_CONTROLS_ICONS } from '../ui/icons/credits-controls-icons';
 import { attachPager, type Pager } from '../ui/pager';
 import { pixelSvgOf } from '../ui/pixel-icons';
 import { h, mdWindow } from '../ui/window';
-import { GAMEPAD_HELP, buttonName, type HelpContext, type HelpRow, type PadStyle } from './gamepad-help-data';
+import { GAMEPAD_HELP, buttonName, gamepadHelp, type HelpContext, type HelpRow, type PadStyle } from './gamepad-help-data';
+import { initialStyle, rememberPadStyle } from '../adapters/pad-style';
 import { glyphSvg, padSvg } from './gamepad-pad';
 import '../styles/credits-controls.css';
 
@@ -15,46 +16,20 @@ import '../styles/credits-controls.css';
  * toggle that swaps the glyphs, and a legend with the same glyph chips. The table lives in
  * gamepad-help-data.ts (held to adapters/gamepad.ts by tests/app/gamepad-help.test.ts).
  */
-export { GAMEPAD_HELP, buttonName };
+export { GAMEPAD_HELP, buttonName, initialStyle };
 export type { HelpRow, PadStyle };
 
-const STYLE_KEY = 'mazmorra-sombria.padStyle';
 const CONTEXTS: readonly HelpContext[] = ['combat', 'menus'];
 const STYLES: readonly { id: PadStyle; label: string }[] = [
   { id: 'xbox', label: 'Xbox' },
   { id: 'playstation', label: 'PlayStation' },
 ];
 
-/** The layout last chosen, else the one of the connected pad, else Xbox. */
-export function initialStyle(): PadStyle {
-  try {
-    const saved = localStorage.getItem(STYLE_KEY);
-    if (saved === 'xbox' || saved === 'playstation') return saved;
-  } catch {
-    /* storage blocked: fall through */
-  }
-  try {
-    const pads = navigator.getGamepads?.() ?? [];
-    if (pads.some((pad) => pad && /054c|playstation|dualshock|dualsense|wireless controller/i.test(pad.id))) return 'playstation';
-  } catch {
-    /* no Gamepad API */
-  }
-  return 'xbox';
-}
-
-function remember(style: PadStyle): void {
-  try {
-    localStorage.setItem(STYLE_KEY, style);
-  } catch {
-    /* storage blocked: the choice lasts for this window only */
-  }
-}
-
 /** The legend: one row per action with its glyph chips, the same rows the callouts draw. */
 function legend(context: HelpContext, style: PadStyle): HTMLElement {
   const list = h('ul', { className: 'pc-legend', id: 'pc-legend' });
   list.setAttribute('aria-labelledby', 'pc-legend-title');
-  list.append(...GAMEPAD_HELP[context].map((row) => h('li', {}, [h('span', { className: 'pc-keys' }, row.buttons.map((button) => glyphSvg(button, style))), h('span', { className: 'pc-action', textContent: t(`controls.${row.action}`) })])));
+  list.append(...gamepadHelp(context).map((row) => h('li', {}, [h('span', { className: 'pc-keys' }, row.buttons.map((button) => glyphSvg(button, style))), h('span', { className: 'pc-action', textContent: t(`controls.${row.action}`) })])));
   return list;
 }
 
@@ -110,7 +85,7 @@ export function controlsWindow(onBack: () => void): { element: HTMLElement; disp
     const button = h('button', { type: 'button', className: 'pc-style', textContent: label });
     button.addEventListener('click', () => {
       style = id;
-      remember(id);
+      rememberPadStyle(id);
       render();
     });
     return button;

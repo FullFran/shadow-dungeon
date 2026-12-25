@@ -66,4 +66,7 @@ export const KEYBOARD_ONLY_KEY_HINTS: Readonly<Record<string, string>> = {
   'bind.refused.reserved': 'the keyboard rebinding panel refusing a reserved key (issue #62)',
   'bind.refused.fixed': 'the keyboard rebinding panel refusing a key that cannot move (issue #62)',
   'bind.note': 'the note at the top of the keyboard rebinding panel (issue #62)',
+  // The controller rebinding panel waits the same way for every device and names each one's cancel.
+  'pad.listening': 'one wording for every device: Start (pad), Esc (keyboard) and a tap (touch) cancel',
+  'pad.noPad': 'one wording for every device with no controller connected: Esc or a tap cancels',
 };
