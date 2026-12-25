@@ -45,6 +45,46 @@ export function compareVersions(a: string, b: string): number {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '0.18.0',
+    date: '2026-12-25',
+    sections: {
+      new: [
+        {
+          es: 'La Sima del Eclipse ya no sigue siempre el mismo orden: el jefe de las plantas 5, 15, 25... sale al azar entre los guardianes, los jefes intermedios y las sombras de las Sendas, y ninguno se repite hasta que han salido los demás de su grupo.',
+          en: 'The Eclipse Chasm no longer follows the same order: the boss of floors 5, 15, 25... is drawn from the guardians, the mid-bosses and the shadows of the Paths, and none comes back until the rest of its group has come out.',
+          icon: 'star',
+        },
+        {
+          es: 'Grietas de la Sima: tras cada jefe se abren dos y eliges por cuál seguir. Hay seis, y cada una trae algo bueno y algo malo hasta la siguiente elección.',
+          en: 'Rifts of the Chasm: two open after each boss and you choose which one to follow. There are six, and each brings something good and something bad until the next choice.',
+          icon: 'sparkle',
+        },
+        {
+          es: 'Configura el mando en Ajustes: dos botones por cada acción de combate, sticks intercambiables, zona muerta, vibración e iconos de Xbox o PlayStation.',
+          en: 'Set up your controller in Settings: two buttons for every combat action, swappable sticks, dead zone, vibration and Xbox or PlayStation icons.',
+        },
+      ],
+      improved: [
+        {
+          es: 'Las ayudas, el tutorial y los botones en pantalla muestran los botones que tengas puestos en el mando.',
+          en: 'The help, the tutorial and the on-screen buttons show the buttons you have set on your controller.',
+        },
+      ],
+      fixed: [
+        {
+          es: 'Con varios mandos conectados, el juego hace caso al que estás usando. Los gatillos y los sticks responden mejor.',
+          en: 'With several controllers connected, the game follows the one you are using. Triggers and sticks respond better.',
+        },
+      ],
+      multiplayer: [
+        {
+          es: 'En la Sima, el grupo sigue por la grieta en la que haya más gente; si hay empate, por la del anfitrión. Todos necesitan esta versión para jugar juntos.',
+          en: 'In the Chasm, the party follows the rift most players stand in; if tied, the host\'s. Everyone needs this version to play together.',
+        },
+      ],
+    },
+  },
+  {
     version: '0.17.0',
     date: '2026-12-25',
     sections: {
