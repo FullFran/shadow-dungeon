@@ -3,6 +3,7 @@ import type { WorldState } from '../core/state';
 import { isWall, TILE, tileOf, type TileGrid } from '../core/tiles';
 import type { TilePalette } from '../data/dungeons';
 import { isSeen, minimapMarks, type MinimapMemory } from '../adapters/minimap';
+import type { AltarMark } from '../adapters/altar-view';
 import type { Rect } from '../core/state';
 import { PALETTE, RELIC, TYPE_COLORS } from '../ui/tokens';
 
@@ -19,7 +20,7 @@ export const MAP_KINDS = ['unknown', 'fog', 'rock', 'wall', 'face', 'floorA', 'f
 export type MapKind = (typeof MAP_KINDS)[number];
 
 /** Markers drawn over the tiles as pixel icons, and listed in the legend. */
-export const MARKER_KINDS = ['player', 'partner', 'stairs', 'item', 'enemy', 'event', 'gate'] as const;
+export const MARKER_KINDS = ['player', 'partner', 'stairs', 'item', 'enemy', 'event', 'altar', 'gate'] as const;
 export type MarkerKind = (typeof MARKER_KINDS)[number];
 
 export interface MapMarker {
@@ -67,7 +68,7 @@ function arenaGrid(world: WorldState): TileGrid {
   return { cols, rows, tiles };
 }
 
-export function buildPauseMap(world: WorldState, memory: MinimapMemory | null, view: Rect): PauseMapModel {
+export function buildPauseMap(world: WorldState, memory: MinimapMemory | null, view: Rect, altar?: AltarMark | null): PauseMapModel {
   const generated = world.arena.tiles;
   const grid = generated ?? arenaGrid(world);
   // A fixed arena is seen whole; a generated floor only where the player has been.
@@ -105,10 +106,11 @@ export function buildPauseMap(world: WorldState, memory: MinimapMemory | null, v
 
   const markers: MapMarker[] = [];
   if (generated && memory) {
-    const marks = minimapMarks(world, memory, view);
+    const marks = minimapMarks(world, memory, view, altar);
     if (marks.stairs) markers.push({ kind: 'stairs', x: marks.stairs.x + 0.5, y: marks.stairs.y + 0.5 });
     for (const b of marks.berries) markers.push({ kind: 'item', x: b.x + 0.5, y: b.y + 0.5 });
     if (marks.event) markers.push({ kind: 'event', x: marks.event.tile.x + 0.5, y: marks.event.tile.y + 0.5 });
+    if (marks.altar) markers.push({ kind: 'altar', x: marks.altar.tile.x + 0.5, y: marks.altar.tile.y + 0.5 });
     for (const d of marks.gate?.doors ?? []) markers.push({ kind: 'gate', x: d.x + 0.5, y: d.y + 0.5 });
     for (const e of marks.enemies) markers.push({ kind: 'enemy', x: e.x, y: e.y });
   } else {

@@ -37,7 +37,7 @@ Full design: `gh issue view 63 --comments`. Where this document and the issue di
 
 - [x] T1 (S1, S2, S3, S8) Data, fold into `playerMove` with its cache key, eligibility, seeded offer, the four mechanic hooks. Route: delegated writer (long-session backstop).
 - [x] T2 (S4, S5, S6, S7, S8) Altar roll and placement, pick, co-op, resume, bonfire, restart. Route: same writer as T1.
-- [ ] T3 (S9) UI, input, i18n, art, browser check.
+- [x] T3 (S9) UI, input, i18n, art, browser check.
 - [ ] T4 (S10) Bot, tank audit, balance before/after, GDD.
 
 ## Parity checklist
@@ -56,3 +56,4 @@ Full design: `gh issue view 63 --comments`. Where this document and the issue di
 - L2 2026-12-25, change to the issue's design: it asked for a new floor event kind owned by the host. A floor holds one event only, so altars at 3 to 4 per run would displace vaults and merchants, and the host's `done` would close the altar for the other players. Hence S5 and S6.
 - L3 2026-12-25, T1 and T2 done by one writer (RED seen, then 6689 tests, typecheck and prove green); diff read by the parent. Decisions: the altar is derived from the run, never stored; "used" is the floor each held boon remembers; a bonfire return keeps later boons; a boon's hits neither take nor spend next-hit buffs nor heal through Shell Bell; phantom riposte once per roll; detonation only on kills by moves and direct hits. Altars per run: Crypt 2.95 (its plain generated floors are the ceiling), Forest 3.31, Caves 3.39, Swamp 3.35, challenges and Senda roads 2.21, Sima 6.71 in 20 floors, Camino Hundido 0. For T4: echo leaves one zone per enemy hit on multi-hit or piercing heavies.
 - L4 2026-12-25, T3 goes inline (route correction: one interface behaviour, same files the parent has just read).
+- L5 2026-12-25, T3 done: 6696 tests, typecheck and build green. Played in a browser at 1280x720 (keyboard) and 844x390 (touch): altar, window, pick, HUD chip, Esc menu, map, end screen. Not checked by hand: a real gamepad and a real co-op session. Player-facing name: "favores" / "boons". Dev only: `?nearAltar=1`.

@@ -23,6 +23,10 @@ import { addTime } from '../core/endless';
 import { addItem } from '../core/items';
 import type { PactEffect, SimaEvents } from '../data/sima';
 import { announcedOnEntry, simaNews } from '../adapters/sima-events-view';
+import { boonOptions } from './altar-model';
+import { altarOffer, floorAltar, nearAltar, pickBoon } from '../core/altar';
+import { altarUsed, type HeldBoon } from '../core/boons';
+import type { AltarMark } from '../adapters/altar-view';
 import { openSimaChoice, type SimaChoiceOption } from './sima-choice';
 import type { ItemId } from '../data/items';
 import { MOVES, type MoveId } from '../data/moves';
@@ -152,6 +156,8 @@ export interface RunSummary {
   seed: number;
   level: number;
   items: readonly ItemId[];
+  /** The altar boons held at the end (absent: none). */
+  boons?: readonly HeldBoon[];
   /** Pokémonedas this peer earned (each peer of a shared run earns for itself). */
   coins: CoinBreakdown;
   /** Endless dungeon: the clock left when the run ended (the score's tie-break). */
@@ -451,6 +457,9 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
   // Development server only: `?nearEvent=1` starts a Sima floor beside its event (screenshots of the shrine, the nest...).
   const devNearEvent = import.meta.env.DEV && new URLSearchParams(window.location.search).get('nearEvent') === '1';
   if (devNearEvent && world.simaEvent) world = { ...world, player: { ...world.player, pos: { x: world.simaEvent.pos.x, y: world.simaEvent.pos.y + 34 } } };
+  // Development server only: `?nearAltar=1` starts beside the floor's altar of boons, if it has one.
+  const devAltar = import.meta.env.DEV && new URLSearchParams(window.location.search).get('nearAltar') === '1' ? floorAltar(run, worldDifficulty(world)) : null;
+  if (devAltar) world = { ...world, player: { ...world.player, pos: { x: devAltar.pos.x, y: devAltar.pos.y + 44 } } };
   // Development server only: `?onStairs=1` starts a generated floor on its stairs (screenshots of the leave prompt).
   const devStairs = import.meta.env.DEV && new URLSearchParams(window.location.search).get('onStairs') === '1' ? world.arena.stairs : undefined;
   if (devStairs) world = { ...world, player: { ...world.player, pos: { x: devStairs.x + devStairs.width / 2, y: devStairs.y + devStairs.height / 2 } } };
@@ -613,6 +622,8 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
   let choicePick: ((index: number) => void) | null = null;
   /** The player walked away from (or used) the shrine or merchant: it opens again only after leaving its reach. */
   let choiceDismissed = false;
+  /** The altar's window was already offered on this approach (walk away to be asked again). */
+  let altarAsked = false;
   /**
    * Leaving the floor (core/gather.ts): this player confirmed on the stairs (or a cleared room's exit) and stands there,
    * was already asked (again only after walking off), the prompt is the open choice; its last input (real ms), and how
@@ -826,6 +837,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     if (rare) say(t(`floor.rare.${rare}`), 'info');
     // A Sima floor event makes itself known (not the monster house or the ambush: those are surprises).
     if (world.simaEvent && announcedOnEntry(world.simaEvent.kind)) say(t(`sima.log.${world.simaEvent.kind}.here`), 'warn');
+    if (altarMark()?.used === false) say(t('altar.log.here'), 'info');
     // The Eco del Eclipse copies a player of the party (core/eclipse-echo.ts `echoMimic`): the same pick on every peer (the host's roster).
     const party = net ? net.session.roster().map((r) => ({ id: r.id, species: r.species })) : [{ id: world.localId, species: world.player.species }];
     // Behind the fog the Eco waits outside the world (core/fog-wall.ts): it already wears the copy it will cross with.
@@ -1175,6 +1187,38 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     else openMerchant(events);
   }
 
+  /** The floor's altar of boons for this player: none in a shrine trial or on a test arena. */
+  function altarMark(): AltarMark | null {
+    if (trial || options.testSpawns || !world.arena.tiles) return null;
+    const altar = floorAltar(run, worldDifficulty(world));
+    return altar && { pos: altar.pos, used: altarUsed(world.player, run.floor) };
+  }
+
+  /** Each step: opens the altar's window on reaching it, once per approach. Each player of a shared run picks its own; nothing travels. */
+  function watchAltar(): void {
+    if (closeChoice || closePick || closeMenu || closeCinematic || ended) return;
+    if (!altarMark() || !nearAltar(run, world)) {
+      altarAsked = false;
+      return;
+    }
+    if (altarAsked) return;
+    altarAsked = true;
+    const cards = altarOffer(run, world);
+    const { floor } = run;
+    // It opens under a player who may be mid-fight: a press meant for an enemy must not pick a card unseen.
+    pickGuard.arm(performance.now());
+    showChoice(t('altar.title'), t(wordingKey('altar.hint', hintDevice())), boonOptions(cards, world.player.loadout), (index) => {
+      if (!pickGuard.accept(performance.now())) return;
+      const card = cards[index];
+      if (card && run.floor === floor) {
+        world = pickBoon(run, world, index);
+        audio?.play('levelUp');
+        say(t('altar.log.taken').replace('{name}', t(`species.${world.player.species}`)).replace('{boon}', t(`boon.${card.id}`)), 'item');
+      }
+      hideChoice();
+    });
+  }
+
   /** A boss down and the run goes on: its item pick, once (each peer its own offer, like a vault's). Shrine trials hold no items. */
   function watchBossPick(): void {
     if (trial || !bossPickDue(run, world, bossPicks)) return;
@@ -1414,8 +1458,8 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       },
       heldItems(world.player.items),
       {
-        info: { species: world.player.species, dungeon: run.dungeon, floor: run.floor, difficulty, elapsedMs: realMs, coins: Math.max(0, coinsInHand()), loadout: world.player.loadout, xp: world.player.xp, passive: passiveStatus(world.player), coop: Boolean(net) },
-        map: { model: cropPauseMap(buildPauseMap(world, minimap, view)), palette: pausePalette() },
+        info: { species: world.player.species, dungeon: run.dungeon, floor: run.floor, difficulty, elapsedMs: realMs, coins: Math.max(0, coinsInHand()), loadout: world.player.loadout, xp: world.player.xp, passive: passiveStatus(world.player), ...(world.player.boons ? { boons: world.player.boons } : {}), coop: Boolean(net) },
+        map: { model: cropPauseMap(buildPauseMap(world, minimap, view, altarMark())), palette: pausePalette() },
       },
     );
   }
@@ -1642,6 +1686,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
         seed: run.seed,
         level: world.player.level,
         items: world.player.items,
+        ...(world.player.boons ? { boons: world.player.boons } : {}),
         coins,
         difficulty,
         ...(run.clockMs !== undefined ? { clockMs: run.clockMs } : {}),
@@ -1884,6 +1929,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
           hideChoice();
         }
         watchSimaEvent();
+        watchAltar();
         watchBossPick();
         watchLeave();
         watchBonfire();
@@ -2072,6 +2118,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       waiting: wiped && net?.role === 'guest' ? t('bonfire.waitHost') : waiting > 0 ? t('leave.waiting').replace('{n}', String(waiting)) : null,
       bonfire: bonfire && bonfire.run.floor === run.floor ? bonfireSpot(run, world) : null,
       memory: memory ? memory.pos : null,
+      altar: altarMark(),
       shownAs,
       silhouettes,
       // Under low lucidity, shapes that are not there (presentation only: the world never sees them).

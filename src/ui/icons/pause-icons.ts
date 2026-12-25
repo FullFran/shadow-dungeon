@@ -70,6 +70,14 @@ const event = (): PixelIcon => {
   return g.icon({ g: '#ffbf5e', k: '#140c11', w: '#fff1c2' });
 };
 
+/** The altar of boons: a jade flame over a stone bowl. */
+const altar = (): PixelIcon => {
+  const g = new Grid().rect(7, 1, 2, 2, 'w').rect(6, 3, 4, 2, 'j').rect(5, 5, 6, 3, 'j').rect(7, 5, 2, 2, 'w');
+  g.rect(3, 9, 10, 2, 's').rect(6, 11, 4, 2, 'd').rect(4, 13, 8, 1, 's');
+  g.outline();
+  return g.icon({ j: '#5fe0b0', w: '#eafff6', s: '#8ea09e', d: '#566568' });
+};
+
 /** The markers drawn over the pause map and listed in its legend. */
 export const MAP_ICONS: Record<MarkerKind, PixelIcon> = {
   player: gem('#ff8a3d', '#ffbf5e', '#fff1c2'),
@@ -78,6 +86,7 @@ export const MAP_ICONS: Record<MarkerKind, PixelIcon> = {
   item: berry(),
   enemy: foe(),
   event: event(),
+  altar: altar(),
   gate: PIXEL_ICONS.lock,
 };
 

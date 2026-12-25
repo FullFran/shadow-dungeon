@@ -71,6 +71,8 @@ export interface EndInput {
   townOpen: boolean;
   /** The held items as "Name ×2" in pick order. */
   heldNames: string[];
+  /** The altar boons held, in pick order. */
+  boonNames?: string[];
   /** The Sima's score: this run's entry, its rank on the board (null: not in the top) and the board. */
   score?: { entry: ScoreEntry; rank: number | null; board: readonly ScoreEntry[] };
   /** A challenge clear's materials line. */
@@ -93,6 +95,7 @@ export function endModel(input: EndInput, tr: (key: string) => string): EndView 
     { label: tr('screen.level'), value: String(summary.level), icon: 'level' },
     { label: tr('screen.seed'), value: String(summary.seed), icon: 'seed' },
     { label: tr('screen.items'), value: input.heldNames.length === 0 ? tr('screen.noItems') : input.heldNames.join(', '), icon: 'bag', wide: true },
+    ...(input.boonNames?.length ? [{ label: tr('screen.boons'), value: input.boonNames.join(', '), icon: 'bag' as const, wide: true }] : []),
     ...(party ? [{ label: tr('screen.party'), value: party.join(', '), icon: 'party' as const, wide: true }] : []),
   ];
   const cards: EndCard[] = [{ id: 'summary', title: tr('screen.summary'), lines: summaryLines }];
@@ -132,6 +135,7 @@ export const END_KEYS = [
   'screen.seed',
   'screen.items',
   'screen.noItems',
+  'screen.boons',
   'screen.party',
   'screen.materials',
   'screen.retry',

@@ -1,3 +1,4 @@
+import { ALTAR_COLOR, type AltarMark } from './altar-view';
 import { EVENT_COLORS } from './sima-events-view';
 import { fogRadiusTiles } from '../core/fog';
 import type { TileRect } from '../core/dungeon';
@@ -71,6 +72,8 @@ export interface MinimapMarks {
   berries: TilePoint[];
   /** The Sima's floor event, once its tile has been seen (not the hunter: it has no place). */
   event?: { tile: TilePoint; color: string; done: boolean } | null;
+  /** The altar of boons, once its tile has been seen. */
+  altar?: { tile: TilePoint; used: boolean } | null;
   /** The floor's gate while it holds (core/gates.ts): its marked enemy (always shown, wherever it is), the locked doorways seen so far. */
   gate?: { target: Vec2 | null; doors: TilePoint[] };
 }
@@ -94,7 +97,14 @@ function eventMark(state: WorldState, memory: MinimapMemory): MinimapMarks['even
   return isSeen(memory, tile.x, tile.y) ? { tile, color: EVENT_COLORS[event.kind], done: event.done } : null;
 }
 
-export function minimapMarks(state: WorldState, memory: MinimapMemory, view: Rect): MinimapMarks {
+function altarMark(altar: AltarMark | null | undefined, memory: MinimapMemory): MinimapMarks['altar'] {
+  if (!altar) return null;
+  const tile = tileOf(altar.pos);
+  return isSeen(memory, tile.x, tile.y) ? { tile, used: altar.used } : null;
+}
+
+/** `altar`: the floor's altar of boons, which the world does not hold (core/altar.ts). */
+export function minimapMarks(state: WorldState, memory: MinimapMemory, view: Rect, altar?: AltarMark | null): MinimapMarks {
   const stairsRect = state.arena.stairs;
   const stairs = stairsRect ? tileOf({ x: stairsRect.x + 1, y: stairsRect.y + 1 }) : null;
   return {
@@ -106,6 +116,7 @@ export function minimapMarks(state: WorldState, memory: MinimapMemory, view: Rec
       .map((e) => ({ x: e.pos.x / TILE, y: e.pos.y / TILE })),
     berries: state.berries.map((b) => tileOf(b.pos)).filter((t) => isSeen(memory, t.x, t.y)),
     event: eventMark(state, memory),
+    altar: altarMark(altar, memory),
     ...(gateMark(state, memory) ? { gate: gateMark(state, memory)! } : {}),
   };
 }
@@ -141,6 +152,7 @@ export function drawMinimap(
   screen: Pick<Rect, 'width'> = view,
   opened?: { doors: readonly number[]; ageMs: number },
   tilePx: number = MINIMAP.tilePx,
+  altar?: AltarMark | null,
 ): void {
   const grid = state.arena.tiles;
   if (!grid) return;
@@ -163,7 +175,7 @@ export function drawMinimap(
       ctx.fillRect(at(x0, x), at(y0, y), at(x0, x + 1) - at(x0, x), at(y0, y + 1) - at(y0, y));
     }
   }
-  const marks = minimapMarks(state, memory, view);
+  const marks = minimapMarks(state, memory, view, altar);
   if (marks.stairs) {
     // Shut by the floor's gate: the stairs show in the seal's red.
     ctx.fillStyle = marks.gate ? COLORS.gate : COLORS.stairs;
@@ -189,9 +201,9 @@ export function drawMinimap(
   }
   ctx.fillStyle = COLORS.berry;
   for (const b of marks.berries) ctx.fillRect(x0 + b.x * px, y0 + b.y * px, px, px);
-  if (marks.event) {
-    // A small diamond in the event's colour, dim once it is over.
-    const { tile, color, done } = marks.event;
+  // A small diamond in the event's colour, and one for the altar of boons; dim once it is over.
+  const diamonds = [...(marks.event ? [marks.event] : []), ...(marks.altar ? [{ tile: marks.altar.tile, color: ALTAR_COLOR, done: marks.altar.used }] : [])];
+  for (const { tile, color, done } of diamonds) {
     const cx = x0 + tile.x * px + px / 2;
     const cy = y0 + tile.y * px + px / 2;
     ctx.globalAlpha = done ? 0.4 : 1;

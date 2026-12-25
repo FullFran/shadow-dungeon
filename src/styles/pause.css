@@ -82,6 +82,7 @@
 .pz-item.rarity-common { color: var(--md-rarity-common); }
 .pz-item.rarity-uncommon { color: var(--md-rarity-uncommon); }
 .pz-item.rarity-rare { color: var(--md-rarity-rare); }
+.pz-item.is-boon { color: #5fe0b0; }
 .pz-item:hover, .pz-item:focus-visible { border-color: var(--md-border); }
 .pz-item:focus-visible { outline: 2px solid var(--md-cursor); outline-offset: 1px; }
 .pz-detail { margin: 0; min-height: 2.6em; font-family: var(--md-text-font); font-size: 14px; line-height: 1.3; color: var(--md-text-dim); }

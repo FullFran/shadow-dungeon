@@ -1,3 +1,5 @@
+import type { HeldBoon } from '../core/boons';
+import { heldBoons } from './altar-model';
 import type { HeldItem } from '../adapters/hud';
 import { MAX_LEVEL, levelProgress } from '../core/progression';
 import { dungeonById } from '../data/dungeons';
@@ -113,6 +115,8 @@ export interface PauseRunInfo {
   xp: number;
   /** The partner's passive and its state now (`passiveStatus`): hidden in combat, read here. */
   passive: { text: string; ready: boolean };
+  /** The altar boons held (absent: none). */
+  boons?: readonly HeldBoon[];
   /** A shared run: it keeps going for the partners while this menu is open. */
   coop: boolean;
 }
@@ -133,6 +137,8 @@ export interface PauseSummary {
   coins: number;
   moves: PauseMove[];
   items: HeldItem[];
+  /** The altar boons held, in pick order (altar-model.ts `heldBoons`). */
+  boons: { name: string; description: string }[];
   coop: boolean;
   level: number;
   /** How far into the level (0..1) and its words: "62 %", or "Máximo" at the cap. */
@@ -165,6 +171,7 @@ export function pauseSummary(info: PauseRunInfo, held: readonly HeldItem[], tr: 
       return { slot, id, name: id ? tr(`move.${id}`) : tr('pause.moveEmpty') };
     }),
     items: [...held],
+    boons: heldBoons(info.boons),
     coop: info.coop,
     level,
     xpFill: fill,

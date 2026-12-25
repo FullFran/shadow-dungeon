@@ -131,21 +131,26 @@ export function pauseView(options: PauseViewOptions): PauseView {
   xpFill.style.width = `${Math.round(summary.xpFill * 100)}%`;
   const xpBar = h('span', { className: 'pz-xp' }, [xpFill]);
   xpBar.setAttribute('aria-hidden', 'true');
-  const detail = h('p', { className: 'pz-detail', textContent: summary.items[0]?.description ?? '' });
+  const detail = h('p', { className: 'pz-detail', textContent: (summary.items[0] ?? summary.boons[0])?.description ?? '' });
   detail.setAttribute('aria-live', 'polite');
-  const itemChips = summary.items.map((item) => {
-    const chip = h('button', { type: 'button', className: `pz-item rarity-${ITEMS[item.id].rarity}`, textContent: `${item.name}${item.count > 1 ? ` ×${item.count}` : ''}` });
-    chip.title = item.description;
-    const show = () => (detail.textContent = item.description);
+  const describedChip = (className: string, text: string, description: string) => {
+    const chip = h('button', { type: 'button', className: `pz-item ${className}`, textContent: text });
+    chip.title = description;
+    const show = () => (detail.textContent = description);
     chip.addEventListener('focus', show);
     chip.addEventListener('mouseenter', show);
     return chip;
-  });
+  };
+  // The altar boons share the list with the items: same chips, same description line.
+  const itemChips = [
+    ...summary.items.map((item) => describedChip(`rarity-${ITEMS[item.id].rarity}`, `${item.name}${item.count > 1 ? ` ×${item.count}` : ''}`, item.description)),
+    ...summary.boons.map((boon) => describedChip('is-boon', boon.name, boon.description)),
+  ];
   const chipBox = h('div', { className: 'pz-chips' }, itemChips);
   // Phones: the chips that do not fit become pages (src/ui/pager.ts; idle on desktop), their buttons under the chips.
   const chipPages = attachPager(chipBox);
   const items =
-    summary.items.length === 0
+    itemChips.length === 0
       ? h('p', { className: 'pz-none' }, [pixelIconSvg('seal', 'px-icon'), h('span', { textContent: t('pause.itemsEmpty') })])
       : h('div', { className: 'pz-items-body' }, [chipBox, chipPages.nav, detail]);
   const mapPanel = floorPlan(options.map ?? null, summary.floorLine);
@@ -174,7 +179,7 @@ export function pauseView(options: PauseViewOptions): PauseView {
     h('section', { className: 'pz-section' }, [h('h4', { className: 'pz-section-title', textContent: t('pause.moves') }), h('ul', { className: 'pz-moves' }, moveTiles)]),
     summary.coop ? h('p', { className: 'pz-coop', textContent: t('pause.coop') }) : null,
     ]),
-    h('section', { className: 'pz-section pz-items' }, [h('h4', { className: 'pz-section-title', textContent: t('pause.items') }), items]),
+    h('section', { className: 'pz-section pz-items' }, [h('h4', { className: 'pz-section-title', textContent: t(summary.boons.length > 0 ? 'pause.itemsAndBoons' : 'pause.items') }), items]),
   ]);
   card.setAttribute('aria-label', t('pause.summary'));
 

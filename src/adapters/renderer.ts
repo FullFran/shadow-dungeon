@@ -42,6 +42,7 @@ import { floodLevel } from '../core/flood';
 import { danmakuSinking, drawCardFight, drawDanmaku } from './danmaku-vfx';
 import { cardGuard, fightOf, inTurn } from '../core/cards';
 import { cardInfo } from '../data/cards';
+import { drawBoonAltar, type AltarMark } from './altar-view';
 import { drawMinimap, type MinimapMemory } from './minimap';
 import { drawFlashToast, slotCount } from './hud';
 import type { BossNotice } from '../ui/boss-notice';
@@ -153,6 +154,8 @@ export interface RenderFrame {
   bonfire?: Vec2 | null;
   /** A Senda's memory fragment lying on this floor (docs/story-quests.md), where it lies. */
   memory?: Vec2 | null;
+  /** The floor's altar of boons (core/altar.ts); absent on a floor without one. */
+  altar?: AltarMark | null;
   /** Co-op, fainted: the teammate the camera follows ("Mirando a Ana"). */
   spectating?: string | null;
   /** Under `spectating`: whether a teammate can still revive the fainted player on this floor. */
@@ -1813,6 +1816,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
     if (frame.exit) exitGate(frame.exit, frame.exitOpen, timeMs);
     if (frame.bonfire) bonfireProp(frame.bonfire, timeMs);
     if (frame.memory) memoryProp(frame.memory, timeMs);
+    if (frame.altar) drawBoonAltar(ctx, frame.altar, timeMs);
     // Inundación: the rising water lies over the floor, under everyone.
     if (current.flood) floodVeil(ctx, view, floodLevel(current.flood), timeMs);
     for (const pool of current.pools ?? []) drawPool(ctx, pool, timeMs);
@@ -1991,7 +1995,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
     ctx.setTransform(hudScale, 0, 0, hudScale, 0, 0);
     drawCombatPanels(ctx, current, hud, { nowMs: timeMs, state: combatHud, device: frame.device ?? (frame.touchUi ? 'touch' : 'keyboard'), pad: frame.padStyle ?? 'xbox', portrait, ...(frame.names ? { names: frame.names } : {}), ...(frame.shownAs ? { shownAs: frame.shownAs } : {}), touch: frame.touchUi ?? false, scale: hudScale, floor: frame.floor, ...(frame.coins !== undefined ? { coins: frame.coins } : {}), cardResult: frame.cardResult ?? null, cardTip: frame.cardTip ?? null });
     drawFlashToast(ctx, current, juice, hud, { touch: frame.touchUi ?? false });
-    if (frame.minimap) drawMinimap(ctx, current, frame.minimap, view, timeMs, hud, openedNotice ? { doors: openedNotice.doors, ageMs: timeMs - openedNotice.atMs } : undefined, minimapTilePx(frame.touchUi ?? false, current.arena.tiles?.cols, current.arena.tiles?.rows));
+    if (frame.minimap) drawMinimap(ctx, current, frame.minimap, view, timeMs, hud, openedNotice ? { doors: openedNotice.doors, ageMs: timeMs - openedNotice.atMs } : undefined, minimapTilePx(frame.touchUi ?? false, current.arena.tiles?.cols, current.arena.tiles?.rows), frame.altar);
     // The message log is the bottom-left corner's (the boss block is clear of it); it dims while a fight is on.
     if (frame.log) drawMessageLog(ctx, frame.log, timeMs, hud.height, combatHud.combat);
     if (frame.card) drawFloorCard(ctx, frame.card, timeMs, hud.width, hud.height);

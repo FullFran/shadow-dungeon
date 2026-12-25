@@ -13,6 +13,7 @@ import { beatenBosses, gauntletReward, readShrine, saveTrial, trialBest, type Tr
 import type { GauntletId } from '../data/shrine';
 import { requestName, shrineResultScreen, shrineWindow, type ShrineView, type TrialRequest } from './shrine';
 import { loadoutBack, loadoutSpecies, loadoutStart, roomTrialOf, shrineFight, trialRequestOf, viewOf, type ShrineStep } from './shrine-route';
+import { heldBoons } from './altar-model';
 import { simaEventLines } from './sima-summary';
 import type { ItemId } from '../data/items';
 import type { MusicContext } from '../data/music';
@@ -2174,7 +2175,7 @@ function resultScreen(root: HTMLElement, result: GameResult, summary: RunSummary
   // Retrying the Sima goes back to its entry card (pick the mode again).
   const retry = () => (dungeonById(summary.dungeon).endless ? enterDungeon(root, summary.dungeon, back) : void play(root, undefined, summary.dungeon));
   const held = heldItems(summary.items as ItemId[]);
-  const view = endModel({ result, summary, online, balance, party, playerSpecies: settings.species, townOpen: townIsOpen(), heldNames: held.map((i) => `${i.name}${i.count > 1 ? ` ×${i.count}` : ''}`), ...(score ? { score } : {}), materials }, t);
+  const view = endModel({ result, summary, online, balance, party, playerSpecies: settings.species, townOpen: townIsOpen(), heldNames: held.map((i) => `${i.name}${i.count > 1 ? ` ×${i.count}` : ''}`), boonNames: heldBoons(summary.boons).map((b) => b.name), ...(score ? { score } : {}), materials }, t);
   // A dialog over the run's last frame, not over the title's backdrop (ui/scene.ts).
   show(root, [endVeil(endScreen({ view, sheets: sheetsReady(), onAction: (id) => (id === 'retry' ? retry() : back()) }))], false, result === 'eclipse' ? 'victory' : result, true);
 }
@@ -2360,7 +2361,7 @@ function devScreen(root: HTMLElement): boolean {
   if (!import.meta.env.DEV) return false;
   const screen = new URLSearchParams(window.location.search).get('screen');
   const coins = { floors: 36, enemies: 41, escapes: 12, guardian: 50, time: 18, subtotal: 157, share: 1, multiplier: 1, total: 157 };
-  const summary: RunSummary = { dungeon: devDungeon(), floor: 4, seed: runSeed(), level: 6, items: ['leftovers', 'scope-lens', 'leftovers', 'focus-sash'], coins, difficulty: settings.difficulty };
+  const summary: RunSummary = { dungeon: devDungeon(), floor: 4, seed: runSeed(), level: 6, items: ['leftovers', 'scope-lens', 'leftovers', 'focus-sash'], boons: [{ id: 'embers', slot: 'fast', floor: 1 }, { id: 'detonation', floor: 2 }], coins, difficulty: settings.difficulty };
   const screens: Record<string, () => void> = {
     loadout: () => loadout(root),
     dungeons: () => chooseDungeon(root, () => titleScreen(root)),

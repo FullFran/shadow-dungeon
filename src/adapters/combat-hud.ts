@@ -297,7 +297,7 @@ function statusWindow(ctx: Ctx, state: WorldState, screen: HudSize, view: Combat
   const { player } = state;
   const ui = uiOf(view);
   const m = HUD_METRICS[hudVariant(screen)];
-  const chipText = itemsChip(player.items.length, view.touch);
+  const chipText = itemsChip(player.items.length, view.touch, player.boons?.length);
   const { x, y, width, height } = statusRect(screen, view.touch);
   drawPanel(ctx, x, y, width, height, { alpha: 0.88 });
 
@@ -384,7 +384,7 @@ function partnerFrames(ctx: Ctx, state: WorldState, screen: HudSize, view: Comba
   const variant = hudVariant(screen);
   const m = HUD_METRICS[variant];
   const ui = uiOf(view);
-  const chips = chipsRect(screen, itemsChip(state.player.items.length, view.touch) !== null, view.touch);
+  const chips = chipsRect(screen, itemsChip(state.player.items.length, view.touch, state.player.boons?.length) !== null, view.touch);
   const status = statusRect(screen, view.touch);
   state.remotes.forEach((remote, i) => {
     const w = m.partnerWidth;

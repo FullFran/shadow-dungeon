@@ -64,11 +64,14 @@ export const coinsLabel = (coins: number): string => t('hud.coins').replace('{co
 /**
  * The held-items line of the status window: just the count ("Objetos
  * equipados ×12 · Esc"); the items themselves are listed in the Esc menu.
- * Touch has no Esc key (the menu button opens it). Null without items.
+ * Touch has no Esc key (the menu button opens it). The altar boons held join
+ * it ("Objetos ×3 · Favores ×2 · Esc"). Null with neither.
  */
-export function itemsChip(count: number, touch: boolean): string | null {
-  if (count <= 0) return null;
-  return `${t('pause.items')} ×${count}${touch ? '' : ' · Esc'}`;
+export function itemsChip(count: number, touch: boolean, boons = 0): string | null {
+  const parts: string[] = [];
+  if (count > 0) parts.push(`${t(boons > 0 ? 'screen.items' : 'pause.items')} ×${count}`);
+  if (boons > 0) parts.push(`${t('screen.boons')} ×${boons}`);
+  return parts.length === 0 ? null : [...parts, ...(touch ? [] : ['Esc'])].join(' · ');
 }
 
 /**
