@@ -5,6 +5,8 @@ import { ROOMS } from '../data/rooms';
 import type { ItemId } from '../data/items';
 import type { MoveId } from '../data/moves';
 import type { SpeciesId } from '../data/species';
+import { altarOffer, floorAltar, nearAltar, pickBoon } from '../core/altar';
+import { worldDifficulty } from '../core/difficulty';
 import { addItem } from '../core/items';
 import { armSprout, disarmSprout, useConsumable } from '../core/consumables';
 import { spendFromBag, type Bag, type BagSlot } from '../core/consumable-stock';
@@ -39,6 +41,8 @@ export interface FloorResult extends FloorMetrics {
   outcome: FloorOutcome;
   /** Held items on leaving the floor. */
   items: number;
+  /** Altar boons held on leaving the floor. */
+  boons: number;
 }
 
 export interface RunResult {
@@ -67,6 +71,8 @@ export interface RunOptions {
   moveRanks?: Readonly<Partial<Record<MoveId, number>>>;
   /** Held items the bots start with (the degenerate-build audit, odd/tasks/degenerate-builds.md); absent = none. */
   items?: readonly ItemId[];
+  /** `false`: the bots walk past the altars of boons (the before/after of odd/tasks/altar-boons.md S10: `npm run balance -- --no-altars`). Default: they take the first card. */
+  altars?: boolean;
   /** The consumables the bots pack (odd/tasks/items-bag.md; used by `botBagChoice`, src/sim/bag-policy.ts); absent = none. The proof never packs any. */
   bag?: Bag;
 }
@@ -89,10 +95,12 @@ function gateOf(world: WorldState): Pick<BotContext, 'gate'> {
   return { gate: { marked: marked ? marked.pos : null } };
 }
 
-/** A vault's chest still shut: the bot walks up to it, as a player after its item would. */
-function eventOf(world: WorldState): Pick<BotContext, 'event'> {
+/** A vault's chest still shut, then an altar with a boon left to give: the bot walks up to it, as a player after its prize would. */
+function eventOf(run: RunState, world: WorldState, altars: boolean): Pick<BotContext, 'event'> {
   const event = world.simaEvent;
-  return event?.kind === 'vault' && !event.done ? { event: event.pos } : {};
+  if (event?.kind === 'vault' && !event.done) return { event: event.pos };
+  const altar = altars ? floorAltar(run, worldDifficulty(world)) : null;
+  return altar && altarOffer(run, world).length > 0 ? { event: altar.pos } : {};
 }
 
 function exitOf(run: RunState, world: WorldState): Rect | null {
@@ -137,7 +145,7 @@ function play(s: Scenario, startFloor: number, options: RunOptions, single: bool
   let meta = floorMeta(run);
   let recorder = new FloorRecorder(world);
   let floorStart = world.timeMs;
-  const close = (outcome: FloorOutcome) => floors.push({ ...meta, ...recorder.finish(), outcome, items: world.player.items.length });
+  const close = (outcome: FloorOutcome) => floors.push({ ...meta, ...recorder.finish(), outcome, items: world.player.items.length, boons: world.player.boons?.length ?? 0 });
   /** The floors whose boss paid its pick, and whether this floor's chest or wave room did. */
   const bossPicks = new Set<number>();
   let eventPicked = false;
@@ -146,6 +154,7 @@ function play(s: Scenario, startFloor: number, options: RunOptions, single: bool
     run = picked.run;
     world = picked.world;
   };
+  const altars = options.altars !== false;
   let bag: (BagSlot | null)[] = options.bag ? [...options.bag] : [];
   for (;;) {
     // The bag: a packed sprout stays armed, and the bot uses what its rules pick (a refused use spends nothing).
@@ -159,7 +168,7 @@ function play(s: Scenario, startFloor: number, options: RunOptions, single: bool
       }
     }
     const before = options.inject ? options.inject(world) : world;
-    const input = bot.decide(observe(before), { exit: exitOf(run, before), urgent: run.kind !== 'normal', ...gateOf(before), ...eventOf(before) });
+    const input = bot.decide(observe(before), { exit: exitOf(run, before), urgent: run.kind !== 'normal', ...gateOf(before), ...eventOf(run, before, altars) });
     const after = step(before, input, FIXED_DT_MS);
     for (const e of after.events) if (e.type === 'consumableUsed') bag = spendFromBag(bag, e.item);
     recorder.record(before, after);
@@ -189,6 +198,7 @@ function play(s: Scenario, startFloor: number, options: RunOptions, single: bool
       eventPicked = true;
       takeReward();
     }
+    if (altars && nearAltar(run, world)) world = pickBoon(run, world, 0);
     // A fixed arena in isolation is over once its enemies are down (a mid-boss room then waits for its exit).
     if (single && meta.kind === 'room' && world.enemies.every((e) => !e.alive)) {
       close('cleared');

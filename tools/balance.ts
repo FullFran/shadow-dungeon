@@ -11,6 +11,7 @@
  *   npm run balance -- --quick --slots --species=zorua  another starter with its default loadout
  *   npm run balance -- --quick --slots --build=zorua    a starter with its recommended tutor build (data/tutor.ts)
  *   npm run balance -- --quick --slots --full=zorua --ranks=2  its full-investment build, every move at rank +2
+ *   npm run balance -- --quick --no-altars  the bots ignore the altars of boons (the before of a before/after)
  *
  * Exits 1 when a fairness invariant fails beyond the known violations.
  */
@@ -43,6 +44,7 @@ if (tier) {
   config = { ...config, tiers: [tier] };
 }
 if (args.includes('--slots')) config = { ...config, options: { ...config.options, slots: true } };
+if (args.includes('--no-altars')) config = { ...config, options: { ...config.options, altars: false } };
 const species = flag('species') ?? flag('build') ?? flag('full');
 if (species) {
   if (!isPlayable(species)) throw new Error(`unknown species ${species}`);

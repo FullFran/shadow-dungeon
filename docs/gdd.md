@@ -156,6 +156,34 @@ Por tope se entiende cuántas copias puedes llevar; cada copia suma su efecto. L
 
 **Bayas Aranja.** En las plantas generadas, cada sala menos la de entrada tiene un 35 % de llevar una Baya Aranja en el suelo (un 20 % en Pesadilla, siempre en salas que también la tendrían en los otros niveles) (se decide con la semilla, así que la misma semilla pone las mismas bayas). Pasar por encima cura 20 PS. El minimapa enseña las bayas que has visto. En partida compartida manda el anfitrión: quien la pisa la pide, el anfitrión se la da al primero que la pidió y las instantáneas dicen qué bayas quedan.
 
+### Altares de los favores *(provisional)*
+
+Código: `src/data/boons.ts`, `src/core/altar.ts`, `src/core/boons.ts`; documento: `odd/tasks/altar-boons.md`. Los valores son provisionales.
+
+Algunas plantas tienen un altar de piedra con una llama de jade. Al acercarte eliges uno de tres **favores**: mejoras que cambian cómo se comporta un movimiento y que duran hasta el final de la partida. Es gratis, no se puede volver a tirar y, si te vas de la planta sin usarlo, se pierde.
+
+| Favor | Se aplica a | Efecto |
+|---|---|---|
+| Ascuas | Rápida | El 25 % de los golpes quema |
+| Eco | Fuerte | Deja una zona de daño en el impacto |
+| Chispa en cadena | Rápida | El golpe salta a otro enemigo con el 40 % del daño |
+| Sello | Fuerte | Marca que estalla a los 1,2 s con el 50 % del daño |
+| Esquirlas | Cualquier disparo | Se parte en 2 al impactar, con el 35 % cada uno |
+| Rastreador | Cualquier disparo | Persigue al rival |
+| Réplica | Área | Un anillo a tu alrededor un instante después |
+| Ráfaga | Movimientos de varios golpes | Un golpe más |
+| Desgaste | Cualquiera | El rival hace un 25 % menos de daño durante 3 s |
+| Respuesta fantasma | Esquiva perfecta | Lanza un disparo de tu tipo que persigue |
+| Estela de brasas | Rodar | Deja un breve rastro que quema |
+| Detonación | Tus derrotas | El enemigo estalla y daña a los cercanos |
+| Contrapaso certero | Contrapaso | Salta a otro enemigo con el 50 % del daño |
+
+- **Qué se ofrece.** Solo favores que cambian algo en el movimiento que llevas en ese hueco; como mucho dos por hueco y nunca el mismo dos veces. Un favor no pisa lo que el movimiento ya tiene por su Mejora, y los golpes de un favor no activan otro. Ninguno cura.
+- **Dónde salen.** En plantas normales generadas de todas las mazmorras, los desafíos, las Sendas y la Sima; nunca en salas de jefe, plantas con prisa, pruebas del Santuario ni en el Camino Hundido, ni en la sala del evento de la planta. De media por partida: Cripta 2,95 (sus plantas normales no dan para más), Bosque 3,31, Cuevas 3,39, Pantano 3,35, desafíos y Sendas 2,21, y 6,71 en 20 plantas de la Sima.
+- **Cooperativo.** El altar está en el mismo sitio para todo el grupo y cada jugador elige el suyo.
+- **Volver atrás.** Los favores se conservan al recargar, al volver a la hoguera y al reiniciar la planta, y ningún altar da dos.
+- **Dónde se ven.** El altar sale en el minimapa y en el mapa de la pausa al verlo; los favores, en el contador de objetos, en la pausa con su descripción y en la pantalla final.
+
 ### Consumibles y la bolsa *(provisional)*
 
 Petición de la dueña: «luego hay que añadir gacha de objetos y objetos consumibles y demas que te puedas preparar antes de la mazmorra o los desafios». Diseño: `docs/research/items-and-prep.md`; implementación: `odd/tasks/items-bag.md`. Código: `src/data/consumables.ts`, `src/core/consumable-stock.ts` (reserva, gacha, compra, bolsa) y `src/core/consumables.ts` (efectos en partida), puros.
@@ -1367,7 +1395,7 @@ La dificultad se mide con bots que juegan solos (`src/sim`, `docs/souls-difficul
 - **Bandas.** Las reglas de equidad **fallan** la CI: golpe ≤ 35 % de la vida de referencia, aviso ≥ 280 ms, aviso de zona ≥ 400 ms, ≤ 2 avisos a la vez (3 en Pesadilla), ≤ 1 amenaza fuera de pantalla a la vez y ningún golpe sin aviso. Las que el contenido actual incumple están anotadas con su motivo en `KNOWN_VIOLATIONS` (`src/sim/bands.ts`): salen como aviso, y cualquier otra nueva falla. Las bandas de rendimiento solo **avisan**: el medio gana Fácil ≥ 80 %, un jefe dura 45–150 s para el medio en solitario, el medio pierde por planta ≤ 25/35/50/65 % de la vida (de Fácil a Pesadilla), Pesadilla es más dura que Fácil, y el perfecto gana Pesadilla ≥ 80 % y nunca muere.
 - **Prueba de que puede fallar.** Un test mete un patrón imposible (una ráfaga de zona sin aviso sobre el jugador cada 300 ms): el perfecto muere y la puerta falla.
 - **Uso.** `npm test` corre el subconjunto de CI (todas las mazmorras, Fácil y Pesadilla, tres bots, en solitario, dos semillas; unos 12 s). `npm run balance` corre el barrido completo (5 mazmorras × 4 niveles × 4 bots × grupos de 1 a 4 × 3 semillas, más cada arena aislada; unos 5 min) y escribe `reports/balance/latest.md` (se guarda en el repositorio para comparar) y `latest.json`. Para reequilibrar: informe antes, cambiar los números, informe después, comparar los dos informes y anotar el antes y el después en el documento de la tarea. Al arreglar contenido, borrar su entrada de `KNOWN_VIOLATIONS` para que no vuelva.
-- **Objetos en el arnés.** El bot coge el primer objeto de cada elección: al caer un jefe, en el cofre (va a por él) y al superar una sala de oleadas. No compra al mercader ni acepta pactos.
+- **Objetos en el arnés.** El bot coge el primer objeto de cada elección: al caer un jefe, en el cofre (va a por él) y al superar una sala de oleadas. No compra al mercader ni acepta pactos. También va a los altares y coge el primer favor; con `npm run balance -- --no-altars` pasa de largo (para comparar).
 - **Límites conocidos.** Las arenas aisladas empiezan con el inicial a nivel 1 y sin objetos (más duro que llegar jugando). Los bots solo usan el ataque rápido salvo con `npm run balance -- --slots`, donde el perfecto y el medio también usan la potenciación (ante un jefe o un grupo de 3) y el área (sobre 2 enemigos o un jefe a su alcance); el barrido solo juega con Mimikyu. Conocen el plano de la planta (como el minimapa), no sufren la niebla y en las plantas urgentes van directos a la escalera. Un jefe que muere en segundos o un perfecto que muere pueden deberse al contenido o al bot: el informe lo señala, y hay que mirarlo antes de tocar números.
 - **Builds degeneradas** (`src/sim/tank.ts`, `npx vite-node tools/degenerate-builds.ts`, informe en `reports/balance/degenerate-builds-audit.md`). El *bot tanque* no rueda nunca: va derecho al jefe y usa el mejor movimiento que tenga listo, al nivel esperado, con la build que se prueba (inicial, movimientos al rango +2, objetos). Cada carta de los ocho jefes con cartas en Pesadilla se juega *congelada* (su reloj y la vida del jefe se reponen cada paso), así que solo acaba si el jugador cae; si sigue en pie a los 180 s, la build se cura más rápido de lo que la carta la daña: es inmortal en esa carta. Se cuentan además las cartas *volteadas* (inmortal en una carta que al kit por defecto sin rangos ni objetos lo mata en menos de 60 s), el tiempo con invulnerabilidad de rango, el tiempo con superarmadura y la cura por segundo. Los tests (`tests/sim/degenerate-builds.test.ts`) exigen que los casos que antes eran inmortales caigan en menos de 150 s, que la superarmadura cubra como mucho la mitad del combate y la invulnerabilidad de rango como mucho un 25 %. Topes que salieron de aquí: Campana Concha y Restos un 1 % de la vida por segundo por copia y entre los dos un 2 % (Restos tope 2), el drenaje un 1 % por segundo, la superarmadura descansa lo que dura y guardia × superarmadura nunca bajan de la mitad del golpe.
 

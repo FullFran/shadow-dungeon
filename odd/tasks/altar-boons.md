@@ -38,17 +38,17 @@ Full design: `gh issue view 63 --comments`. Where this document and the issue di
 - [x] T1 (S1, S2, S3, S8) Data, fold into `playerMove` with its cache key, eligibility, seeded offer, the four mechanic hooks. Route: delegated writer (long-session backstop).
 - [x] T2 (S4, S5, S6, S7, S8) Altar roll and placement, pick, co-op, resume, bonfire, restart. Route: same writer as T1.
 - [x] T3 (S9) UI, input, i18n, art, browser check.
-- [ ] T4 (S10) Bot, tank audit, balance before/after, GDD.
+- [ ] T4 (S10) Bot, tank audit, balance before/after, GDD. Done except the owner's decision on `sap` (L6).
 
 ## Parity checklist
 
-- [ ] Every dungeon: iterate `DUNGEONS`, `CHALLENGES`, `SENDA_ROADS`; the Camino Hundido and shrine trials have none.
-- [ ] Every playable species: iterate `PLAYABLE_SPECIES` x slots x `BOONS`; no boon that no starting loadout can be offered.
-- [ ] Solo and co-op (`tests/net/coop-rank-effects.test.ts` covers the boon spawns).
-- [ ] Reload-resume, bonfire, restart floor.
-- [ ] Keyboard, pad, touch.
-- [ ] i18n es/en, GDD §3.
-- [ ] Sim bot, tank audit, prove unchanged.
+- [x] Every dungeon: iterate `DUNGEONS`, `CHALLENGES`, `SENDA_ROADS`; the Camino Hundido and shrine trials have none.
+- [x] Every playable species: iterate `PLAYABLE_SPECIES` x slots x `BOONS`; no boon that no starting loadout can be offered.
+- [ ] Solo and co-op (`tests/net/coop-boons.test.ts`). Missing: phantom-riposte and keen-counter from a guest, and a real two-player session.
+- [x] Reload-resume, bonfire, restart floor.
+- [ ] Keyboard, pad, touch. Keyboard and touch played in a browser; the pad only through the shared window, not by hand.
+- [x] i18n es/en, GDD §3.
+- [x] Sim bot, tank audit, prove unchanged.
 
 ## Log
 
@@ -57,3 +57,5 @@ Full design: `gh issue view 63 --comments`. Where this document and the issue di
 - L3 2026-12-25, T1 and T2 done by one writer (RED seen, then 6689 tests, typecheck and prove green); diff read by the parent. Decisions: the altar is derived from the run, never stored; "used" is the floor each held boon remembers; a bonfire return keeps later boons; a boon's hits neither take nor spend next-hit buffs nor heal through Shell Bell; phantom riposte once per roll; detonation only on kills by moves and direct hits. Altars per run: Crypt 2.95 (its plain generated floors are the ceiling), Forest 3.31, Caves 3.39, Swamp 3.35, challenges and Senda roads 2.21, Sima 6.71 in 20 floors, Camino Hundido 0. For T4: echo leaves one zone per enemy hit on multi-hit or piercing heavies.
 - L4 2026-12-25, T3 goes inline (route correction: one interface behaviour, same files the parent has just read).
 - L5 2026-12-25, T3 done: 6696 tests, typecheck and build green. Played in a browser at 1280x720 (keyboard) and 844x390 (touch): altar, window, pick, HUD chip, Esc menu, map, end screen. Not checked by hand: a real gamepad and a real co-op session. Player-facing name: "favores" / "boons". Dev only: `?nearAltar=1`.
+- L6 2026-12-25, T4 measured on the commit before the altars (35ade67b) and on the branch. Full sweep, 960 runs each: 274 clears before, 277 after; normal/perfect 26 to 31 of 60, normal/average 22 to 17; no Nightmare clears either way. Fairness failures: `unseen-threats eclipse-chasm/normal` in both; new in the branch, `blind-hits crypt-of-the-sword-king/normal` (1 hit, F6 Aegislash). Blind hits overall 135 before, 133 after, and boons touch no enemy timing, so it is probably the different run and not the boons (not proven). CI subset with `--slots`, six seeds: 0 failures in both. No band was widened.
+  Tank audit (rank +2, no items, nine boons at once): 9 of 10 builds stay within one flipped card. `mimikyu-drain` goes from 1 to 3, and `sap` alone does it: heavy 3, area 2, fast 1. Softer heavy values: 20 % still 3; 15 %, 10 %, or 25 % for 1.5 s give 1; area at 15 %, or 25 % for 1.5 s, still 2. Fast only keeps 25 % and passes. PENDING, the owner decides; recommended: `sap` on the fast slot only.

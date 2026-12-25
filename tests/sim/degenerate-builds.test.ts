@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { HeldBoon } from '../../src/core/boons';
 import type { ItemId } from '../../src/data/items';
 import type { MoveId } from '../../src/data/moves';
 import type { SpeciesId } from '../../src/data/species';
@@ -98,4 +99,20 @@ describe('degenerate builds: no ranked build out-heals a lethal card bare', () =
       expect(auditBuild(build(id)).flipped).toBeLessThanOrEqual(1);
     }, 120_000);
   }
+
+  // Altar boons (odd/tasks/altar-boons.md S10): far more of them than a main run gives, on the audit's best drain build.
+  // Without `sap` on purpose: on this build it flips 3 cards, and its number is the owner's to decide (the document's L6).
+  it('mimikyu-drain with every boon that does not weaken flips at most one fast card', () => {
+    const boons: HeldBoon[] = [
+      { id: 'embers', slot: 'fast', floor: 1 },
+      { id: 'chain-spark', slot: 'fast', floor: 2 },
+      { id: 'echo', slot: 'heavy', floor: 3 },
+      { id: 'aftershock', slot: 'area', floor: 4 },
+      { id: 'phantom-riposte', floor: 5 },
+      { id: 'ember-trail', floor: 6 },
+      { id: 'detonation', floor: 7 },
+      { id: 'keen-counter', floor: 8 },
+    ];
+    expect(auditBuild(build('mimikyu-drain'), [], 'nightmare', boons).flipped).toBeLessThanOrEqual(1);
+  }, 120_000);
 });

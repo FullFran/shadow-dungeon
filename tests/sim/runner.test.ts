@@ -27,6 +27,13 @@ describe('balance runner', () => {
     }
   });
 
+  it('walks to the altar of boons and takes its first card, unless the run goes without altars', () => {
+    const taken = (seed: number, altars?: false) => Math.max(...runDungeon({ ...base, bot: 'perfect', seed }, { slots: true, ...(altars === false ? { altars } : {}) }).floors.map((f) => f.boons));
+    const seeds = [1, 2, 3];
+    expect(Math.max(...seeds.map((s) => taken(s)))).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...seeds.map((s) => taken(s, false)))).toBe(0);
+  });
+
   it('plays a boss arena in isolation and times the boss', () => {
     expect(arenaFloors(CRYPT)).toEqual([3, 6]);
     const sableye = runFloor({ ...base, bot: 'perfect' }, 3);

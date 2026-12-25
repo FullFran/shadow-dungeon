@@ -4,6 +4,7 @@ import type { MoveId } from '../data/moves';
 import { SPECIES, type SpeciesId } from '../data/species';
 import type { StarterId } from '../data/learnsets';
 import { FULL_BUILD, MAX_RANK } from '../data/tutor';
+import type { HeldBoon } from '../core/boons';
 import { expectedLevel, speciesMaxHpAt } from '../core/fairness';
 import { atCard } from '../core/cards';
 import { addItem } from '../core/items';
@@ -33,6 +34,8 @@ export interface TankBuild {
   loadout?: readonly (MoveId | null)[];
   moveRanks?: Readonly<Partial<Record<MoveId, number>>>;
   items?: readonly ItemId[];
+  /** Altar boons held (odd/tasks/altar-boons.md S10). */
+  boons?: readonly HeldBoon[];
 }
 
 export interface TankResult {
@@ -72,6 +75,7 @@ export function tankWorld(c: BossCase, tier: Difficulty, build: TankBuild, seed 
   const maxHp = speciesMaxHpAt(build.species, level);
   let player = { ...s.player, level, hp: maxHp, maxHp, disguiseBroken: true };
   for (const id of build.items ?? []) player = addItem(player, id);
+  if (build.boons) player = { ...player, boons: build.boons };
   return { ...s, referenceLevel: level, player };
 }
 
@@ -230,8 +234,8 @@ function baselineOf(species: StarterId, tier: Difficulty): AuditResult['results'
 }
 
 /** `build` at rank +2 with `items`, face-tanking every Nightmare card of every card boss (`CARD_BOSSES`), each held. */
-export function auditBuild(build: AuditBuild, items: readonly ItemId[] = [], tier: Difficulty = 'nightmare'): AuditResult {
-  const tank: TankBuild = { species: build.species, loadout: build.loadout, moveRanks: Object.fromEntries(build.loadout.map((m) => [m, MAX_RANK])), items };
+export function auditBuild(build: AuditBuild, items: readonly ItemId[] = [], tier: Difficulty = 'nightmare', boons?: readonly HeldBoon[]): AuditResult {
+  const tank: TankBuild = { species: build.species, loadout: build.loadout, moveRanks: Object.fromEntries(build.loadout.map((m) => [m, MAX_RANK])), items, ...(boons ? { boons } : {}) };
   const results = playAll(tank, tier);
   const base = baselineOf(build.species, tier);
   const times = results.map((r) => r.result.ms).sort((a, b) => a - b);

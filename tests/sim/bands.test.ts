@@ -13,6 +13,7 @@ const floor = (patch: Partial<FloorResult> = {}): FloorResult => ({
   kind: 'room',
   boss: 'aegislash',
   items: 0,
+  boons: 0,
   outcome: 'cleared',
   timeMs: 60_000,
   damage: 10,
