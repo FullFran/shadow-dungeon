@@ -45,6 +45,57 @@ export function compareVersions(a: string, b: string): number {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '0.17.0',
+    date: '2026-12-25',
+    sections: {
+      new: [
+        {
+          es: 'Tres líneas nuevas en el puesto de Mimikyu: Dreepy, Torchic y Rowlet, con sus evoluciones, sus variocolores, sus movimientos y su propia Senda cada una. Rowlet evoluciona hasta un Decidueye arquero que no es el guardián del bosque.',
+          en: 'Three new lines at Mimikyu\'s stall: Dreepy, Torchic and Rowlet, each with its evolutions, shiny forms, moves and its own Path. Rowlet evolves into an archer Decidueye who is not the guardian of the forest.',
+          icon: 'star',
+        },
+        {
+          es: 'Altares de los favores: en algunas salas eliges uno de tres favores que cambian tus movimientos, tu esquiva o tu voltereta. Son gratis y duran hasta el final de la partida.',
+          en: 'Altars of Boons: in some rooms you pick one of three boons that change your moves, your dodge or your roll. They are free and last until the run ends.',
+          icon: 'sparkle',
+        },
+        {
+          es: 'Mimikyu también vende Pokémon: compra el que te falte con Pokémonedas o con las chapas que dan los repetidos a partir de esta versión.',
+          en: 'Mimikyu sells Pokémon too: buy one you are missing with Pokémonedas, or with the tokens that duplicates give from this version on.',
+          icon: 'star',
+        },
+      ],
+      improved: [
+        {
+          es: 'El puesto de objetos de Kecleon ya está en el pueblo: puedes ir andando hasta él.',
+          en: 'Kecleon\'s item stall now stands in the town: you can walk up to it.',
+        },
+        {
+          es: 'El Eco Mercader vende Tónico de rocío, que va a la bolsa y dura esa expedición.',
+          en: 'The Merchant Echo sells Dew Tonic, which goes in your bag and lasts that run.',
+        },
+      ],
+      fixed: [
+        {
+          es: 'Los Pokémon sin habilidad pasiva ya no muestran el Disfraz de Mimikyu durante la partida.',
+          en: 'Pokémon without a passive no longer show Mimikyu\'s Disguise during a run.',
+        },
+      ],
+      multiplayer: [
+        {
+          es: 'En una partida compartida, cada jugador elige su propio favor en cada altar.',
+          en: 'In a shared run, each player picks their own boon at every altar.',
+        },
+      ],
+      known: [
+        {
+          es: 'En pantallas bajas, el texto de las cinemáticas puede tapar parte de la escena.',
+          en: 'On short screens, the text of the cinematics can cover part of the scene.',
+        },
+      ],
+    },
+  },
+  {
     version: '0.16.0',
     date: '2026-12-10',
     sections: {
