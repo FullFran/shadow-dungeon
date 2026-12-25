@@ -28,16 +28,16 @@ Pattern to copy: the Axew line (`git show --stat 202adedb b25df166 bdb99f65 5c6a
 - [x] T2 (S1-S3, S5-S8) Dreepy line, whole. Route: delegated writer (long-session backstop).
 - [x] T3 (S1-S3, S5-S7) Torchic line, whole. Route: delegated writer, after T2 (same shared files).
 - [x] T4 (S1-S7) Rowlet line, whole. Route: delegated writer, after T3.
-- [ ] T5 Nightmare band and proofs once for all, balance sweep per line, browser check, full gate.
+- [x] T5 Nightmare band and proofs once for all, balance sweep per line, browser check, full gate.
 
 ## Parity checklist (each line)
 
-- [ ] Species, every form playable; normal, shiny and female sprites; portraits; gender.
-- [ ] Movepool, tutor, tiers, rank effects, builds, altar boons (derived), evolutions, materials.
-- [ ] Gacha, Mimikyu's purchase, save and sanitize, net, achievements and missions (derived).
-- [ ] Senda: roads, shadows, wound, cinematics, lines, Sima entry (derived), town resident, lore.
-- [ ] i18n es/en, GDD, story-quests, credits.
-- [ ] Proofs, Nightmare band, tank audit, balance sweep.
+- [x] Species, every form playable; normal, shiny and female sprites; portraits; gender.
+- [x] Movepool, tutor, tiers, rank effects, builds, altar boons (derived), evolutions, materials.
+- [x] Gacha, Mimikyu's purchase, save and sanitize, net, achievements and missions (derived).
+- [x] Senda: roads, shadows, wound, cinematics, lines, Sima entry (derived), town resident, lore.
+- [x] i18n es/en, GDD, story-quests, credits.
+- [x] Proofs, Nightmare band, tank audit (run by hand, L10), balance sweep.
 
 ## Log
 
@@ -50,3 +50,5 @@ Pattern to copy: the Axew line (`git show --stat 202adedb b25df166 bdb99f65 5c6a
 - L7 2026-12-25, parent review of T3: Spanish story quotes now close with the period inside, as in the rest of the game, and the wound is "El Blaziken", masculine like the other shadows. After that: full suite 6922 passed, build OK. Live proofs 151 passed (writer's run, before these text fixes, which change no fight). Seen in Chromium: loadout, resident, cinematics I to III, the seven fights starting without errors with every boss in frame; no fight played through. Known and older than this line: at 1280x720 the story text overlaps the figure, in the `figure()` every Senda shares.
 - L8 2026-12-25, T4 (Rowlet, Dartrix, `decidueye-partner`) implemented: La Senda de la Siesta (forest, swamp, crypt; Ariados, Leavanny, Scizor, Talonflame, Crobat, Honchkrow, none a boss elsewhere), wound Decidueye de la Rama Alta, resident on the Mirador, gacha `common`. The guardian `decidueye` is untouched and a test compares its fight against two players. A player form drawn with another id's sheet was wrong in two places (town walker, portrait of a line that names "Decidueye"), both fixed. Air Cutter is the first Flying move: the #67 test pin "no Flying move exists" now lists it, the two bosses drawn as Swift stay as they were, and the new shadows fire no Flying shots. Brave Bird was left out because existing Mandibuzz cards are already named after it. S8 was already covered by `tests/data/proof-shards.test.ts` and the derived lists.
 - L9 2026-12-25, parent review of T4. Texts: two lines of chapter III repeated Torchic's almost word for word (rewritten es/en); Leaf Guard is "Defensa Hoja"; the guardian is "it" in English. Scene: Rowlet stood on the ground under the branch the text sits it on; now it sits on it. That fix first read `GROUND` at module level, and with the circular import between story-scenes.ts and the scene files the game did not start, with the suite and the build green. Found in Chromium, fixed before any commit; `tests/adapters/story-scenes.test.ts` now draws every panel of every Senda and rejects a coordinate that is not a number (seen failing with the bug in). Checks: full suite 7072 passed, build and lore graph OK, production build boots. Live proofs 130 passed (writer's run, before these fixes, which change no fight). Seen in Chromium: loadout, shiny, stall, resident, cinematics I to III, the seven fights starting without errors; no fight played through.
+- L10 2026-12-25, T5 so far. Quick sweep with full builds at rank +2: 0 failures for the three lines; clears of 60 runs: Dragapult 23, Blaziken 22, Decidueye 22 (Haxorus 25, Luxray 21). `npm run prove`: 217 cards survivable, 24/24 solver fights cleared. Tank audit, run by hand for the three (AUDIT_BUILDS only lists the four starters, a gap every gacha line shares): immortal cards bare 1 to 3 of 62, like Haxorus (2) and Litwick (4 of 46). Decidueye's full build "flips" 2 cards bare (last cards of Aegislash and Dhelmise), over the limit of 1 the starters are tested to, but it is the harness: the build fells the boss, the audit revives it to hold the card, and each felling pays the kill's heal again. In a run the fight is over. Harness left as it is.
+- L11 2026-12-25, T5 closed on commit bed02a82. Suite 7072 passed, typecheck and build green, production build boots in Chromium, `npm run prove` green, every opt-in fight proof 2427 passed (18 files). Parity evidence: the species, learnset, gacha, save, net, story, lore and i18n tests iterate every playable line; loadout, stall, resident, cinematics and fight starts seen in Chromium. Not done: no fight played through by hand, `tests/e2e` not run, no two-browser co-op check. Pending: the other gacha lines in the tank audit, story text over the figure at 1280x720 (all Sendas), Brave Bird for Rowlet (name held by two Mandibuzz cards), Air Cutter for Drifblim and Dragonite. Risk: item 6 (the look and feel of the fights is not covered by tests).
