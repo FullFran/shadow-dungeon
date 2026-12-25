@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate, failures, KNOWN_VIOLATIONS } from '../../src/sim/bands';
-import { CI_SWEEP, runSweep } from '../../src/sim/sweep';
+import { CI_SWEEP, runSweep, type SweepResults } from '../../src/sim/sweep';
 
 /**
  * The balance gate in CI (docs/gdd.md §9 "Arnés de balance"): the CI subset
@@ -10,8 +10,16 @@ import { CI_SWEEP, runSweep } from '../../src/sim/sweep';
  * sweep and its report are `npm run balance`.
  */
 describe('balance gate (CI subset)', () => {
-  it('no fairness invariant is broken beyond the known violations', () => {
-    const checks = evaluate(runSweep(CI_SWEEP));
+  it('no fairness invariant is broken beyond the known violations', async () => {
+    // Dungeon by dungeon, with a macrotask between: one long synchronous sweep starves the worker's RPC (tests/setup.ts).
+    const sweep: SweepResults = { config: CI_SWEEP, runs: [], arenas: [] };
+    for (const dungeon of CI_SWEEP.dungeons) {
+      const part = runSweep({ ...CI_SWEEP, dungeons: [dungeon] });
+      sweep.runs.push(...part.runs);
+      sweep.arenas.push(...part.arenas);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    const checks = evaluate(sweep);
     expect(failures(checks)).toEqual([]);
     // Some bands are measured at all (a sweep that played nothing would pass vacuously).
     expect(checks.filter((c) => c.severity === 'fail').length).toBeGreaterThanOrEqual(CI_SWEEP.dungeons.length * CI_SWEEP.tiers.length * 6);

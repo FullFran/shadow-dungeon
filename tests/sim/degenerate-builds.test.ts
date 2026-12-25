@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { ItemId } from '../../src/data/items';
 import type { MoveId } from '../../src/data/moves';
 import type { SpeciesId } from '../../src/data/species';
@@ -6,9 +6,6 @@ import { FULL_BUILD, MAX_RANK } from '../../src/data/tutor';
 import type { StarterId } from '../../src/data/learnsets';
 import { CARD_BOSSES } from '../../src/sim/prove';
 import { AUDIT_BUILDS, auditBuild, tankFight } from '../../src/sim/tank';
-
-// Back-to-back synchronous runs never let the worker read its RPC replies ("Timeout calling onTaskUpdate" once a file runs past 60 s): yield a macrotask after each.
-afterEach(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
 /**
  * Degenerate builds (odd/tasks/degenerate-builds.md): the tank bot

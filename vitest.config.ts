@@ -14,5 +14,6 @@ export default defineConfig({
     // One proof file at a time: run side by side they starve each worker's RPC ("Timeout calling onTaskUpdate").
     fileParallelism: process.env.PROOFS !== '1',
     environment: 'node',
+    setupFiles: ['tests/setup.ts'],
   },
 });
