@@ -31,7 +31,7 @@ export interface InteractSource {
   npc?: { opens?: string };
 }
 
-const NPC_VERB: Readonly<Record<string, InteractKind>> = { shop: 'shop', tutor: 'learn', gacha: 'summon', evolve: 'evolve' };
+const NPC_VERB: Readonly<Record<string, InteractKind>> = { shop: 'shop', tutor: 'learn', gacha: 'summon', items: 'shop', evolve: 'evolve' };
 
 /** The verb of the interaction the E key would run on this target. */
 export function interactKind(source: InteractSource): InteractKind {

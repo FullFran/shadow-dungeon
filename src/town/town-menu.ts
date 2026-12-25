@@ -10,7 +10,7 @@ export const TOWN_SERVICES = ['pokemon', 'travel', 'dungeons', 'challenges', 'ev
 export type TownService = (typeof TOWN_SERVICES)[number];
 
 /** The service each NPC window is (every `opens` kind must be one; tests/town/town-menu.test.ts). */
-export const NPC_SERVICE: Record<NonNullable<TownNpc['opens']>, TownService> = { shop: 'shop', tutor: 'tutor', gacha: 'gacha', evolve: 'evolve' };
+export const NPC_SERVICE: Record<NonNullable<TownNpc['opens']>, TownService> = { shop: 'shop', tutor: 'tutor', gacha: 'gacha', items: 'items', evolve: 'evolve' };
 
 /** The services of the places one reads (the waystone leads to the dungeons and travels). */
 export const PLACE_SERVICES: Record<'board' | 'waystone' | 'shrine' | 'beacon', readonly TownService[]> = {

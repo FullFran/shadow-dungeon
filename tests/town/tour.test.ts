@@ -22,8 +22,8 @@ const run = (state: TourState, ms: number): TourState => {
 };
 
 describe('town tour', () => {
-  it('stops at the shop, the tutor, the board, the shrine and last the waystone, after the welcome', () => {
-    expect(TOWN_TOUR.stops.map((s) => s.id)).toEqual(['welcome', 'shop', 'tutor', 'board', 'shrine', 'waystone']);
+  it('stops at the shop, the item merchant, the tutor, the board, the shrine and last the waystone, after the welcome', () => {
+    expect(TOWN_TOUR.stops.map((s) => s.id)).toEqual(['welcome', 'shop', 'items', 'tutor', 'board', 'shrine', 'waystone']);
   });
 
   it('waits for the banner, brings the guide to the player, then walks every stop in order and ends at the waystone', () => {
@@ -46,7 +46,7 @@ describe('town tour', () => {
       expect(stepTour(s, 1000, TILE).guide).toEqual(s.guide);
       s = tourSpoken(s);
     }
-    expect(visited).toEqual(['welcome', 'shop', 'tutor', 'board', 'shrine', 'waystone']);
+    expect(visited).toEqual(['welcome', 'shop', 'items', 'tutor', 'board', 'shrine', 'waystone']);
     expect(s.phase).toBe('done');
     expect(tourStop(s)).toBeNull();
     expect(s.player).toEqual(tourEndSpot(TILE));

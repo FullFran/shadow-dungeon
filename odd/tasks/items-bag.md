@@ -39,7 +39,9 @@ Objective: consumable items packed in a 3-slot bag before a run (species > moves
 - [x] i18n es/en for every consumable, refusal and stall line (tests/app/consumables-i18n.test.ts); GDD §3, §4 controls, §3 Santuario, §5.
 - [x] Sim/prove: proof worlds carry no consumables (tests/sim/prove-no-bag.test.ts); runner `bag` option and bot policy (tests/sim/bag-policy.test.ts).
 - [x] Art: an original 12x12 icon per consumable and a 16x16 bag icon for the stall service (pixel-icons test).
-- [ ] Pending (not dropped): bag skins (the doc's cosmetic for rare pulls once all rares are unlocked); the sprout used on a fallen ally in co-op (needs a message to the fallen peer, so a protocol change); a walkable stall NPC on the Refugio map (today: town menu, quick access and hub); the ~500 ms rooted use animation of the design; Sima merchant selling tonics; balance report columns with and without the bag.
+- [x] Walkable stall (#69): Kecleon, role `items`, on the Refugio map and in the welcome tour (tests/town/item-merchant.test.ts).
+- [x] Run merchant sells dew tonics, in the Sima and in the dungeons' events; run-only, never touching the stored stock (tests/app/merchant-tonics.test.ts).
+- [ ] Pending (not dropped): bag skins (the doc's cosmetic for rare pulls once all rares are unlocked); the sprout used on a fallen ally in co-op (needs a message to the fallen peer, so a protocol change); the ~500 ms rooted use animation of the design; balance report columns with and without the bag.
 
 ## Log
 

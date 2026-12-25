@@ -178,8 +178,8 @@ export interface SimaEvents {
   monsterHouse: { extra: number };
   /** Time crystal: +`bonusMs` if touched before it fades (`fadeMs` from the floor's start). */
   crystal: { bonusMs: number; fadeMs: number };
-  /** Merchant echo: run Pokémonedas for an Oran Berry (heals `berryHeal` of max HP, `berries` per visit) or one held item. */
-  merchant: { berryPrice: number; berryHeal: number; berries: number; itemPrice: number };
+  /** Merchant echo: run Pokémonedas for an Oran Berry (heals `berryHeal` of max HP, `berries` per visit), a dew tonic for the bag (`tonics` per visit, this run only) or one held item. */
+  merchant: { berryPrice: number; berryHeal: number; berries: number; tonicPrice: number; tonics: number; itemPrice: number };
   /** Eclipse shrine: the pact lasts this floor and the next `floors - 1`; on nightmare the curse bites `nightmareCurse` times harder. */
   shrine: { floors: number; pacts: readonly SimaPact[]; nightmareCurse: number };
   /** Monster nest: a hittable nest that hatches a weak enemy every `spawnEveryMs` (glowing `telegraphMs` before) while a player is near, at most `maxAlive` of its brood at once. Its brood pays nothing. */
@@ -212,7 +212,7 @@ export const SIMA_EVENTS: SimaEvents = {
   vault: { guards: 2, guardHp: 1.5 },
   monsterHouse: { extra: 5 },
   crystal: { bonusMs: 20_000, fadeMs: 40_000 },
-  merchant: { berryPrice: 8, berryHeal: 0.4, berries: 2, itemPrice: 20 },
+  merchant: { berryPrice: 8, berryHeal: 0.4, berries: 2, tonicPrice: 10, tonics: 2, itemPrice: 20 },
   shrine: {
     floors: 3,
     nightmareCurse: 1.5,
@@ -250,7 +250,7 @@ export const floorEvents = (tuning: FloorEventTuning): SimaEvents => ({
   ...SIMA_EVENTS,
   ...tuning,
   monsterHouse: { extra: 3 },
-  merchant: { ...SIMA_EVENTS.merchant, berryPrice: 12, itemPrice: 30 },
+  merchant: { ...SIMA_EVENTS.merchant, berryPrice: 12, tonicPrice: 15, itemPrice: 30 },
   shrine: { ...SIMA_EVENTS.shrine, pacts: SIMA_EVENTS.shrine.pacts.filter((p) => !p.blessing.timeMs) },
   waves: { ...SIMA_EVENTS.waves, bonusMs: 0 },
 });

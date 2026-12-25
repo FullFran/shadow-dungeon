@@ -357,7 +357,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
   let viewHeight = 320;
   let stopped = false;
   let raf = 0;
-  let dialog: { speaker: string; state: DialogState; opens?: 'shop' | 'tutor' | 'gacha' | 'evolve' | 'shrine' | 'online' | 'board'; portrait?: string } | null = null;
+  let dialog: { speaker: string; state: DialogState; opens?: 'shop' | 'tutor' | 'gacha' | 'items' | 'evolve' | 'shrine' | 'online' | 'board'; portrait?: string } | null = null;
   /** The villagers' pleas before the first descent (data/sima-plea.ts), while they play; then where the player was going. */
   let plea: PleaState | null = null;
   let pleaThen: (() => void) | null = null;
@@ -516,6 +516,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
           options.openGachaPage();
         } else openShopWindow(options.openGacha);
       }
+      if (!next && opens === 'items') openShopWindow(options.openItems);
       if (!next && opens === 'evolve') openShopWindow(options.openEvolve);
       if (!next && opens === 'board') openShopWindow(options.openBoard);
       if (!next && opens === 'shrine' && options.openShrine) {

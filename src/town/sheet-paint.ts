@@ -171,19 +171,23 @@ function pillar(r: Pen, x: number, y: number, w: number, h: number, broken: bool
   r.frame(cx - 3, top - 1, 6, y + h - top, 'ink');
 }
 
+/** A market stall: a striped awning over a counter. */
+const paintStall = (awning: Parameters<Raster['rect']>[4]): PropPainter => (r, x, y, w, h) => {
+  r.rect(x + 2, y + 10, w - 4, h - 12, 'wood');
+  r.frame(x + 2, y + 10, w - 4, h - 12, 'ink');
+  for (let i = 0; i < w - 2; i++) r.rect(x + 1 + i, y + 2, 1, 8, Math.floor(i / 2) % 2 === 0 ? awning : 'paperLight');
+  r.hline(x + 1, y + 1, w - 2, 'ink');
+  r.hline(x + 1, y + 10, w - 2, 'ink');
+  r.vline(x + 1, y + 2, 8, 'ink');
+  r.vline(x + w - 2, y + 2, 8, 'ink');
+  r.rect(x + 5, y + 13, w - 10, 3, 'woodLight');
+  r.px(x + 7, y + 12, 'glass');
+  r.px(x + 10, y + 12, 'wax');
+};
+
 const PAINTERS: Record<TownPropKind, PropPainter> = {
-  stall: (r, x, y, w, h) => {
-    r.rect(x + 2, y + 10, w - 4, h - 12, 'wood');
-    r.frame(x + 2, y + 10, w - 4, h - 12, 'ink');
-    for (let i = 0; i < w - 2; i++) r.rect(x + 1 + i, y + 2, 1, 8, Math.floor(i / 2) % 2 === 0 ? 'roofRed' : 'paperLight');
-    r.hline(x + 1, y + 1, w - 2, 'ink');
-    r.hline(x + 1, y + 10, w - 2, 'ink');
-    r.vline(x + 1, y + 2, 8, 'ink');
-    r.vline(x + w - 2, y + 2, 8, 'ink');
-    r.rect(x + 5, y + 13, w - 10, 3, 'woodLight');
-    r.px(x + 7, y + 12, 'glass');
-    r.px(x + 10, y + 12, 'wax');
-  },
+  stall: paintStall('roofRed'),
+  'stall-items': paintStall('glass'),
   'house-shop': (r, x, y, w, h) => house(r, x, y, w / T, h / T, 2, ['roofRed', 'roofRedLight', 'roofRedDark'], 'wall'),
   'house-stone': (r, x, y, w, h) => house(r, x, y, w / T, h / T, 2, ['roofStone', 'roofStoneLight', 'rockDark'], 'rockLight', { brick: true }),
   'house-wood': (r, x, y, w, h) => house(r, x, y, w / T, h / T, 2, ['roofWood', 'roofWoodLight', 'rockDark'], 'woodLight'),

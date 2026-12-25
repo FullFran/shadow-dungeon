@@ -52,6 +52,31 @@ export function bagRows(wallet: Pick<ConsumableWallet, 'stock' | 'unlockedConsum
   });
 }
 
+/** Where one more unit of `id` goes: the slot that holds the kind while it has room, else the first empty one; -1 when there is none. */
+function roomFor(bag: Bag, id: ConsumableId): number {
+  const at = bag.findIndex((slot) => slot?.id === id);
+  if (at >= 0) return bag[at]!.count < CONSUMABLES[id].perSlot ? at : -1;
+  return bag.findIndex((slot) => !slot);
+}
+
+export const hasRoomFor = (bag: Bag, id: ConsumableId): boolean => roomFor(bag, id) >= 0;
+
+/** The bag with one more unit of `id`, bought during the run (unchanged without room). */
+export function addToBag(bag: Bag, id: ConsumableId): (BagSlot | null)[] {
+  const at = roomFor(bag, id);
+  return bag.map((slot, i) => (i === at ? { id, count: (slot?.count ?? 0) + 1 } : slot));
+}
+
+/**
+ * The floor is played again and its spending came back: of the `bought` units of `id` still in the bag, only the
+ * `before` ones bought earlier stay (never more than are left).
+ */
+export function dropBought(bag: Bag, id: ConsumableId, bought: number, before: number): { bag: (BagSlot | null)[]; bought: number } {
+  let left = [...bag];
+  for (let n = bought; n > before; n--) left = spendFromBag(left, id);
+  return { bag: left, bought: Math.min(bought, before) };
+}
+
 /** A bag stored in a run record (app/run-resume.ts): at most `BAG.slots` slots of known kinds within their slot size. */
 export function bagLeftOk(raw: unknown): raw is (BagSlot | null)[] {
   if (!Array.isArray(raw) || raw.length > BAG.slots) return false;

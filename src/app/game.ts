@@ -129,8 +129,9 @@ import type { PadStyle } from './gamepad-help-data';
 import { boundTo, fillBindings, inputLabel, primaryOf, type BindAction } from '../adapters/bindings';
 import { armSprout, disarmSprout, useConsumable } from '../core/consumables';
 import type { BagSlot } from '../core/consumable-stock';
+import { CONSUMABLE_EFFECTS } from '../data/consumables';
 import type { ConsumableId } from '../data/consumables';
-import { firstFilled, nextSlot, spendFromBag } from './bag-model';
+import { addToBag, dropBought, firstFilled, hasRoomFor, nextSlot, spendFromBag } from './bag-model';
 import { mountBagHud } from '../ui/bag-hud';
 
 /** Endless, shared run: the host sends its clock about this often (and on every floor change). */
@@ -626,7 +627,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
    * The mid-boss bonfire (core/bonfire.ts): this peer's run, world, coin tally and merchant spending as it was lit, the respawns used this
    * run, and a full wipe waiting for the decision (the host's, or this player's solo).
    */
-  let bonfire: { run: RunState; world: WorldState; tally: CoinTally; spent: number } | null = null;
+  let bonfire: { run: RunState; world: WorldState; tally: CoinTally; spent: number; tonics?: number } | null = null;
   let bonfireUsed = 0;
   let wiped = false;
   /** Co-op, fainted: the teammate the camera follows (./spectate.ts), and the button that moves on to the next one (touch and mouse; Q on the keyboard; the D-pad sides on a pad). */
@@ -648,6 +649,18 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
   /** This floor's merchant purchases, and whether the shrine's time and the event's item pick were already given (no double pay on "Restart floor"). */
   let merchantBerries = 0;
   let merchantSold = false;
+  /**
+   * Tonics bought from the merchant: on this floor, still in the bag, and as the floor was entered. They are this run's
+   * only: used before the packed ones, never taken from the stored stock nor added to it, and gone again when a rewind
+   * gives their price back.
+   */
+  let merchantTonics = 0;
+  let boughtTonics = 0;
+  let floorStartTonics = 0;
+  const rewindTonics = (before: number) => {
+    ({ bag, bought: boughtTonics } = dropBought(bag, 'dew-tonic', boughtTonics, before));
+    if (!bag[bagSelected]) bagSelected = firstFilled(bag);
+  };
   let shrineTimePaid = false;
   let eventRewarded = false;
   /** The event as last seen (each peer reads its changes from its own world), and the events taken this run. */
@@ -952,6 +965,12 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
         disabled: coins < merchant.berryPrice || merchantBerries >= merchant.berries,
       },
       {
+        name: t('consumable.dew-tonic'),
+        description: `${t(hasRoomFor(bag, 'dew-tonic') ? 'sima.merchant.tonicText' : 'sima.merchant.bagFull').replace('{n}', String(Math.round(CONSUMABLE_EFFECTS.tonicHeal * 100)))} ${price(merchant.tonicPrice)}`,
+        look: 'uncommon',
+        disabled: coins < merchant.tonicPrice || merchantTonics >= merchant.tonics || !hasRoomFor(bag, 'dew-tonic'),
+      },
+      {
         name: item ? t(`item.${item}`) : t('sima.merchant.soldOut'),
         description: item ? `${t(`item.${item}.description`)} ${price(merchant.itemPrice)}` : '',
         look: 'rare',
@@ -965,7 +984,15 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
         world = { ...world, player: eatBought(world.player, merchant.berryHeal) };
         audio?.play('berry');
         say(t('sima.log.merchant.berry'), 'item');
-      } else if (index === 1 && item) {
+      } else if (index === 1) {
+        simaSpent += merchant.tonicPrice;
+        merchantTonics++;
+        boughtTonics++;
+        bag = addToBag(bag, 'dew-tonic');
+        if (!bag[bagSelected]) bagSelected = firstFilled(bag);
+        audio?.play('item');
+        say(t('sima.log.merchant.tonic'), 'item');
+      } else if (index === 2 && item) {
         simaSpent += merchant.itemPrice;
         merchantSold = true;
         world = { ...world, player: addItem(world.player, item) };
@@ -1067,10 +1094,12 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     if (bonfire) {
       tally = bonfire.tally;
       simaSpent = bonfire.spent;
+      rewindTonics(bonfire.tonics ?? 0);
     }
     floorStart = world;
     floorStartTally = tally;
     floorStartSpent = simaSpent;
+    floorStartTonics = boughtTonics;
     restartsUsed = 0;
     wiped = false;
     hideChoice();
@@ -1095,7 +1124,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
   function watchBonfire(): void {
     if (trial || !bonfireLights(run, world, bonfire !== null)) return;
     world = { ...world, bonfireLit: true };
-    bonfire = { run, world: bonfireSnapshot(world), tally, spent: simaSpent };
+    bonfire = { run, world: bonfireSnapshot(world), tally, spent: simaSpent, tonics: boughtTonics };
     say(t('bonfire.lit'), 'good');
     teach({ events: [], bonfire: true });
     audio?.play('item');
@@ -1204,8 +1233,10 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     kills = floorStartKills;
     floorHit = false;
     simaSpent = floorStartSpent;
+    rewindTonics(floorStartTonics);
     merchantBerries = 0;
     merchantSold = false;
+    merchantTonics = 0;
     lastEvent = world.simaEvent;
     hideChoice();
     ready = false;
@@ -1254,6 +1285,9 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       lowHpSaid,
       merchantBerries,
       merchantSold,
+      merchantTonics,
+      boughtTonics,
+      floorStartTonics,
       shrineTimePaid,
       eventRewarded,
       bonfire,
@@ -1296,6 +1330,9 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     lowHpSaid = p.lowHpSaid;
     merchantBerries = p.merchantBerries;
     merchantSold = p.merchantSold;
+    merchantTonics = p.merchantTonics ?? 0;
+    boughtTonics = p.boughtTonics ?? 0;
+    floorStartTonics = p.floorStartTonics ?? 0;
     shrineTimePaid = p.shrineTimePaid;
     eventRewarded = p.eventRewarded;
     bonfire = p.bonfire;
@@ -1390,11 +1427,11 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
       hideMemory();
       return;
     }
-    // The shrine's or merchant's choice: 1/2/3 pick, Esc walks away.
-    if (closeChoice && !closeMenu && (e.code === 'Escape' || pickIndexForKey(e.code, 3) !== null)) {
+    // The shrine's or merchant's choice: 1 to 4 pick, Esc walks away.
+    if (closeChoice && !closeMenu && (e.code === 'Escape' || pickIndexForKey(e.code, 4) !== null)) {
       e.preventDefault();
       if (e.code === 'Escape') hideChoice();
-      else choicePick?.(pickIndexForKey(e.code, 3)!);
+      else choicePick?.(pickIndexForKey(e.code, 4)!);
       return;
     }
     if (is('menu')) {
@@ -1568,7 +1605,9 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
   function consumableTookEffect(id: ConsumableId): void {
     bag = spendFromBag(bag, id);
     if (!bag[bagSelected]) bagSelected = nextSlot(bag, bagSelected, 1);
-    options.onConsumableUsed?.(id);
+    // A tonic bought in the run goes first: it never was in the stored stock.
+    if (id === 'dew-tonic' && boughtTonics > 0) boughtTonics--;
+    else options.onConsumableUsed?.(id);
     say(t('bag.used').replace('{name}', t(`consumable.${id}`)), 'item');
     // The mist lamp lights the whole floor's map (presentation only).
     if (id === 'fog-lamp' && minimap) minimap.seen.fill(1);
@@ -1647,8 +1686,10 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     ready = false;
     leaveAsked = false;
     floorStartSpent = simaSpent;
+    floorStartTonics = boughtTonics;
     merchantBerries = 0;
     merchantSold = false;
+    merchantTonics = 0;
     shrineTimePaid = false;
     eventRewarded = false;
     lastEvent = world.simaEvent;

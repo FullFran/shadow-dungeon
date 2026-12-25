@@ -23,8 +23,8 @@ describe('walking in town', () => {
   it('is stopped by the forest', () => {
     let walker = { pos: start, facing: { x: 0, y: 1 } };
     for (let i = 0; i < 400; i++) walker = stepWalker(walker, { x: 0, y: -1 }, 16, arena);
-    // North of the plaza is the shop; walk the grass column x = 18 instead.
-    walker = { pos: { x: 18.5 * TILE, y: 12.5 * TILE }, facing: { x: 0, y: 1 } };
+    // North of the plaza is the shop; walk the grass column x = 12 instead.
+    walker = { pos: { x: 12.5 * TILE, y: 12.5 * TILE }, facing: { x: 0, y: 1 } };
     for (let i = 0; i < 400; i++) walker = stepWalker(walker, { x: 0, y: -1 }, 16, arena);
     expect(tileOf(walker.pos).y).toBe(2);
   });

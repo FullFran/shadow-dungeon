@@ -50,4 +50,5 @@ The Crypt's gate in the overworld reuses house-stone.png. Water, the bridge,
 the chasm and rock are drawn by the game's code, not taken from the pack.
 
 The game draws them at 2x and tints them red (the eclipse) at runtime; the
-files themselves are unmodified crops.
+files themselves are unmodified crops, except stall-items.png: stall.png with
+its orange awning recoloured teal (2026-12-25).

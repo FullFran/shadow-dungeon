@@ -6,7 +6,7 @@ import type { NpcSpecies } from './town';
  * o algo, tienes que hacer que lo lleven a las mazmorras»). The first time
  * the town opens after the Sunken Way, Gastly the storyteller floats over
  * to the player at the spawn, then leads it to each key place in turn: the
- * shop, the move tutor, the notice board, the Santuario and last the
+ * shop, the item merchant, the move tutor, the notice board, the Santuario and last the
  * waystone, which opens the dungeons window with the Crypt first. At each
  * stop it says one or two lines (`town.tour.<id>.<n>`). Scripted like the
  * Sima pleas (src/town/tour.ts moves the actors, src/town/scene.ts draws
@@ -24,7 +24,7 @@ export interface TourPoint {
   y: number;
 }
 
-export type TourStopId = 'welcome' | 'shop' | 'tutor' | 'board' | 'shrine' | 'waystone';
+export type TourStopId = 'welcome' | 'shop' | 'items' | 'tutor' | 'board' | 'shrine' | 'waystone';
 
 export interface TourStop {
   id: TourStopId;
@@ -58,6 +58,8 @@ export const TOWN_TOUR: TownTour = {
     { id: 'welcome', guide: [{ x: 24.5, y: 8.5 }, { x: 22, y: 9.6 }, { x: 16.9, y: 9.6 }], player: [], look: { x: 16.9, y: 9.6 }, lines: 2 },
     // Poochyena's stall, just north of the spawn.
     { id: 'shop', guide: [{ x: 17.6, y: 7.8 }], player: [{ x: 16.5, y: 7.8 }], look: { x: 16.5, y: 6.5 }, lines: 2 },
+    // Kecleon's item stall, right beside it.
+    { id: 'items', guide: [{ x: 20.6, y: 7.8 }], player: [{ x: 19.5, y: 7.8 }], look: { x: 19.5, y: 6.5 }, lines: 2 },
     // Smeargle by the stone house, down the long path to the west.
     { id: 'tutor', guide: [{ x: 17.6, y: 10.6 }, { x: 9.4, y: 10.6 }, { x: 8.5, y: 12.4 }], player: [{ x: 16.5, y: 10.4 }, { x: 7.8, y: 11.4 }], look: { x: 6.5, y: 11.5 }, lines: 2 },
     // The notice board, a few steps north-east.

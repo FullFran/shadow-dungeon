@@ -28,9 +28,10 @@ const PICK_KEYS = [
   ['Digit1', 'Numpad1'],
   ['Digit2', 'Numpad2'],
   ['Digit3', 'Numpad3'],
+  ['Digit4', 'Numpad4'],
 ];
 
-/** Card index for a key code (1, 2, 3 on the top row or the keypad), or null. */
+/** Card index for a key code (1 to 4 on the top row or the keypad), or null. */
 export function pickIndexForKey(code: string, cards: number): number | null {
   const index = PICK_KEYS.findIndex((codes) => codes.includes(code));
   return index >= 0 && index < cards ? index : null;

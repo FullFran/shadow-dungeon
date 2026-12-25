@@ -11,6 +11,7 @@ import { SPRITE_KEYS } from './sprites';
  */
 export type TownPropKind =
   | 'stall'
+  | 'stall-items'
   | 'house-shop'
   | 'house-stone'
   | 'house-wood'
@@ -50,6 +51,8 @@ export interface TownPropSpec {
 
 export const TOWN_PROPS: Record<TownPropKind, TownPropSpec> = {
   stall: { file: 'stall.png', width: 3, height: 3, solidRows: 2 },
+  // Kecleon's stall (issue #69): the same stall under a teal awning.
+  'stall-items': { file: 'stall-items.png', width: 3, height: 3, solidRows: 2 },
   'house-shop': { file: 'house-shop.png', width: 3, height: 3, solidRows: 2 },
   'house-stone': { file: 'house-stone.png', width: 4, height: 3, solidRows: 2 },
   'house-wood': { file: 'house-wood.png', width: 3, height: 3, solidRows: 2 },
@@ -131,7 +134,7 @@ export interface TownProp {
   y: number;
 }
 
-export type TownNpcRole = 'gacha' | 'shop' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee';
+export type TownNpcRole = 'gacha' | 'shop' | 'items' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee';
 
 /** Species an NPC or a wandering Pokémon can use: any existing sprite (public/sprites). */
 export type NpcSpecies = keyof typeof SPRITE_KEYS;
@@ -163,8 +166,8 @@ export interface TownNpc {
   lines: readonly string[];
   /** One line per talk, in turn, instead of all of them. */
   rotate?: boolean;
-  /** A window opens when the dialog ends (Poochyena's upgrade shop, Smeargle's move tutor, Mimikyu's gacha stall, the Lago oracle Phantump's evolutions). */
-  opens?: 'shop' | 'tutor' | 'gacha' | 'evolve';
+  /** A window opens when the dialog ends (Poochyena's upgrade shop, Smeargle's move tutor, Mimikyu's gacha stall, Kecleon's item stall, the Lago oracle Phantump's evolutions). */
+  opens?: 'shop' | 'tutor' | 'gacha' | 'items' | 'evolve';
   /** Asleep: it does not turn towards the player (Abra). */
   asleep?: true;
   /** The Senda this NPC's wound is. */
@@ -203,6 +206,7 @@ export const TOWN: TownMap = {
   props: [
     { kind: 'stall', x: 5, y: 3 },
     { kind: 'house-shop', x: 13, y: 3 },
+    { kind: 'stall-items', x: 17, y: 3 },
     { kind: 'notice-board', x: 10, y: 7 },
     { kind: 'tree-big', x: 21, y: 2 },
     { kind: 'stump', x: 26, y: 6 },
@@ -223,6 +227,7 @@ export const TOWN: TownMap = {
   npcs: [
     { id: 'gacha', role: 'gacha', species: 'mimikyu', x: 8, y: 6, lines: ['town.gacha.1', 'town.gacha.open'], opens: 'gacha', resident: { line: 'mimikyu', after: ['town.gacha.after.1', 'town.gacha.open'] } },
     { id: 'shop', role: 'shop', species: 'poochyena', x: 16, y: 6, lines: ['town.shop.1', 'town.shop.open'], opens: 'shop' },
+    { id: 'items', role: 'items', species: 'kecleon', x: 19, y: 6, lines: ['town.items.1', 'town.items.open'], opens: 'items' },
     { id: 'storyteller', role: 'storyteller', species: 'gastly', x: 24, y: 6, lines: ['town.story.1', 'town.story.2', 'town.story.3', 'town.story.4'], rotate: true },
   ],
   board: { x: 11, y: 7.5 },

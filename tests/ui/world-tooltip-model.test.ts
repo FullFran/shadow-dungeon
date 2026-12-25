@@ -15,6 +15,7 @@ describe('the verb comes from the real interaction kind', () => {
     [{ kind: 'npc', npc: { opens: 'shop' } }, 'shop'],
     [{ kind: 'npc', npc: { opens: 'tutor' } }, 'learn'],
     [{ kind: 'npc', npc: { opens: 'gacha' } }, 'summon'],
+    [{ kind: 'npc', npc: { opens: 'items' } }, 'shop'],
     [{ kind: 'npc', npc: { opens: 'evolve' } }, 'evolve'],
     [{ kind: 'board' }, 'read'],
     [{ kind: 'lore' }, 'read'],

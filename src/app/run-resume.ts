@@ -72,9 +72,13 @@ export interface RunPart {
   lowHpSaid: boolean;
   merchantBerries: number;
   merchantSold: boolean;
+  /** Tonics bought from the merchant on this floor; still in the bag, and as the floor was entered (absent in older records = 0). */
+  merchantTonics?: number;
+  boughtTonics?: number;
+  floorStartTonics?: number;
   shrineTimePaid: boolean;
   eventRewarded: boolean;
-  bonfire: { run: RunState; world: WorldState; tally: CoinTally; spent: number } | null;
+  bonfire: { run: RunState; world: WorldState; tally: CoinTally; spent: number; tonics?: number } | null;
   bonfireUsed: number;
   trial: TrialState | null;
   trialHit: boolean;
@@ -219,8 +223,9 @@ function partOk(part: unknown, launch: RunLaunch): part is RunPart {
   if (!Array.isArray(part.simaLog) || !part.simaLog.every((r) => isRecord(r) && num(r.floor) && typeof r.kind === 'string' && typeof r.outcome === 'string')) return false;
   if (part.minimap !== undefined && typeof part.minimap !== 'string') return false;
   if (part.bag !== undefined && !bagLeftOk(part.bag)) return false;
+  if (![part.merchantTonics, part.boughtTonics, part.floorStartTonics].every((n) => n === undefined || count(n))) return false;
   const b = part.bonfire;
-  if (b !== null && !(isRecord(b) && runOk(b.run) && worldOk(b.world) && tallyOk(b.tally) && count(b.spent))) return false;
+  if (b !== null && !(isRecord(b) && runOk(b.run) && worldOk(b.world) && tallyOk(b.tally) && count(b.spent) && (b.tonics === undefined || count(b.tonics)))) return false;
   // A trial run and its launch go together: one without the other would play the wrong arena.
   return part.trial === null ? launch.trial === undefined : trialOk(part.trial) && launch.trial !== undefined;
 }
