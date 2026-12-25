@@ -172,7 +172,7 @@ Algunas plantas tienen un altar de piedra con una llama de jade. Al acercarte el
 | Rastreador | Cualquier disparo | Persigue al rival |
 | Réplica | Área | Un anillo a tu alrededor un instante después |
 | Ráfaga | Movimientos de varios golpes | Un golpe más |
-| Desgaste | Cualquiera | El rival hace un 25 % menos de daño durante 3 s |
+| Desgaste | Rápida | El rival hace un 25 % menos de daño durante 3 s |
 | Respuesta fantasma | Esquiva perfecta | Lanza un disparo de tu tipo que persigue |
 | Estela de brasas | Rodar | Deja un breve rastro que quema |
 | Detonación | Tus derrotas | El enemigo estalla y daña a los cercanos |

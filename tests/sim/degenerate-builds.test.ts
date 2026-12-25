@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HeldBoon } from '../../src/core/boons';
+import { BOONS } from '../../src/data/boons';
 import type { ItemId } from '../../src/data/items';
 import type { MoveId } from '../../src/data/moves';
 import type { SpeciesId } from '../../src/data/species';
@@ -101,11 +102,12 @@ describe('degenerate builds: no ranked build out-heals a lethal card bare', () =
   }
 
   // Altar boons (odd/tasks/altar-boons.md S10): far more of them than a main run gives, on the audit's best drain build.
-  // Without `sap` on purpose: on this build it flips 3 cards, and its number is the owner's to decide (the document's L6).
-  it('mimikyu-drain with every boon that does not weaken flips at most one fast card', () => {
+  // `sap` goes on the fast slot only: on the heavy or area move it made this build hold 3 and 2 fast cards forever.
+  it('mimikyu-drain with a full set of boons flips at most one fast card', () => {
+    expect(BOONS.sap).toMatchObject({ slots: ['fast'] });
     const boons: HeldBoon[] = [
-      { id: 'embers', slot: 'fast', floor: 1 },
-      { id: 'chain-spark', slot: 'fast', floor: 2 },
+      { id: 'sap', slot: 'fast', floor: 1 },
+      { id: 'embers', slot: 'fast', floor: 2 },
       { id: 'echo', slot: 'heavy', floor: 3 },
       { id: 'aftershock', slot: 'area', floor: 4 },
       { id: 'phantom-riposte', floor: 5 },

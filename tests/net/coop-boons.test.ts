@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { HeldBoon } from '../../src/core/boons';
 import type { GameEvent, HitClaim, PlayerInput } from '../../src/core/state';
+import { hitPlayer } from '../../src/core/step';
 import { playerSnapshot } from '../../src/core/sync';
 import { vec, type Vec2 } from '../../src/core/vec';
 import { createWorld, spawnEnemy } from '../../src/core/world';
+import { TUNING } from '../../src/data/tuning';
 import type { MoveId } from '../../src/data/moves';
 import type { SlotKind } from '../../src/data/slots';
 import type { BoonId } from '../../src/data/boons';
@@ -68,11 +70,32 @@ describe('co-op boons (guest)', () => {
   });
 
   it('seal and sap are kept by the host: one burst, one weakening', () => {
-    const loop = duel([null, 'play-rough', null, null], [held('seal', 'heavy'), held('sap', 'heavy')], [NEAR]);
-    guestUses(loop, 1, NEAR, 500);
+    const loop = duel(['shadow-claw', 'play-rough', null, null], [held('sap', 'fast'), held('seal', 'heavy')], [NEAR]);
+    guestUses(loop, 0, NEAR, 500);
     expect(loop.hostWorld.enemies[0]!.weakened?.factor).toBe(0.75);
-    for (let i = 0; i < ticksOf(1500); i++) loop.tick(IDLE, IDLE);
+    guestUses(loop, 1, NEAR, 2000);
     expect(loop.hostEvents.filter((e) => e.type === 'enemyHit' && e.burst)).toHaveLength(1);
+  });
+
+  it('phantom-riposte: the shot of a guest dodge reaches the host once', () => {
+    const loop = duel(['shadow-claw', null, null, null], [held('phantom-riposte')], [vec(500, 300)]);
+    loop.tick(IDLE, { ...IDLE, move: vec(0, -1), roll: true, aim: GUEST_AT });
+    for (let i = 0; i < ticksOf(TUNING.roll.iframesStartMs + 20); i++) loop.tick(IDLE, IDLE);
+    loop.guestWorld = hitPlayer(loop.guestWorld, { damage: 5 });
+    expect(loop.guestWorld.projectiles).toHaveLength(1);
+    for (let i = 0; i < ticksOf(2500); i++) loop.tick(IDLE, IDLE);
+    expect(claimsOf(loop)).toHaveLength(1);
+    expect(lost(loop, 0)).toBeGreaterThan(0);
+    once(loop, [0]);
+  });
+
+  it('keen-counter: the jump of a guest counterstep reaches the host once', () => {
+    const loop = duel(['shadow-claw', null, null, null], [held('keen-counter')], [NEAR, vec(424, 325)]);
+    loop.guestWorld = { ...loop.guestWorld, counterDue: ['e1'] };
+    for (let i = 0; i < ticksOf(1000); i++) loop.tick(IDLE, IDLE);
+    expect(lost(loop, 1)).toBeGreaterThan(0);
+    expect(claimsOf(loop).filter((c) => c.enemyId === 'e2')).toHaveLength(1);
+    once(loop, [0, 1]);
   });
 
   it('detonation: the guest burst reaches the host once', () => {

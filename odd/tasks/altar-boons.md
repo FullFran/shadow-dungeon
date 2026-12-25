@@ -18,7 +18,7 @@ Full design: `gh issue view 63 --comments`. Where this document and the issue di
 | seeker | any projectile move | homing 180°/s | `homing` |
 | aftershock | area | a ring around you a moment after the move | `zone` at `self` |
 | flurry | multi-hit moves | +1 hit | `hits` |
-| sap | any slot | target deals 25 % less for 3 s | `weaken` |
+| sap | fast | target deals 25 % less for 3 s | `weaken` |
 | phantom-riposte | perfect dodge | fires a homing shot of your type | new hook (`landHitOnPlayer`) |
 | ember-trail | roll | leaves a short burning trail | new hook (roll start) |
 | detonation | your kills | defeated enemy bursts in a small ring | new hook (`enemyDefeated` in `strikeEnemy`) |
@@ -38,13 +38,13 @@ Full design: `gh issue view 63 --comments`. Where this document and the issue di
 - [x] T1 (S1, S2, S3, S8) Data, fold into `playerMove` with its cache key, eligibility, seeded offer, the four mechanic hooks. Route: delegated writer (long-session backstop).
 - [x] T2 (S4, S5, S6, S7, S8) Altar roll and placement, pick, co-op, resume, bonfire, restart. Route: same writer as T1.
 - [x] T3 (S9) UI, input, i18n, art, browser check.
-- [ ] T4 (S10) Bot, tank audit, balance before/after, GDD. Done except the owner's decision on `sap` (L6).
+- [x] T4 (S10) Bot, tank audit, balance before/after, GDD.
 
 ## Parity checklist
 
 - [x] Every dungeon: iterate `DUNGEONS`, `CHALLENGES`, `SENDA_ROADS`; the Camino Hundido and shrine trials have none.
 - [x] Every playable species: iterate `PLAYABLE_SPECIES` x slots x `BOONS`; no boon that no starting loadout can be offered.
-- [ ] Solo and co-op (`tests/net/coop-boons.test.ts`). Missing: phantom-riposte and keen-counter from a guest, and a real two-player session.
+- [ ] Solo and co-op (`tests/net/coop-boons.test.ts`). Every boon that spawns or chains hits, from a guest. Missing: a real two-player session.
 - [x] Reload-resume, bonfire, restart floor.
 - [ ] Keyboard, pad, touch. Keyboard and touch played in a browser; the pad only through the shared window, not by hand.
 - [x] i18n es/en, GDD §3.
@@ -59,3 +59,4 @@ Full design: `gh issue view 63 --comments`. Where this document and the issue di
 - L5 2026-12-25, T3 done: 6696 tests, typecheck and build green. Played in a browser at 1280x720 (keyboard) and 844x390 (touch): altar, window, pick, HUD chip, Esc menu, map, end screen. Not checked by hand: a real gamepad and a real co-op session. Player-facing name: "favores" / "boons". Dev only: `?nearAltar=1`.
 - L6 2026-12-25, T4 measured on the commit before the altars (35ade67b) and on the branch. Full sweep, 960 runs each: 274 clears before, 277 after; normal/perfect 26 to 31 of 60, normal/average 22 to 17; no Nightmare clears either way. Fairness failures: `unseen-threats eclipse-chasm/normal` in both; new in the branch, `blind-hits crypt-of-the-sword-king/normal` (1 hit, F6 Aegislash). Blind hits overall 135 before, 133 after, and boons touch no enemy timing, so it is probably the different run and not the boons (not proven). CI subset with `--slots`, six seeds: 0 failures in both. No band was widened.
   Tank audit (rank +2, no items, nine boons at once): 9 of 10 builds stay within one flipped card. `mimikyu-drain` goes from 1 to 3, and `sap` alone does it: heavy 3, area 2, fast 1. Softer heavy values: 20 % still 3; 15 %, 10 %, or 25 % for 1.5 s give 1; area at 15 %, or 25 % for 1.5 s, still 2. Fast only keeps 25 % and passes. PENDING, the owner decides; recommended: `sap` on the fast slot only.
+- L7 2026-12-25, the owner on `sap` for the fast slot only: "perfecto! si, hazlo!". Done: with it, `mimikyu-drain` with a full set of boons stays at one flipped card (test). Added the two missing guest tests. The two open parity boxes need hands: a real gamepad and two real players.

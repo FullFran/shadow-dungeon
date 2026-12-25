@@ -43,7 +43,8 @@ export const BOONS: Readonly<Record<BoonId, BoonDef>> = {
   seeker: slot('seeker', ANY, { kind: 'homing', degPerSec: 180 }),
   aftershock: slot('aftershock', ['area'], { kind: 'zone', at: 'self', power: 30, radius: 84, lifetimeMs: 150, delayMs: 200 }),
   flurry: slot('flurry', ANY, { kind: 'hits', add: 1 }),
-  sap: slot('sap', ANY, { kind: 'weaken', factor: 0.75, durationMs: 3000 }),
+  // Fast only (owner, 2026-12-25): on heavy or area it let a drain build out-heal cards (tests/sim/degenerate-builds.test.ts).
+  sap: slot('sap', ['fast'], { kind: 'weaken', factor: 0.75, durationMs: 3000 }),
   'phantom-riposte': mechanic('phantom-riposte', 'riposte'),
   'ember-trail': mechanic('ember-trail', 'trail'),
   detonation: mechanic('detonation', 'detonation'),
