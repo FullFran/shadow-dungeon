@@ -9,6 +9,7 @@ import { h, mdWindow } from '../ui/window';
 import { SETTING_SLIDERS, applySetting, settingChoice, settingChoices, settingControlKind, settingRows, settingSections, type SettingRow, type SettingsAccess } from './settings-panel';
 import { inputOf, rebind, resetBindings, type BindAction } from '../adapters/bindings';
 import { bindingRows, rebindFeedback } from './key-bindings-panel';
+import { padSettingsSection } from './pad-settings-section';
 import '../styles/settings.css';
 import { deviceHint } from '../ui/device-hint';
 
@@ -21,6 +22,7 @@ import { deviceHint } from '../ui/device-hint';
  * dropdown. Every change goes through `access.update`, the path the cursor list always used.
  * Fixed geometry: the window never changes size between sections. Keyboard and gamepad: Up / Down
  * move between rows, Left / Right adjust, Enter acts, Q / E change section, Esc goes back.
+ * The Controller section rebinds the pad and sets its sticks and vibration (pad-settings-section.ts).
  * settings-panel.ts holds the tested model (which control, which options, which section).
  * The last section, Keyboard and mouse (issue #62), rebinds the play keys: click a box (or Enter on it), then press
  * the new key or mouse button; Esc cancels. Its model is key-bindings-panel.ts, the conflict policy bindings.ts.
@@ -63,7 +65,8 @@ export function settingsView(options: SettingsViewOptions): SettingsView {
   const sections = sectionsNow();
   // The keyboard and mouse section comes after the model's sections (its rows are not settings rows).
   const keysTab = sections.length;
-  const railEntries: { title: string; icon: PixelIconId }[] = [...sections, { title: t('bind.tab'), icon: 'controls' }];
+  const padTab = keysTab + 1;
+  const railEntries: { title: string; icon: PixelIconId }[] = [...sections, { title: t('bind.tab'), icon: 'controls' }, { title: t('pad.tab'), icon: 'controls' }];
   current = Math.min(Math.max(0, current), railEntries.length - 1);
 
   // ---- rail
@@ -327,7 +330,26 @@ export function settingsView(options: SettingsViewOptions): SettingsView {
     focusSlot(waiting.action, waiting.slot);
   }
 
+  const padSection = padSettingsSection({
+    access,
+    nav: (control) => navs.push(control),
+    about: (row, text) => aboutOf.set(row, text),
+    rerender: () => renderPanel(),
+    focus(id, selector) {
+      const control = rowsBox.querySelector<HTMLElement>(`[data-row="${id}"] ${selector}`);
+      if (!control) return;
+      pager.reveal(control.closest<HTMLElement>('.st-row')!);
+      control.focus({ preventScroll: true });
+    },
+  });
+
   const onCaptureKey = (e: KeyboardEvent): void => {
+    if (padSection.listening()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.code === 'Escape') padSection.cancel();
+      return;
+    }
     if (!listening) return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -358,6 +380,14 @@ export function settingsView(options: SettingsViewOptions): SettingsView {
     capture(inputOf(e.button));
   };
   const onCaptureClick = (e: MouseEvent): void => {
+    // A click or a tap while a controller button is awaited only cancels the wait. Taken on the click, not on the
+    // press: a press outside the window also sends Escape on release (ui/dismiss.ts), which must still find the wait.
+    if (padSection.listening()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      padSection.cancel();
+      return;
+    }
     if (!swallowClick) return;
     if (e.type !== 'contextmenu') swallowClick = false;
     e.preventDefault();
@@ -385,10 +415,12 @@ export function settingsView(options: SettingsViewOptions): SettingsView {
     dropdowns = [];
     navs = [];
     aboutOf = new Map();
-    const section = current === keysTab ? { title: t('bind.section'), icon: 'controls' as const, rows: [] } : sectionsNow()[current]!;
+    const section = current === keysTab ? { title: t('bind.section'), icon: 'controls' as const, rows: [] } : current === padTab ? { title: t('pad.tab'), icon: 'controls' as const, rows: [] } : sectionsNow()[current]!;
     heading.replaceChildren(pixelIconSvg(section.icon, 'px-icon'), h('span', { textContent: section.title }));
     if (current !== keysTab) bindStatus.textContent = '';
-    const rows = current === keysTab ? bindingElements() : section.rows.map(buildRow);
+    // The controller's status stays above the pages, so what a box waits for is read from any of them.
+    panel.replaceChildren(heading, ...(current === padTab ? [padSection.status] : []), rowsBox);
+    const rows = current === keysTab ? bindingElements() : current === padTab ? padSection.rows() : section.rows.map(buildRow);
     // The profile lives in General, beside the language.
     if (current === 0) rows.push(nicknameRow());
     rowsBox.replaceChildren(...rows);
@@ -420,6 +452,8 @@ export function settingsView(options: SettingsViewOptions): SettingsView {
 
   function setTab(next: number): void {
     listening = null;
+    padSection.cancel();
+    padSection.status.textContent = '';
     current = (next + tabs.length) % tabs.length;
     renderPanel();
     options.onTab?.(current);
@@ -442,6 +476,7 @@ export function settingsView(options: SettingsViewOptions): SettingsView {
     if (!win.isConnected) {
       window.removeEventListener('keydown', onKey, true);
       removeCapture();
+      padSection.dispose();
       return;
     }
     if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -532,6 +567,7 @@ export function settingsView(options: SettingsViewOptions): SettingsView {
     element: win,
     dispose() {
       pager.dispose();
+      padSection.dispose();
       window.removeEventListener('keydown', onKey, true);
       removeCapture();
       for (const box of dropdowns) box.dispose();

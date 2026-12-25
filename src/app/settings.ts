@@ -10,6 +10,7 @@ import { LOCK_TYPES, type LockType } from '../core/state';
 import { LANGUAGES, type Language } from '../i18n';
 import type { KeyValueStore } from '../adapters/storage';
 import { DEFAULT_BINDINGS, sanitizeBindings, type Bindings } from '../adapters/bindings';
+import { DEFAULT_PAD, sanitizePad, type PadSettings } from '../adapters/pad-bindings';
 import { EMPTY_BAG, sanitizeBagPick } from './bag-model';
 import type { ConsumableId } from '../data/consumables';
 import { TOUCH_MODES, type TouchMode, type TouchPrefs } from '../adapters/touch-mode';
@@ -61,6 +62,8 @@ export interface Settings {
   cardTimerTipSeen: boolean;
   /** Keyboard and mouse bindings (src/adapters/bindings.ts; issue #62). The defaults are the game's original keys. */
   keyBindings: Bindings;
+  /** Controller bindings, stick options and vibration (src/adapters/pad-bindings.ts). */
+  pad: PadSettings;
   /** The consumables packed for the next run (app/bag-model.ts; the loadout's bag step): the last bag, null = empty slot. */
   bag: readonly (ConsumableId | null)[];
 }
@@ -80,7 +83,7 @@ export const touchPrefsOf = (s: Pick<Settings, 'touchSize' | 'touchOpacity' | 't
 const offered = (value: unknown, choices: readonly number[], fallback: number): number => (typeof value === 'number' && choices.includes(value) ? value : fallback);
 
 export function defaultSettings(language: Language): Settings {
-  return { language, lockType: 'toggle', clickToLock: true, species: 'mimikyu', starterChosen: false, loadout: SPECIES.mimikyu.defaultLoadout, loadouts: {}, masterVolume: 0.7, musicVolume: 0.5, sfxVolume: 0.8, muted: false, touchMode: 'auto', autoAim: true, haptics: true, touchSize: 1, touchOpacity: 1, touchLeftHanded: false, nickname: '', difficulty: NEW_PLAYER_DIFFICULTY, figurations: 'on', showHints: true, bossPhaseTipSeen: false, perilousTipSeen: false, cardTimerTipSeen: false, keyBindings: DEFAULT_BINDINGS, bag: EMPTY_BAG };
+  return { language, lockType: 'toggle', clickToLock: true, species: 'mimikyu', starterChosen: false, loadout: SPECIES.mimikyu.defaultLoadout, loadouts: {}, masterVolume: 0.7, musicVolume: 0.5, sfxVolume: 0.8, muted: false, touchMode: 'auto', autoAim: true, haptics: true, touchSize: 1, touchOpacity: 1, touchLeftHanded: false, nickname: '', difficulty: NEW_PLAYER_DIFFICULTY, figurations: 'on', showHints: true, bossPhaseTipSeen: false, perilousTipSeen: false, cardTimerTipSeen: false, keyBindings: DEFAULT_BINDINGS, pad: DEFAULT_PAD, bag: EMPTY_BAG };
 }
 
 /** A stored volume clamped to 0..1, or the fallback when it is not a finite number. */
@@ -217,6 +220,7 @@ export function loadSettings(store: KeyValueStore, fallback: Settings, roster: r
     cardTimerTipSeen: typeof stored.cardTimerTipSeen === 'boolean' ? stored.cardTimerTipSeen : fallback.cardTimerTipSeen,
     // Each binding kept only while valid and conflict-free; older saves have none and get the defaults.
     keyBindings: stored.keyBindings === undefined ? fallback.keyBindings : sanitizeBindings(stored.keyBindings),
+    pad: stored.pad === undefined ? fallback.pad : sanitizePad(stored.pad),
     // Known kinds only, once each; older settings have none.
     bag: stored.bag === undefined ? fallback.bag : sanitizeBagPick(stored.bag),
   };
