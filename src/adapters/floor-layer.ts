@@ -7,8 +7,8 @@ import { floorProps, floorSignature, floorVariant, type ArtFloor, type ArtTheme,
 /**
  * The dungeon art pass drawn (odd/tasks/dungeon-art-pass.md): textured floor
  * tiles in three tones that drift in blotches across several tiles, wall tops
- * as each dungeon's terrain (cut stone, tree crowns, wet rock, mud banks, the
- * abyss's void), wall faces with depth and corner pieces, graded shadow at
+ * as each dungeon's terrain (cut stone, tree crowns, wet rock, mud banks,
+ * snowed-over ice, the abyss's void), wall faces with depth and corner pieces, graded shadow at
  * the wall bases, banks around water and toxic pools, and the props of
  * floor-art.ts. All original pixel art on the cell grid (src/ui/pixel-grid.ts),
  * colours from palette keys only. A generated floor is drawn once into an
@@ -40,6 +40,7 @@ const THEME_KEYS: Readonly<Record<ArtTheme, Palette>> = {
   forest: { leaf: '#3c6431', leafL: '#5a8a42', leafD: '#26431f', petal: '#d9cf9c', petal2: '#c27d8c', bark: '#4a3a2a', barkL: '#6a5439', stone: '#5a5e55', stoneL: '#767a6e' },
   caves: { cr: '#5fb4cc', crL: '#bfeaf7', crD: '#2c6377', glow: '#6fd3a4', glowD: '#2e6b54', wetD: 'rgba(8, 30, 44, 0.45)', foam: 'rgba(170, 220, 240, 0.35)', stone: '#3c4d58', stoneL: '#56707e' },
   swamp: { mud: '#2a2a1b', mudL: '#3c3a25', slime: '#7aa23a', slimeD: '#4c6a25', cap: '#80466a', capL: '#ad7590', bone: '#9f9a83', boneD: '#666250', bark: '#3a3328', barkL: '#55503d', leaf: '#3f5a2a', leafL: '#5a7a38' },
+  ossuary: { bone: '#b9b6a8', boneD: '#6f7278', snow: '#c3d7e2', snowD: '#8aa3b4', ice: '#6fa9c4', iceL: '#cdeefa', iceD: '#3a6076', wax: '#cfc6a6', flame: '#8fd8ff', cap: '#2b3a4a', capL: '#506a7e' },
   abyss: { ember: '#b8403a', emberL: '#ff8a5a', ash: '#4e4049', ashL: '#6e5c66', stone: '#3c2a33', stoneL: '#5a404b' },
 };
 
@@ -175,6 +176,10 @@ function themeAccent(g: Grid, theme: ArtTheme, x: number, y: number, s: (k: numb
       // A mud blot with a slime fleck.
       g.ellipse(ox + 4, oy + 4, 6, 3, 'mud').hline(ox, oy + 2, 5, 'mudL').set(ox + 6, oy + 4, 'slime');
       break;
+    case 'ossuary':
+      // A dusting of snow with a frost needle.
+      g.ellipse(ox + 4, oy + 4, 7, 3, 'snowD').hline(ox, oy + 2, 7, 'snow').set(ox + 9, oy + 6, 'iceL');
+      break;
     case 'abyss':
       // An ember vein in the rock.
       g.line(ox, oy, ox + 9, oy + 5, 1, 'ember').set(ox + 4, oy + 2, 'emberL');
@@ -293,6 +298,16 @@ function facePattern(g: Grid, theme: ArtTheme, x: number, fy: number, tx: number
         g.vline(dx, fy + 2, 3 + Math.floor(s(5 + i) * 6), 'slimeD');
       }
       break;
+    case 'ossuary':
+      // Bones laid in rows behind the ice, and snow caught at the foot.
+      g.hline(x, fy + 6, TILE, 'iceD');
+      for (let i = 0; i < 3; i++) {
+        const bx = x + 3 + i * 10 + Math.floor(s(i) * 3);
+        g.hline(bx, fy + 4, 6, 'boneD').set(bx, fy + 3, 'boneD').set(bx + 5, fy + 3, 'boneD');
+        if (s(5 + i) < 0.5) g.rect(bx + 1, fy + 7, 3, 3, 'boneD').set(bx + 1, fy + 8, 'wfD').set(bx + 3, fy + 8, 'wfD');
+      }
+      if (s(9) < 0.6) g.hline(x + Math.floor(s(8) * 12), fy + FACE - 2, 14, 'snowD');
+      break;
     default:
       break;
   }
@@ -328,6 +343,14 @@ const rock = (r: number) => (g: Grid, cx: number, cy: number) => {
   g.ellipse(cx + 1, cy + 1, r, r - 2, 'wbD');
   g.ellipse(cx, cy, r - 1, r - 3, 'wb');
   g.hline(cx - r + 4, cy - r + 4, r, 'wbL');
+};
+
+/** A block of ice with snow lying on its top. */
+const iceBlock = (r: number) => (g: Grid, cx: number, cy: number) => {
+  g.ellipse(cx + 1, cy + 1, r, r - 2, 'wbD');
+  g.ellipse(cx, cy, r - 1, r - 3, 'wb');
+  g.ellipse(cx - 1, cy - 2, r - 3, r - 5, 'cap');
+  g.hline(cx - r + 5, cy - r + 4, r, 'capL');
 };
 
 const mound = (r: number) => (g: Grid, cx: number, cy: number) => {
@@ -405,6 +428,16 @@ export function drawWallTop(g: Grid, theme: ArtTheme, grid: TileGrid, tx: number
         g.set(cx - 2, cy - 1, 'slime').set(cx + 3, cy + 1, 'leafL');
       }
       if (s(30) < 0.5) g.line(x + 4, y + bottom - 6, x + 14 + s(31) * 12, y + bottom - 2, 1, 'bark');
+      break;
+    }
+    case 'ossuary': {
+      for (let i = 0; i < 2; i++) {
+        const r = 9 + Math.floor(s(10 + i) * 4);
+        const cx = clampX(x + 8 + Math.floor(s(i) * 16), r);
+        const cy = clampY(y + 7 + Math.floor(s(5 + i) * (bottom - 10)), r - 2);
+        stamp(`iceBlock${r}`, r + 2, iceBlock(r), cx, cy);
+        if (s(20 + i) < 0.4) g.set(cx + 2, cy - r + 6, 'iceL');
+      }
       break;
     }
   }
@@ -524,6 +557,25 @@ export function drawProp(g: Grid, theme: ArtTheme, kind: PropKind, x: number, y:
       g.rect(cx - 4, cy - 3, 8, 7, 'bark').vline(cx - 4, cy - 3, 7, 'barkL');
       g.ellipse(cx, cy - 3, 4, 1, 'barkL').set(cx, cy - 3, 'bark');
       g.set(cx + 4, cy + 3, 'bark').set(cx - 5, cy + 3, 'bark').set(cx + 1, cy - 1, 'slimeD');
+      break;
+    case 'drift':
+      g.ellipse(cx, cy + 2, 9, 3, 'snowD').ellipse(cx - 1, cy + 1, 7, 2, 'snow').hline(cx - 4 * flip, cy - 2, 4, 'snow');
+      break;
+    case 'iceSpike':
+      g.ellipse(cx, cy + 4, 6, 2, 'sh');
+      for (let k = 0; k < 10; k++) g.hline(cx - Math.floor(k / 3), cy - 6 + k, 1 + Math.floor(k / 3) * 2, 'ice');
+      g.vline(cx, cy - 6, 8, 'iceL').vline(cx + 2, cy, 4, 'iceD');
+      g.rect(cx + 4 * flip, cy, 2, 4, 'ice').set(cx + 4 * flip, cy, 'iceL');
+      break;
+    case 'ribs':
+      g.ellipse(cx, cy + 4, 9, 2, 'snowD');
+      g.hline(cx - 7, cy + 2, 14, 'boneD');
+      for (let i = 0; i < 4; i++) g.vline(cx - 6 + i * 4, cy - 4 + (i % 2), 6 - (i % 2), 'bone').set(cx - 5 + i * 4, cy - 5 + (i % 2), 'bone');
+      break;
+    case 'candle':
+      g.ellipse(cx, cy + 4, 5, 2, 'snowD');
+      g.rect(cx - 1, cy - 1, 3, 5, 'wax').set(cx, cy - 3, 'flame').set(cx, cy - 4, 'iceL');
+      g.rect(cx + 4 * flip, cy + 2, 2, 2, 'wax');
       break;
     case 'splinters':
       g.ellipse(cx, cy + 3, 7, 2, 'sh');

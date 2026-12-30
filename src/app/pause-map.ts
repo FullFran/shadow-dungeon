@@ -10,13 +10,13 @@ import { PALETTE, RELIC, TYPE_COLORS } from '../ui/tokens';
 /**
  * The floor map of the pause menu (owner, 2026-11-04: "un mapa mucho más realista y visible"): the explored
  * floor drawn as real dungeon tiles from the game's own data (the minimap's memory of seen tiles, the floor's
- * wall grid, water, toxic pools and collapse), in the colours of the current dungeon's tileset. Pure and
+ * wall grid, water, ice, toxic pools and collapse), in the colours of the current dungeon's tileset. Pure and
  * tested: `buildPauseMap` makes the tile grid and the markers, `paintPauseMap` draws it on any 2D context.
  * Nothing here knows more than the minimap does: unexplored rooms stay dark, enemies show only on screen.
  */
 
 /** Tile kinds in draw order; the model stores indexes into this list. */
-export const MAP_KINDS = ['unknown', 'fog', 'rock', 'wall', 'face', 'floorA', 'floorB', 'water', 'pool', 'rubble'] as const;
+export const MAP_KINDS = ['unknown', 'fog', 'rock', 'wall', 'face', 'floorA', 'floorB', 'water', 'ice', 'pool', 'rubble'] as const;
 export type MapKind = (typeof MAP_KINDS)[number];
 
 /** Markers drawn over the tiles as pixel icons, and listed in the legend. */
@@ -93,6 +93,8 @@ export function buildPauseMap(world: WorldState, memory: MinimapMemory | null, v
         kind = floorSeen(x, y + 1) ? 'face' : beside ? 'wall' : 'rock';
       } else if (world.arena.water?.[i] === 1) {
         kind = 'water';
+      } else if (world.arena.ice?.[i] === 1) {
+        kind = 'ice';
       } else if (world.pools?.some((p) => Math.hypot((x + 0.5) * TILE - p.x, (y + 0.5) * TILE - p.y) <= p.radius)) {
         kind = 'pool';
       } else if (collapse && front > 0 && (collapse.dist[i] ?? -1) >= 0 && (collapse.dist[i] ?? -1) < front) {
@@ -201,6 +203,8 @@ export function mapColor(kind: MapKind, palette: TilePalette): string {
       return lift(palette.tileFloorB, 0.12);
     case 'water':
       return TYPE_COLORS.water.core;
+    case 'ice':
+      return lift(TYPE_COLORS.ice.core, 0.2);
     case 'pool':
       return TYPE_COLORS.poison.core;
     case 'rubble':

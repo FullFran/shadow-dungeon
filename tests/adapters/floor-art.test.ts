@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { generateFloor } from '../../src/core/dungeon';
 import { placePools } from '../../src/core/toxic';
 import { isWall, TILE } from '../../src/core/tiles';
+import { iceSheets } from '../../src/core/ice';
 import { shallowWater } from '../../src/core/water';
 import { CAVES, CHALLENGES, DUNGEONS, SENDA_ROADS, TUTORIAL } from '../../src/data/dungeons';
 import { SIMA_BANDS } from '../../src/data/sima';
@@ -61,13 +62,14 @@ describe('prop placement', () => {
     }
   });
 
-  it('keeps props off walls, stairs, the start, spawn points, doorways, water and toxic pools', () => {
+  it('keeps props off walls, stairs, the start, spawn points, doorways, water, ice and toxic pools', () => {
     for (const theme of ART_THEMES) {
       for (const seed of SEEDS) {
         const floor = generateFloor(seed, 3);
         const water = theme === 'caves' ? shallowWater(floor, CAVES.water!) : undefined;
         const pools = theme === 'swamp' ? placePools(floor, seed) : undefined;
-        const props = floorProps({ ...floor, ...(water ? { water } : {}), ...(pools ? { pools } : {}) }, theme);
+        const ice = theme === 'ossuary' ? iceSheets(floor) : undefined;
+        const props = floorProps({ ...floor, ...(water ? { water } : {}), ...(ice ? { ice } : {}), ...(pools ? { pools } : {}) }, theme);
         const reserved = new Set([floor.start, floor.stairs, ...floor.spawns.map((s) => s.tile)].map((t) => `${t.x},${t.y}`));
         for (const p of props) {
           const at = `${theme} seed ${seed} prop ${p.kind} at ${p.x},${p.y}`;
@@ -76,6 +78,7 @@ describe('prop placement', () => {
           expect(isDoorway(floor.rooms, floor, p.x, p.y), at).toBe(false);
           expect(Math.max(Math.abs(p.x - floor.stairs.x), Math.abs(p.y - floor.stairs.y)), at).toBeGreaterThan(1);
           if (water) expect(water[p.y * floor.cols + p.x], at).not.toBe(1);
+          if (ice) expect(ice[p.y * floor.cols + p.x], at).not.toBe(1);
           for (const pool of pools ?? []) expect(Math.hypot((p.x + 0.5) * TILE - pool.x, (p.y + 0.5) * TILE - pool.y), at).toBeGreaterThan(pool.radius);
         }
       }

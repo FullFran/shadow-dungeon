@@ -8,21 +8,21 @@ import { decorHash } from './crypt-decor';
  * The dungeon art pass (odd/tasks/dungeon-art-pass.md, docs/gdd.md "Arte de
  * las mazmorras"): which art set a floor wears, where its props stand and
  * which variant each floor tile shows. Presentation only and pure: placement
- * reads nothing but the floor's grid, rooms, water and toxic pools, which
+ * reads nothing but the floor's grid, rooms, water, ice and toxic pools, which
  * every co-op peer shares, so every peer sees the same floor; nothing here
  * collides, and the simulation never imports it.
  *
  * Props stand on the ring of room tiles along the walls (where the generator
  * never puts a spawn; the start and the stairs are room centres), never at a
  * doorway or next to one, never in a corridor (the chokepoints), never near
- * the stairs, never in water or a toxic pool. The rest of the floor is
+ * the stairs, never in water, on ice or in a toxic pool. The rest of the floor is
  * dressed by its tile variants (speckles, pebbles, tufts baked into the tile).
  */
 
-/** One art set per look: the four dungeon decors and the Sima's abyss. */
-export type ArtTheme = 'crypt' | 'forest' | 'caves' | 'swamp' | 'abyss';
+/** One art set per look: the five dungeon decors and the Sima's abyss. */
+export type ArtTheme = 'crypt' | 'forest' | 'caves' | 'swamp' | 'ossuary' | 'abyss';
 
-export const ART_THEMES: readonly ArtTheme[] = ['crypt', 'forest', 'caves', 'swamp', 'abyss'];
+export const ART_THEMES: readonly ArtTheme[] = ['crypt', 'forest', 'caves', 'swamp', 'ossuary', 'abyss'];
 
 export type PropKind =
   // Crypt: old bones, fallen masonry, a cracked urn, cobwebs in the corners.
@@ -46,6 +46,11 @@ export type PropKind =
   | 'skull'
   | 'toadstool'
   | 'stump'
+  // Ossuary: snow drifts, ice needles, a rib cage half buried, a candle someone left.
+  | 'drift'
+  | 'iceSpike'
+  | 'ribs'
+  | 'candle'
   // Abyss: rock splinters, eclipse-red crystals, ash drifts.
   | 'splinters'
   | 'redShard'
@@ -103,6 +108,16 @@ export const THEME_SETS: Readonly<Record<ArtTheme, ThemeSet>> = {
       { kind: 'tuft', weight: 2 },
     ],
   },
+  ossuary: {
+    chance: 0.45,
+    props: [
+      { kind: 'drift', weight: 3.5 },
+      { kind: 'iceSpike', weight: 2.2 },
+      { kind: 'bones', weight: 1.4 },
+      { kind: 'ribs', weight: 1.2 },
+      { kind: 'candle', weight: 0.7 },
+    ],
+  },
   abyss: {
     chance: 0.4,
     props: [
@@ -130,6 +145,8 @@ export type ArtFloor = TileGrid & {
   rooms?: readonly TileRect[];
   /** Flooded Caves: 1 = shallow water (core/water.ts). */
   water?: readonly number[];
+  /** Frozen Ossuary: 1 = an ice sheet (core/ice.ts). */
+  ice?: readonly number[];
   /** Toxic Swamp: its pools (core/toxic.ts), in world px. */
   pools?: readonly ToxicPool[];
 };
@@ -179,7 +196,7 @@ export function floorProps(floor: ArtFloor, theme: ArtTheme): FloorProp[] {
   const rooms = floor.rooms ?? [];
   const out: FloorProp[] = [];
   const centres = rooms.map((r) => ({ x: r.x + Math.floor(r.width / 2), y: r.y + Math.floor(r.height / 2) }));
-  const wet = (x: number, y: number) => floor.water?.[y * floor.cols + x] === 1;
+  const wet = (x: number, y: number) => floor.water?.[y * floor.cols + x] === 1 || floor.ice?.[y * floor.cols + x] === 1;
   const pooled = (x: number, y: number) => (floor.pools ?? []).some((p) => Math.hypot((x + 0.5) * TILE - p.x, (y + 0.5) * TILE - p.y) <= p.radius + TILE * 0.6);
   for (const room of rooms) {
     // Doorways: an edge tile with walkable ground just outside the room.

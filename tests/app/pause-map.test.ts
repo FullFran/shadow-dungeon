@@ -28,19 +28,21 @@ const floor = generateFloor(11, 2);
 const base = (): WorldState => loadFloor(createWorld({ seed: 1, arena: { width: 1, height: 1 }, playerPos: vec(0, 0) }), floor);
 const tileIndex = (x: number, y: number) => y * floor.cols + x;
 
-/** A world that shows every tile kind: the start room seen, with water, a toxic pool and rubble in it. */
+/** A world that shows every tile kind: the start room seen, with water, ice, a toxic pool and rubble in it. */
 function everyKind(): { world: WorldState; memory: MinimapMemory } {
   const memory = createMemory(floor);
   revealAround(memory, floor, floor.rooms, floor.start);
   const room = floor.rooms[floor.startRoom]!;
   const water = new Array<number>(floor.cols * floor.rows).fill(0);
   water[tileIndex(room.x, room.y)] = 1;
+  const ice = new Array<number>(floor.cols * floor.rows).fill(0);
+  ice[tileIndex(room.x + 1, room.y)] = 1;
   const dist = new Array<number>(floor.cols * floor.rows).fill(-1);
   dist[tileIndex(room.x + room.width - 1, room.y + room.height - 1)] = 0;
   const w = base();
   const world: WorldState = {
     ...w,
-    arena: { ...w.arena, water },
+    arena: { ...w.arena, water, ice },
     pools: [{ x: (room.x + 1.5) * TILE, y: (room.y + 1.5) * TILE, radius: TILE / 3 }],
     collapse: { dist, elapsedMs: 600_000, damageMs: 0 },
   };
@@ -96,7 +98,7 @@ describe('pause map model', () => {
   it('lists in the legend only what the map really shows', () => {
     const { world, memory } = everyKind();
     const legend = legendOf(buildPauseMap(world, memory, VIEW));
-    expect(legend.tiles).toEqual(expect.arrayContaining(['floorA', 'wall', 'water', 'pool', 'rubble', 'fog']));
+    expect(legend.tiles).toEqual(expect.arrayContaining(['floorA', 'wall', 'water', 'ice', 'pool', 'rubble', 'fog']));
     expect(legend.markers).toContain('player');
     expect(legend.markers).not.toContain('partner');
   });

@@ -66,6 +66,7 @@ import { createBulletAtlas } from './bullet-atlas';
 import { MARK_CELL_PX, MARK_COLORS, MARK_HEIGHT, MARK_WIDTH, perilousMarkGrid, perilousMarkScale, perilousRim } from './perilous-art';
 import { drawEnemyShotVfx, drawPlayerVfx, drawProjectileVfx, enemyAttackType, enemyShotLook, playerVfx, telegraphFill, withAlpha, type DrawnProjectile } from './move-vfx';
 import { ringRadius } from '../core/roster';
+import { chill } from '../core/ice';
 import { rollReach } from '../core/swamp-brains';
 import { disguiseOf } from '../core/activation';
 import { drawGraveMask, drawKeystone } from './grave-mask';
@@ -79,6 +80,7 @@ import { forestDecor, wispGuide, type Firefly, type ForestDecor } from './forest
 import { arenaFireflies, drawForestAir, drawForestArena, drawForestFloorDecor, drawForestTree, drawWisp } from './forest-draw';
 import { tileDistances } from '../core/dungeon';
 import { cacheLeft } from '../core/wisp';
+import { drawFrost, drawIcicles, drawOssuaryArena, drawOssuaryBlock, drawSleeper, drawSnow, iceTile, ossuaryDecor, type OssuaryDecor } from './ossuary-decor';
 import { drawDeadTree, drawGas, drawPool, drawReeds, drawSpores, drawSwampArena, drawSwampBlock, drawToxicMist, swampDecor, type SwampDecor } from './swamp-decor';
 import { drawFallingLight, drawSimaBackdrop, eliteFilter, type SimaLook } from './sima-backdrop';
 
@@ -465,7 +467,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
   function tiles(state: WorldState, grid: TileGrid, view: Rect, timeMs: number, palette: TilePalette, theme: ArtTheme): void {
     const layer = floorLayer(
       grid,
-      () => ({ ...grid, rooms: state.arena.rooms ?? [], ...(state.arena.water ? { water: state.arena.water } : {}), ...(state.pools ? { pools: state.pools } : {}) }),
+      () => ({ ...grid, rooms: state.arena.rooms ?? [], ...(state.arena.water ? { water: state.arena.water } : {}), ...(state.arena.ice ? { ice: state.arena.ice } : {}), ...(state.pools ? { pools: state.pools } : {}) }),
       palette,
       theme,
     );
@@ -713,6 +715,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
       if (decor === 'forest') drawForestFloorDecor(ctx, forestFloor(state), view, timeMs, fallenAt(state));
       if (decor === 'caves') caveFloorDecor(state, view, timeMs);
       if (decor === 'swamp') swampFloorDecor(state, view, timeMs);
+      if (decor === 'ossuary') ossuaryFloorDecor(state, view, timeMs);
       // A thin rim marks where the map ends and the void begins.
       ctx.strokeStyle = COLORS.mapRim;
       ctx.lineWidth = 1;
@@ -738,6 +741,28 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
     if (decor === 'forest') drawForestArena(ctx, width, height, timeMs);
     if (decor === 'caves') cavesArena(ctx, width, height, timeMs, caveCrystal);
     if (decor === 'swamp') drawSwampArena(ctx, width, height);
+    if (decor === 'ossuary') drawOssuaryArena(ctx, width, height);
+  }
+
+  /** Ossuary decoration of a generated floor: ice sheets, icicles and the sleepers in the walls; placement worked out once per floor. */
+  const ossuaryDecorOf = new WeakMap<TileGrid, OssuaryDecor>();
+  function ossuaryFloorDecor(state: WorldState, view: Rect, timeMs: number): void {
+    const grid = state.arena.tiles!;
+    let decor = ossuaryDecorOf.get(grid);
+    if (!decor) {
+      decor = ossuaryDecor(grid);
+      ossuaryDecorOf.set(grid, decor);
+    }
+    const { x0, y0, x1, y1 } = visibleTiles(view, grid);
+    const fallen = fallenAt(state);
+    const ice = state.arena.ice;
+    if (ice) {
+      const icy = (tx: number, ty: number) => ice[ty * grid.cols + tx] === 1;
+      for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (icy(tx, ty) && !fallen(tx, ty)) iceTile(ctx, tx * TILE, ty * TILE, tx, ty, timeMs, icy);
+    }
+    const shown = (t: { x: number; y: number }) => t.x >= x0 - 1 && t.x <= x1 + 1 && t.y >= y0 - 1 && t.y <= y1 + 1 && !fallen(t.x, t.y);
+    for (const t of decor.icicles) if (shown(t)) drawIcicles(ctx, t.x * TILE, t.y * TILE, decorHash(t.x, t.y, 65));
+    for (const t of decor.sleepers) if (shown(t)) drawSleeper(ctx, t.x * TILE, t.y * TILE, decorHash(t.x, t.y, 66), timeMs);
   }
 
   /** Caves decoration of a generated floor: pools (deep at the rock), crystals and drops; placement worked out once per floor. */
@@ -892,6 +917,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
   function pillar(rect: Obstacle, decor: Decor, timeMs: number): Drawable {
     const lift = 18;
     if (decor === 'swamp') return { y: rect.y + rect.height, draw: () => drawSwampBlock(ctx, rect, timeMs) };
+    if (decor === 'ossuary') return { y: rect.y + rect.height, draw: () => drawOssuaryBlock(ctx, rect, lift) };
     if (decor === 'crypt' && !rect.cover) return treasure(rect, timeMs);
     // The forest's arenas: old trees (the roost's thick ones stop arrows).
     if (decor === 'forest') return { y: rect.y + rect.height, draw: () => drawForestTree(ctx, rect, lift, rect.cover === true) };
@@ -2010,6 +2036,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
       drawToxicMist(ctx, view, timeMs);
       drawSpores(ctx, view, timeMs);
     }
+    if (frame.decor === 'ossuary') drawSnow(ctx, view, timeMs);
 
     // Screen space: slow-mo tint and HUD.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2017,6 +2044,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
       ctx.fillStyle = COLORS.slowMo;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    if (current.arena.cold) drawFrost(ctx, canvas.width, canvas.height, chill(current.player), timeMs);
     // A bare frame (the move tutor's preview) is the world only: no HUD, minimap, log or notices.
     if (frame.bare) return;
     // The HUD has its own scale: on desktop a big window shows more HUD space, not bigger panels.

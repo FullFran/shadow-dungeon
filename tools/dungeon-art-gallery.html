@@ -35,7 +35,7 @@
 <script type="module">
   import { TILE } from '../src/core/tiles.ts';
   import { startRun } from '../src/core/run.ts';
-  import { CRYPT, FOREST, CAVES, SWAMP, ECLIPSE } from '../src/data/dungeons.ts';
+  import { CRYPT, FOREST, CAVES, SWAMP, OSSUARY, ECLIPSE } from '../src/data/dungeons.ts';
   import { FLOOR_VARIANTS, THEME_SETS } from '../src/adapters/floor-art.ts';
   import { artGrid, drawFloorTile, drawProp, paintArena, paintFloor } from '../src/adapters/floor-layer.ts';
 
@@ -49,6 +49,7 @@
     { theme: 'forest', label: 'Bosque Brumoso', dungeon: FOREST },
     { theme: 'caves', label: 'Cuevas Inundadas', dungeon: CAVES },
     { theme: 'swamp', label: 'Pantano Tóxico', dungeon: SWAMP },
+    { theme: 'ossuary', label: 'Osario Helado', dungeon: OSSUARY },
     { theme: 'abyss', label: 'Sima (abismo)', dungeon: ECLIPSE },
   ];
   const seedSelect = document.getElementById('seed');
