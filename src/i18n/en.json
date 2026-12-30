@@ -1629,6 +1629,7 @@
   "shrine.carry": "Between fights: +30% HP.",
   "shrine.carry.none": "Nothing heals between fights.",
   "shrine.locked.nightmare": "Sealed: win it on Nightmare first.",
+  "shrine.locked.family": "Sealed: you need someone of {name}'s family.",
   "shrine.lunatic.text": "Lunatic: cards are denser and faster, and not even capturing them heals.",
   "shrine.noHit": "Unscathed",
   "shrine.won": "Oath kept",

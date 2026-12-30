@@ -1629,6 +1629,7 @@
   "shrine.carry": "Entre combates: +30 % de PS.",
   "shrine.carry.none": "Entre combates no recuperas nada.",
   "shrine.locked.nightmare": "Sellado: supéralo antes en Pesadilla.",
+  "shrine.locked.family": "Sellado: necesitas a alguien de la familia de {name}.",
   "shrine.lunatic.text": "Lunatic: las cartas son más densas y rápidas, y ni capturarlas te cura.",
   "shrine.noHit": "Sin rasguños",
   "shrine.won": "Juramento cumplido",

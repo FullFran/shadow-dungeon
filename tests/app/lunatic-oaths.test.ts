@@ -19,7 +19,7 @@ import { EMPTY_RECORDS, recordRun } from '../../src/town/records';
 import { EMPTY_SHRINE, gauntletReward, nightmareWon, readShrine, recordTrial, saveTrial, trialBest } from '../../src/town/shrine-records';
 
 const allBeaten = new Set<string>(SHRINE_BOSSES.map((b) => b.boss));
-const input = (over: Partial<HallInput> = {}): HallInput => ({ shrine: EMPTY_SHRINE, beaten: allBeaten, nightmare: new Set(), heralds: [], tier: 'lunatic', ...over });
+const input = (over: Partial<HallInput> = {}): HallInput => ({ shrine: EMPTY_SHRINE, beaten: allBeaten, nightmare: new Set(), heralds: [], roster: null, tier: 'lunatic', ...over });
 const everything = new Set<string>([...allBeaten, ...ALL_GAUNTLETS.map((g) => g.id)]);
 
 describe("the Sendas' last oaths", () => {
@@ -86,6 +86,11 @@ describe('what opens a Lunatic oath', () => {
     }
     expect(hallCards('gauntlets', input()).map((c) => c.id)).toEqual(ALL_GAUNTLETS.map((g) => g.id));
     // A boss never beaten stays a silhouette.
+    // Nobody of the family to bring: sealed, and it says why (the picker would open empty).
+    for (const card of hallCards('gauntlets', input({ nightmare: everything, roster: ['mimikyu'] }))) {
+      const line = card.species;
+      expect([card.id, card.state, card.needsFamily]).toEqual([card.id, line && line !== 'mimikyu' ? 'locked' : 'open', line !== null && line !== 'mimikyu']);
+    }
     // Eleven cards named «Último juramento» would read the same: each shows its own Pokémon.
     expect(hallCards('gauntlets', input()).map((c) => c.species)).toEqual(ALL_GAUNTLETS.map((g) => g.line ?? null));
     expect(hallCards('reflections', input({ beaten: new Set() })).every((c) => c.silhouette && !c.needsNightmare)).toBe(true);

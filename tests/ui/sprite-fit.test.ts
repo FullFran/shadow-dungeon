@@ -32,7 +32,7 @@ describe('sprite fit', () => {
     const who = new Set(frames().map((f) => f.who));
     for (const id of PLAYABLE_SPECIES) expect(who.has(id), id).toBe(true);
     for (const stop of SHRINE_BOSSES) expect(who.has(stop.boss), stop.boss).toBe(true);
-    const cards = hallCards('reflections', { shrine: EMPTY_SHRINE, beaten: new Set(SHRINE_BOSSES.map((b) => b.boss)), nightmare: new Set(), heralds: [], tier: 'normal' });
+    const cards = hallCards('reflections', { shrine: EMPTY_SHRINE, beaten: new Set(SHRINE_BOSSES.map((b) => b.boss)), nightmare: new Set(), heralds: [], roster: null, tier: 'normal' });
     for (const card of cards) if (card.species) expect(who.has(card.species), card.species).toBe(true);
   });
 

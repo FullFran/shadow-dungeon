@@ -1,3 +1,4 @@
+import { lineOf } from '../core/evolution';
 import { gauntletStops, heraldStop, SHRINE_BOSSES, type BossStop } from '../core/shrine';
 import type { Difficulty } from '../data/difficulty';
 import { gauntletsOn } from '../data/shrine';
@@ -20,6 +21,8 @@ export interface HallInput {
   /** Bosses and gauntlets won on Nightmare: what Lunatic opens for. */
   nightmare: ReadonlySet<string>;
   heralds: readonly BestiaryEntry[];
+  /** The Pokémon there are to fight with: a Senda's oath needs one of its family (null: anyone may bring theirs, a room). */
+  roster: readonly SpeciesId[] | null;
   tier: Difficulty;
 }
 
@@ -44,6 +47,8 @@ export interface OathCard {
   missing: number;
   /** Locked only because it was never won on Nightmare (a Lunatic oath). */
   needsNightmare: boolean;
+  /** Locked only because nobody of its Senda's family is in the roster. */
+  needsFamily: boolean;
 }
 
 const MAX_HERALDS = 8;
@@ -76,6 +81,7 @@ export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
         rewardTaken: false,
         missing: 0,
         needsNightmare: known && state === 'locked',
+        needsFamily: false,
       };
     });
   }
@@ -84,7 +90,8 @@ export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
       const best = trialBest(shrine, 'gauntlet', g.id, tier);
       // A Senda's bosses are not the shrine's: its Nightmare chapter alone opens its oath.
       const unlocked = g.line !== undefined || gauntletUnlocked(g.id, beaten);
-      const state = stateOf(unlocked && ready(g.id), best, 'gauntlet');
+      const family = g.line === undefined || input.roster === null || input.roster.some((id) => lineOf(id) === g.line);
+      const state = stateOf(unlocked && ready(g.id) && family, best, 'gauntlet');
       return {
         id: g.id,
         kind: 'gauntlet',
@@ -98,12 +105,13 @@ export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
         reward: gauntletReward(g.id, tier),
         rewardTaken: best !== null,
         missing: unlocked ? 0 : g.bosses.filter((b) => !beaten.has(b)).length,
-        needsNightmare: unlocked && state === 'locked',
+        needsNightmare: unlocked && !ready(g.id),
+        needsFamily: ready(g.id) && !family,
       };
     });
   }
   return metHeralds(input.heralds).map(
-    (e): OathCard => ({ id: String(e.seed), kind: 'herald', state: 'open', icon: 'mirror', species: null, silhouette: false, stops: [heraldStop(e.seed)], best: null, group: null, reward: null, rewardTaken: false, needsNightmare: false, missing: 0 }),
+    (e): OathCard => ({ id: String(e.seed), kind: 'herald', state: 'open', icon: 'mirror', species: null, silhouette: false, stops: [heraldStop(e.seed)], best: null, group: null, reward: null, rewardTaken: false, needsNightmare: false, needsFamily: false, missing: 0 }),
   );
 }
 
@@ -161,6 +169,7 @@ export const SHRINE_HALL_KEYS = [
   'shrine.heralds.text',
   'shrine.locked',
   'shrine.locked.nightmare',
+  'shrine.locked.family',
   'shrine.gauntlet.senda',
   'shrine.gauntlet.line',
   'shrine.carry.none',

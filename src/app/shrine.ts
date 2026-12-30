@@ -45,6 +45,8 @@ export interface ShrineOptions {
   beaten: ReadonlySet<string>;
   nightmare: ReadonlySet<string>;
   heralds: readonly BestiaryEntry[];
+  /** Who may swear: see `HallInput.roster`. */
+  roster: HallInput['roster'];
   difficulty: Difficulty;
   /** The tier row changed (a run's tier is remembered as the player's; Lunatic is only the shrine's). */
   onTier?(d: Difficulty): void;
@@ -109,7 +111,7 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
   let tab: HallTab = tabOf(options.view ?? 'main', options.heralds.length > 0);
   let focused: string | undefined = options.focus;
   let cards: OathCard[] = [];
-  const hall = (): HallInput => ({ shrine: options.shrine, beaten: options.beaten, nightmare: options.nightmare, heralds: options.heralds, tier });
+  const hall = (): HallInput => ({ shrine: options.shrine, beaten: options.beaten, nightmare: options.nightmare, heralds: options.heralds, roster: options.roster, tier });
 
   const tabBar = h('div', { className: 'oa-tabs' });
   tabBar.setAttribute('role', 'tablist');
@@ -162,7 +164,7 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
       h('div', { className: `hl-stage-art sprite-box${card.silhouette ? ' is-silhouette' : ''}` }, [card.species && options.sheets ? portrait(options.sheets, card.species, 4) : pixelIconSvg(card.icon, 'px-icon hl-stage-icon')]),
       h('div', { className: 'hl-stage-sign' }),
     );
-    const hidden = sealed && !card.needsNightmare;
+    const hidden = sealed && !card.needsNightmare && !card.needsFamily;
     name.textContent = hidden ? t('shrine.sealed.name') : title;
     state.replaceChildren(chip(t(`shrine.state.${card.state}`), `is-${card.state}`), ...(card.best?.noHit ? [chip(t('shrine.noHit'), 'is-nohit')] : []));
     const stop = card.stops[0];
@@ -171,7 +173,7 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
       rule.push(card.needsNightmare ? t('shrine.locked.nightmare') : sealed ? t('shrine.sealed.boss') : t(`shrine.role.${stop!.role}`).replace('{dungeon}', t(dungeonById(stop!.dungeon).lore.nameKey)), t('shrine.reflections.text'));
     } else if (card.kind === 'gauntlet') {
       const line = gauntletById(card.id as GauntletId).line;
-      rule.push(card.needsNightmare ? t('shrine.locked.nightmare') : sealed ? t('shrine.locked').replace('{count}', String(card.missing)) : line ? t('shrine.gauntlet.line').replace('{name}', t(`species.${line}`)) : t('shrine.gauntlets.text'), t(tier === 'lunatic' ? 'shrine.carry.none' : 'shrine.carry'));
+      rule.push(card.needsNightmare ? t('shrine.locked.nightmare') : card.needsFamily ? t('shrine.locked.family').replace('{name}', t(`species.${line!}`)) : sealed ? t('shrine.locked').replace('{count}', String(card.missing)) : line ? t('shrine.gauntlet.line').replace('{name}', t(`species.${line}`)) : t('shrine.gauntlets.text'), t(tier === 'lunatic' ? 'shrine.carry.none' : 'shrine.carry'));
     } else rule.push(t('shrine.heralds.text'), t('shrine.herald.seed').replace('{seed}', card.id));
     if (tier === 'lunatic') rule.push(t('shrine.lunatic.text'));
     rules.replaceChildren(h('h3', { textContent: t('shrine.rules') }), ...rule.map((r) => (typeof r === 'string' ? h('p', { textContent: r }) : r)));
@@ -208,13 +210,13 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
   const buildCards = (): void => {
     cardEls = cards.map((card) => {
       const sealed = card.state === 'locked';
-      const label = sealed && !card.needsNightmare ? t('shrine.sealed.name') : card.kind === 'herald' ? (options.heralds.find((e) => String(e.seed) === card.id)?.name ?? '') : card.kind === 'gauntlet' && !card.species ? gauntletName(card.id as GauntletId) : bossName(card.species ?? card.id);
+      const label = sealed && !card.needsNightmare && !card.needsFamily ? t('shrine.sealed.name') : card.kind === 'herald' ? (options.heralds.find((e) => String(e.seed) === card.id)?.name ?? '') : card.kind === 'gauntlet' && !card.species ? gauntletName(card.id as GauntletId) : bossName(card.species ?? card.id);
       const art = h('span', { className: `hl-card-art sprite-box${card.silhouette ? ' is-silhouette' : ''}` }, [
         card.species && options.sheets ? portrait(options.sheets, card.species, 2) : pixelIconSvg(card.icon, 'px-icon hl-card-icon'),
         ...(card.silhouette ? [pixelIconSvg('seal', 'px-icon hl-card-seal')] : []),
       ]);
       const sub = sealed
-        ? card.kind === 'gauntlet' && !card.needsNightmare
+        ? card.kind === 'gauntlet' && card.missing > 0
           ? t('shrine.locked').replace('{count}', String(card.missing))
           : t('shrine.state.locked')
         : card.best

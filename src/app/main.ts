@@ -1770,6 +1770,7 @@ function shrineScreen(root: HTMLElement, from: ShrineFrom = 'title', view?: Shri
     beaten: beatenBosses(readRecords(store)),
     nightmare: nightmareWon(readRecords(store), readShrine(store)),
     heralds: readBestiary(store),
+    roster: r ? null : selectableOf(loadSave(store)),
     // A room's tier is the host's for the room (the town's tier row too).
     difficulty: tier ?? (r ? r.session.difficulty() : settings.difficulty),
     sheets: sheetsReady(),
