@@ -45,6 +45,52 @@ export function compareVersions(a: string, b: string): number {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '0.19.0',
+    date: '2026-12-30',
+    sections: {
+      new: [
+        {
+          es: 'Osario Helado: la quinta mazmorra, con diez plantas y enemigos nuevos. El hielo te hace resbalar y el frío muerde si te quedas quieto. Los Pokémon de tipo Hielo no notan ninguna de las dos cosas.',
+          en: 'Frozen Ossuary: the fifth dungeon, with ten floors and new enemies. The ice makes you slide and the cold bites if you stand still. Ice-type Pokémon feel neither.',
+          icon: 'gate',
+        },
+        {
+          es: 'Dos jefas nuevas: una hermana que guarda la puerta y Froslass, la que arropa a los dormidos. Una de ellas lleva mucho tiempo faltando en casa.',
+          en: 'Two new bosses: a sister who keeps the door, and Froslass, who tucks in the sleepers. One of them has been missing from home for a long time.',
+          icon: 'paw',
+        },
+        {
+          es: 'Aldea del Último Invierno: un mapa nuevo al este de la Ciénaga, con la entrada del Osario y una vecina que busca a quien quiera sufrir.',
+          en: 'Last Winter Village: a new map east of the swamp, with the way into the Ossuary and a neighbour looking for anyone willing to suffer.',
+          icon: 'rise',
+        },
+        {
+          es: 'Dificultad Lunatic: Lunatone te ofrece los juramentos del Santuario con cartas más densas y rápidas, y sin una sola cura. Cada uno se abre al ganarlo en Pesadilla.',
+          en: 'Lunatic difficulty: Lunatone offers you the shrine\'s oaths with denser, faster cards and not a single heal. Each one opens once you win it on Nightmare.',
+          icon: 'star',
+        },
+        {
+          es: 'Último juramento de cada Senda, solo en Lunatic: todos los jefes de la Senda seguidos, sin curarte, con un Pokémon de esa familia. Se abre al acabar su capítulo III en Pesadilla.',
+          en: 'The last oath of each Path, only on Lunatic: every boss of the Path in a row, with no healing, using a Pokémon of that family. It opens once you finish its chapter III on Nightmare.',
+          icon: 'trophy',
+        },
+      ],
+      improved: [
+        {
+          es: 'La Sima del Eclipse tiene un bioma más, el helado, y ahora cada partida elige cuáles salen y en qué orden. Las dos jefas nuevas también pueden aparecer.',
+          en: 'The Eclipse Chasm has one more biome, the frozen one, and each run now picks which ones appear and in what order. The two new bosses can turn up too.',
+          icon: 'pit',
+        },
+      ],
+      balance: [
+        {
+          es: 'El desafío «Todos los juramentos» pasa de 8 jefes a 10, así que los tiempos anteriores se hicieron con dos menos. Los dos desafíos seguidos del Santuario se vuelven a sellar hasta que venzas a los jefes nuevos.',
+          en: 'The "Every Oath" gauntlet goes from 8 bosses to 10, so earlier times were set with two fewer. The shrine\'s two gauntlets are sealed again until you beat the new bosses.',
+        },
+      ],
+    },
+  },
+  {
     version: '0.18.0',
     date: '2026-12-25',
     sections: {

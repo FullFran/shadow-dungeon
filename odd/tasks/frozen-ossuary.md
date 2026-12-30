@@ -53,3 +53,4 @@ Related: #68 (now in scope, L4); #70 stays pending. Runners: `npx vitest`, `npm 
 - D5 agent: an oath opens on Lunatic once won on Nightmare; a Senda's oath opens with its chapter III on Nightmare. It pays coins once (600, 1200, 800 a Senda). No shiny moved: #68 asks the owner.
 - D6 agent: a Senda's oath card shows its Pokémon and name; eleven cards read «Último...» before (seen in the browser). On phones under 700 px the tabs drop their icon to fit five tiers.
 - D7 agent: a Senda's oath is sealed when nobody of its family is in the roster (its Nightmare can be won in a room with another Pokémon; the picker opened empty and crashed, seen in the browser).
+- L5 owner, 2026-12-30: "pues vamos a ello! y si, me vale" (Mightyena is the one found, D1 confirmed; release prepared locally).
