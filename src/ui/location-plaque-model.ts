@@ -25,7 +25,7 @@ export interface PlaceDef {
   variant: PlaqueVariant;
 }
 
-const TOWN_ICONS: Record<WorldMapId, PlaqueIconId> = { refugio: 'refuge', ruinas: 'crypt', mirador: 'lookout', crater: 'crater', lago: 'lake', cienaga: 'swamp' };
+const TOWN_ICONS: Record<WorldMapId, PlaqueIconId> = { refugio: 'refuge', ruinas: 'crypt', mirador: 'lookout', crater: 'crater', lago: 'lake', cienaga: 'swamp', invierno: 'frost' };
 
 /** A map of the town and the roads out of it: always the warm variant. */
 export const townPlace = (map: WorldMapId): PlaceDef => ({ id: `town:${map}`, nameKey: `world.map.${map}`, icon: TOWN_ICONS[map], variant: 'town' });
@@ -48,7 +48,7 @@ export function dungeonPlace(def: DungeonDef): PlaceDef {
   return { id: `dungeon:${def.id}`, nameKey: def.lore.nameKey, icon, variant: def.endless ? 'sima' : 'stone' };
 }
 
-const BAND_ICONS: Record<string, PlaqueIconId> = { crypt: 'crypt', forest: 'forest', caves: 'caves', swamp: 'swamp', abyss: 'sima' };
+const BAND_ICONS: Record<string, PlaqueIconId> = { crypt: 'crypt', forest: 'forest', caves: 'caves', swamp: 'swamp', ossuary: 'frost', abyss: 'sima' };
 
 /** A stratum of the Sima: it lends its picture from the dungeon it borrows, under the eclipse look. */
 export const simaBandPlace = (band: SimaBand): PlaceDef => ({ id: `sima:${band.id}`, nameKey: band.nameKey, icon: BAND_ICONS[band.id] ?? 'sima', variant: 'sima' });

@@ -21,7 +21,9 @@ describe('the lore gallery', () => {
     const sima = groups.find((g) => g.id === 'sima')!;
     expect(sima.entries[0]!.scene).toEqual({ kind: 'plea' });
     for (const id of SIMA_SCENE_IDS.filter((s) => s !== 'return-short')) expect(sima.entries.map((e) => e.scene), id).toContainEqual({ kind: 'sima', id });
-    expect(sima.entries).toHaveLength(SIMA_SCENE_IDS.length);
+    // The first plea answered closes the group.
+    expect(sima.entries.at(-1)!.scene).toEqual({ kind: 'reunion' });
+    expect(sima.entries).toHaveLength(SIMA_SCENE_IDS.length + 1);
   });
 
   it('every guardian cinematic, both phases', () => {

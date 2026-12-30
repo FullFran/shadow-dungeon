@@ -43,7 +43,7 @@ const roster = bossSpecies();
 
 describe('boss roster', () => {
   it('finds the guardians, mid-bosses, echo, shadow, herald and the Senda shadows', () => {
-    for (const id of ['aegislash', 'trevenant', 'decidueye', 'sableye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego', 'eclipse-echo', 'shadow-self', 'sima-herald', 'mimikyu-ditto']) expect(roster, id).toContain(id);
+    for (const id of ['aegislash', 'trevenant', 'decidueye', 'sableye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego', 'ossuary-mightyena', 'ossuary-froslass', 'eclipse-echo', 'shadow-self', 'sima-herald', 'mimikyu-ditto']) expect(roster, id).toContain(id);
     expect(roster.length).toBeGreaterThanOrEqual(11);
   });
 });

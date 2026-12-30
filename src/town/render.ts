@@ -10,7 +10,8 @@ import { CREATURE_SCALE, drawCreatureFrame, withCreatureScale } from '../adapter
 import { directionRow, frameAtTime } from '../adapters/sprite-anim';
 import { visibleTiles } from '../adapters/view';
 import { emberAt, hash01 } from '../ui/eclipse';
-import { fogBank, leafAt } from './ambience';
+import { flakeAt, fogBank, leafAt } from './ambience';
+import { snowCap } from './snow-cap';
 import { drawPanel, pixelText } from '../ui/canvas';
 import { canvasFont, PALETTE } from '../ui/tokens';
 import { groundAt, isFloorGround, pathPatchCell, type MapShape } from './map';
@@ -277,12 +278,33 @@ function forestTrees(map: MapShape, view: Rect): { x: number; y: number }[] {
   return out;
 }
 
-function propSprite(ctx: CanvasRenderingContext2D, images: TownImages, kind: TownPropKind, x: number, y: number): Sprite {
+/** Props with snow lying on them, made once per image. */
+const snowy = new WeakMap<HTMLImageElement | HTMLCanvasElement, HTMLCanvasElement>();
+
+function withSnow(image: HTMLImageElement | HTMLCanvasElement): HTMLImageElement | HTMLCanvasElement {
+  const cached = snowy.get(image);
+  if (cached) return cached;
+  if (typeof document === 'undefined' || image.width === 0) return image;
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const g = canvas.getContext('2d');
+  if (!g) return image;
+  g.drawImage(image, 0, 0);
+  const pixels = g.getImageData(0, 0, canvas.width, canvas.height);
+  snowCap(pixels.data, canvas.width, canvas.height);
+  g.putImageData(pixels, 0, 0);
+  snowy.set(image, canvas);
+  return canvas;
+}
+
+function propSprite(ctx: CanvasRenderingContext2D, images: TownImages, kind: TownPropKind, x: number, y: number, snow = false): Sprite {
   const spec = TOWN_PROPS[kind];
   return {
     base: (y + spec.height) * TILE,
     draw: () => {
-      const image = images.get(spec.file);
+      const plain = images.get(spec.file);
+      const image = plain && snow ? withSnow(plain) : plain;
       if (image) ctx.drawImage(image, x * TILE, y * TILE, image.width * 2, image.height * 2);
     },
   };
@@ -346,6 +368,15 @@ function leaves(ctx: CanvasRenderingContext2D, view: Rect, timeMs: number): void
   }
 }
 
+/** Snow falling over the whole view. */
+function snow(ctx: CanvasRenderingContext2D, view: Rect, timeMs: number): void {
+  ctx.fillStyle = 'rgba(232, 242, 255, 0.8)';
+  for (let i = 0; i < 60; i++) {
+    const flake = flakeAt(i, timeMs, view.width, view.height);
+    ctx.fillRect(Math.round(flake.x), Math.round(flake.y), flake.big ? 2 : 1, flake.big ? 2 : 1);
+  }
+}
+
 function embers(ctx: CanvasRenderingContext2D, view: Rect, timeMs: number): void {
   for (let i = 0; i < EMBERS; i++) {
     const e = emberAt(i + 7, timeMs, view.width, view.height);
@@ -367,11 +398,11 @@ export function drawTownWorld(ctx: CanvasRenderingContext2D, images: TownImages,
   ctx.translate(-Math.round(view.x), -Math.round(view.y));
   ground(ctx, images, map, view, look, timeMs);
   const props = map.props.filter((p) => propVisible(p.kind, p.x, p.y, view));
-  for (const p of props) if (TOWN_PROPS[p.kind].decal) propSprite(ctx, images, p.kind, p.x, p.y).draw();
+  for (const p of props) if (TOWN_PROPS[p.kind].decal) propSprite(ctx, images, p.kind, p.x, p.y, look.snow).draw();
   for (const g of frame.glows ?? []) glow(ctx, g, timeMs);
   const sprites: Sprite[] = [
-    ...forestTrees(map, view).map((t) => propSprite(ctx, images, 'tree-small', t.x, t.y)),
-    ...props.filter((p) => !TOWN_PROPS[p.kind].decal).map((p) => propSprite(ctx, images, p.kind, p.x, p.y)),
+    ...forestTrees(map, view).map((t) => propSprite(ctx, images, 'tree-small', t.x, t.y, look.snow)),
+    ...props.filter((p) => !TOWN_PROPS[p.kind].decal).map((p) => propSprite(ctx, images, p.kind, p.x, p.y, look.snow)),
     ...frame.characters.map((c) => ({ base: c.pos.y, draw: () => drawCharacter(ctx, sheets, c, timeMs) })),
   ];
   sprites.sort((a, b) => a.base - b.base);
@@ -380,6 +411,7 @@ export function drawTownWorld(ctx: CanvasRenderingContext2D, images: TownImages,
   tint(ctx, view, timeMs, look.tint);
   if (look.fog) fog(ctx, view, timeMs, look.fog);
   if (look.leaves) leaves(ctx, view, timeMs);
+  if (look.snow) snow(ctx, view, timeMs);
   embers(ctx, view, timeMs);
 }
 

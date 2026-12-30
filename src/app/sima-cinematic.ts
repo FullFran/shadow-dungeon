@@ -24,10 +24,10 @@ function seenSet(store: KeyValueStore): Set<string> {
   }
 }
 
-/** Every Sima scene id seen on this device (`plea` included). */
+/** Every Sima scene id seen on this device (`plea` and `reunion` included). */
 export const simaScenesSeen = (store: KeyValueStore): ReadonlySet<string> => seenSet(store);
 
-export const hasSeenSimaScene = (store: KeyValueStore, id: SimaSceneId | 'plea'): boolean => seenSet(store).has(id);
+export const hasSeenSimaScene = (store: KeyValueStore, id: SimaSceneId | 'plea' | 'reunion'): boolean => seenSet(store).has(id);
 
 /**
  * Whether the villagers' pleas still have to play on this device: true for
@@ -36,7 +36,7 @@ export const hasSeenSimaScene = (store: KeyValueStore, id: SimaSceneId | 'plea')
  */
 export const simaPleaDue = (store: KeyValueStore): boolean => !hasSeenSimaScene(store, 'plea');
 
-export function markSimaSceneSeen(store: KeyValueStore, id: SimaSceneId | 'plea'): void {
+export function markSimaSceneSeen(store: KeyValueStore, id: SimaSceneId | 'plea' | 'reunion'): void {
   const seen = seenSet(store);
   if (seen.has(id)) return;
   seen.add(id);

@@ -20,7 +20,9 @@ import { t } from '../i18n';
 import { cursorList } from '../ui/cursor-list';
 import { FONT, PALETTE } from '../ui/tokens';
 import { h, mdWindow } from '../ui/window';
-import { npcView } from './residents';
+import { mapNow, npcView } from './residents';
+import { REUNION_CAST, REUNION_LINES, REUNION_STAGE, reunionKey } from '../data/reunion';
+import { reunionOnArrival, reunionSpoken, startReunion, stepReunion, type ReunionState } from './reunion';
 import type { StoryProgress } from '../core/story';
 import { advanceDialog, dialogueView, npcLines, openDialog, tickDialog, type DialogState } from './dialog';
 import { nearestInteractable, RUN_FACTOR, stepWalker, townArena, type Interactable, type Walker } from './interact';
@@ -155,7 +157,7 @@ export interface TownOptions {
    * again on the crater's rim and brings the player back (null in a room:
    * the walker never leaves the room's town).
    */
-  openGallery?: (parent: HTMLElement, onClose: () => void, replayPlea: (() => void) | null) => () => void;
+  openGallery?: (parent: HTMLElement, onClose: () => void, replayPlea: ((scene?: 'plea' | 'reunion') => void) | null) => () => void;
   /** Development (`?screen=town&window=travel|menu|account|gallery`): a window open from the start, for screenshots and the menu geometry check. */
   startWindow?: 'travel' | 'menu' | 'account' | 'gallery';
   /**
@@ -166,6 +168,8 @@ export interface TownOptions {
    * heads for `dungeon` (then it departs).
    */
   simaPlea?: { dungeon: string; due(): boolean; ready(): boolean; seen(): void };
+  /** The first answered plea (data/reunion.ts): played as the town opens, alone, once the Frozen Ossuary is cleared and until `seen`. */
+  reunion?: { isSeen(): boolean; seen(): void };
   /**
    * The welcome tour after the Sunken Way (data/town-tour.ts, town/tour.ts):
    * when `due` as the town opens (alone), it fades in at the hub's spawn,
@@ -307,7 +311,10 @@ function startOf(map: WorldMap): Walker {
 }
 
 export async function openTown(options: TownOptions): Promise<TownHandle> {
-  let map: WorldMap = (options.at && WORLD[options.at]) || WORLD[HUB];
+  /** What this device has cleared: who has come to live here, and what the neighbours talk about. It only changes after a run, which leaves the town. */
+  const clearedHere = clearedDungeons(readRecords(browserStore()));
+  const worldMap = (id: WorldMapId): WorldMap => mapNow(WORLD[id], clearedHere);
+  let map: WorldMap = worldMap(options.at && WORLD[options.at] ? options.at : HUB);
   const [sheets, images] = await Promise.all([
     options.sheets,
     loadTownImages(),
@@ -366,6 +373,10 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
   let pleaThen: (() => void) | null = null;
   /** The pleas play again from the gallery: nothing is marked, and the player goes back where it was. */
   let pleaReplay = false;
+  /** The sisters' reunion (data/reunion.ts) while it plays, where the player goes afterwards, and whether the gallery asked for it. */
+  let reunion: ReunionState | null = null;
+  let reunionThen: (() => void) | null = null;
+  let reunionReplay = false;
   /** The welcome tour after the Sunken Way, while it plays. */
   let tour: TourState | null = null;
   /** The shop window is open: the scene waits and its cursor list has the keys. */
@@ -443,14 +454,14 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
 
   /** Leave through `link` onto the paired link of the next map, keeping the offset along the edge. */
   function crossLink(link: MapLink): void {
-    const next = WORLD[link.to];
+    const next = worldMap(link.to);
     const back = next.links.find((l) => l.id === link.toLink);
     if (!back) return;
     enterMap(next, arrival(next, back, offsetAlong(walker.pos, link, linkEdge(map, link) ?? 'west')));
   }
 
   /** Fast travel: lands on the destination's tile (each player alone, also in a room: positions are per player). */
-  const travelTo = (dest: TravelDestination): void => enterMap(WORLD[dest.map], { pos: tileCentre(dest.tile.x, dest.tile.y), facing: dest.facing });
+  const travelTo = (dest: TravelDestination): void => enterMap(worldMap(dest.map), { pos: tileCentre(dest.tile.x, dest.tile.y), facing: dest.facing });
 
   /** The "Viajar" window over the town: choosing a place fades out and back in there. */
   const openTravel: TownWindowOpener = (parent, onClose) => {
@@ -509,6 +520,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
       dialog = next ? { ...dialog, state: next } : null;
       // A villager of the pleas finished speaking: it steps back; Phantump's reply to the player's answer ends the scene.
       if (!next && plea) plea = plea.phase === 'choose' ? pleaAnswered(plea) : pleaSpoken(plea);
+      if (!next && reunion) reunion = reunionSpoken(reunion);
       // The guide finished speaking at this stop: on to the next one.
       if (!next && tour) tour = tourSpoken(tour);
       if (!next && opens === 'shop') openShopWindow();
@@ -532,7 +544,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
       }
       return;
     }
-    if (plea || tour) return;
+    if (plea || tour || reunion) return;
     const target = nearestInteractable(walker.pos, targets);
     if (!target) return;
     held.clear();
@@ -567,7 +579,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
 
   /** What an NPC says now: a resident's lines depend on the player's Senda progress. */
   function npcDialog(npc: TownNpc): NonNullable<typeof dialog> {
-    const view = npcView(npc, options.story);
+    const view = npcView(npc, options.story, clearedHere);
     return { speaker: t(view.nameKey), state: speak(npcLines(view, talk(npc.id)).map((key) => t(key))), portrait: npcSprite(view.species), ...(npc.opens ? { opens: npc.opens } : {}) };
   }
 
@@ -665,16 +677,52 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
   }
 
   /** The gallery's replay of the pleas (alone): the same scene on the rim, then back to the map and tile the player left. */
-  function replayPlea(): void {
-    if (lobby || plea || fade) return;
+  function replayPlea(scene: 'plea' | 'reunion' = 'plea'): void {
+    if (lobby || plea || reunion || fade) return;
     const back = { map, walker };
+    if (scene === 'reunion') {
+      reunionReplay = true;
+      beginReunion(() => enterMap(back.map, back.walker));
+      return;
+    }
     pleaReplay = true;
     beginPlea(() => enterMap(back.map, back.walker));
   }
 
+  /** The sisters' reunion: before the shop, line by line, then `then`. */
+  function beginReunion(then: () => void): void {
+    closeExitWindow();
+    closeShop?.();
+    closeShop = null;
+    held.clear();
+    dialog = null;
+    reunionThen = then;
+    fade = {
+      phase: 'out',
+      ms: 0,
+      then: () => {
+        enterMap(worldMap(REUNION_STAGE.map), { pos: { x: REUNION_STAGE.player.x * TILE, y: REUNION_STAGE.player.y * TILE }, facing: { x: 1, y: 0 } });
+        reunion = startReunion(TILE);
+        fade = { phase: 'in', ms: 0 };
+      },
+    };
+  }
+
+  /** It is over, or skipped: seen on this device, and back to where the player was. */
+  function endReunion(): void {
+    if (!reunion) return;
+    reunion = null;
+    dialog = null;
+    if (!reunionReplay) options.reunion?.seen();
+    reunionReplay = false;
+    const then = reunionThen;
+    reunionThen = null;
+    fade = { phase: 'out', ms: 0, then: () => then?.() };
+  }
+
   /** The welcome tour: the town fades in at the hub's spawn under its name, then the guide comes (`frame` moves it). */
   function beginTour(): void {
-    const hub = WORLD[HUB];
+    const hub = worldMap(HUB);
     if (map.id !== hub.id || options.tile) enterMap(hub, startOf(hub));
     announce();
     tour = startTour(TILE, walker.pos);
@@ -817,6 +865,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
       e.preventDefault();
       // Esc skips the villagers' pleas, or the welcome tour, whole.
       if (plea) endPlea();
+      else if (reunion) endReunion();
       else if (tour) skipTourNow();
       else if (dialog) dialog = null;
       else openMenu();
@@ -972,14 +1021,14 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
   };
 
   function openWheel(): void {
-    if (exitWindow || closeShop || fade || plea || tour || stopped) return;
+    if (exitWindow || closeShop || fade || plea || reunion || tour || stopped) return;
     dialog = null;
     openShopWindow(openQuickWheel);
   }
 
   /** Opens the Esc menu when nothing else is on screen. */
   function openMenu(): void {
-    if (exitWindow || closeShop || fade || plea || tour || stopped) return;
+    if (exitWindow || closeShop || fade || plea || reunion || tour || stopped) return;
     dialog = null;
     openShopWindow(openTownMenu);
   }
@@ -1009,8 +1058,10 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
     const actor: TownCharacter[] = plea && coming ? [{ sprite: npcSprite(coming.species), pos: plea.pos, facing: { x: 0, y: plea.phase === 'aside' ? 1 : -1 }, moving: plea.phase !== 'talk', floats: FLOATERS.has(coming.species) }] : [];
     // The welcome tour's guide leaves its spot and walks with the player.
     const guide: TownCharacter[] = tour ? [{ sprite: npcSprite(TOWN_TOUR.species), pos: tour.guide, facing: guideFacing(tour, TILE), moving: tour.guideMoving, floats: FLOATERS.has(TOWN_TOUR.species) }] : [];
-    const npcsHere = plea ? [] : tour ? npcs.filter((_, i) => map.npcs[i]?.id !== TOWN_TOUR.npcId) : npcs;
-    return [...npcsHere, ...roaming, ...others, ...crowd, ...actor, ...guide, { sprite, pos: walker.pos, facing: walker.facing, moving }];
+    // Mightyena walks in on her own feet; the rest of the town stays where it is.
+    const sister: TownCharacter[] = reunion ? [{ sprite: npcSprite(REUNION_CAST.sister.species), pos: reunion.pos, facing: reunion.phase === 'walk' ? { x: -1, y: 0 } : { x: 0, y: -1 }, moving: reunion.phase === 'walk' }] : [];
+    const npcsHere = plea ? [] : reunion ? npcs.filter((_, i) => map.npcs[i]?.id !== REUNION_STAGE.npcId) : tour ? npcs.filter((_, i) => map.npcs[i]?.id !== TOWN_TOUR.npcId) : npcs;
+    return [...npcsHere, ...roaming, ...others, ...crowd, ...actor, ...sister, ...guide, { sprite, pos: walker.pos, facing: walker.facing, moving }];
   }
 
   /** Names over the room's walkers on this map, this player's own dimmer. */
@@ -1042,7 +1093,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
         fade = { phase: 'in', ms: 0 };
       } else if (fade.phase === 'in' && fade.ms >= FADE_MS) fade = null;
     }
-    const move = dialog || exitWindow || closeShop || fade || plea || tour ? { x: 0, y: 0 } : moveInput();
+    const move = dialog || exitWindow || closeShop || fade || plea || tour || reunion ? { x: 0, y: 0 } : moveInput();
     // The pleas: the villager walks; at the player it speaks (its portrait on the dialog box); then the next.
     if (plea && !fade && !dialog) {
       plea = stepPlea(plea, dt, TILE);
@@ -1054,6 +1105,14 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
     }
     // The player turns to whoever comes up to it.
     if (plea && plea.phase !== 'done') walker = { ...walker, facing: { x: plea.pos.x - walker.pos.x, y: plea.pos.y - walker.pos.y } };
+    // The reunion: she walks to the shop; then the lines, each with its speaker's portrait.
+    if (reunion && !fade && !dialog) {
+      reunion = stepReunion(reunion, dt, TILE);
+      const who = REUNION_LINES[reunion.line];
+      if (reunion.phase === 'talk' && who) dialog = { speaker: t(REUNION_CAST[who].nameKey), state: speak([t(reunionKey(reunion.line))]), portrait: npcSprite(REUNION_CAST[who].species) };
+      if (reunion.phase === 'done') endReunion();
+    }
+    if (reunion) walker = { ...walker, facing: { x: reunion.pos.x - walker.pos.x, y: reunion.pos.y - walker.pos.y } };
     // The welcome tour: the guide walks to the next place with the player behind it; there it speaks (its portrait on the dialog box).
     if (tour && !fade && !dialog) {
       tour = stepTour(tour, dt, TILE);
@@ -1132,7 +1191,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
 
   const handle: TownHandle = {
     place() {
-      if (stopped || fade || plea || tour || lobby) return null;
+      if (stopped || fade || plea || tour || reunion || lobby) return null;
       return { at: map.id, tile: tileOf(walker.pos) };
     },
     stop() {
@@ -1162,6 +1221,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
   const opened = { map, walker };
   if (!lobby && options.townTour?.due()) beginTour();
   else if (options.simaPlea && pleaOnArrival({ inRoom: lobby !== null, startWindow: options.startWindow !== undefined, due: options.simaPlea.due(), ready: options.simaPlea.ready() })) beginPlea(() => enterMap(opened.map, opened.walker));
+  else if (options.reunion && reunionOnArrival({ inRoom: lobby !== null, startWindow: options.startWindow !== undefined, seen: options.reunion.isSeen(), cleared: clearedHere })) beginReunion(() => enterMap(opened.map, opened.walker));
   if (options.startWindow === 'travel') openShopWindow(openTravel);
   if (options.startWindow === 'menu') openMenu();
   if (options.startWindow === 'account') openShopWindow(options.openAccount);

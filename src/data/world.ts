@@ -12,7 +12,7 @@ import { TOWN, type GroundSheet, type NpcSpecies, type TownNpc, type TownProp } 
  * `to`/`toLink` arrives one tile inside link `toLink` of map `to`, whose own
  * `to`/`toLink` point back at `M`/`A` (tests/town/world.test.ts).
  */
-export type WorldMapId = 'refugio' | 'ruinas' | 'mirador' | 'crater' | 'lago' | 'cienaga';
+export type WorldMapId = 'refugio' | 'ruinas' | 'mirador' | 'crater' | 'lago' | 'cienaga' | 'invierno';
 
 /**
  * The endless dungeon under the crater, the Sima del Eclipse: its id comes
@@ -81,6 +81,8 @@ export interface MapLook {
   fog?: number;
   /** Leaves falling from the trees. */
   leaves?: boolean;
+  /** Snow falling, and lying on every prop and tree. */
+  snow?: boolean;
 }
 
 export interface WorldMap {
@@ -140,6 +142,8 @@ export const REFUGIO: WorldMap = {
   // under the blanket the town left at its door, and Axew training alone by the tree at the town's north-east edge.
   npcs: [
     ...TOWN.npcs,
+    // The shopkeeper's sister, back from the Frozen Ossuary (data/reunion.ts).
+    { id: 'sister', role: 'sister', species: 'mightyena', x: 14, y: 6, lines: ['town.sister.1', 'town.sister.2', 'town.sister.3'], rotate: true, arrives: 'frozen-ossuary' },
     { id: 'tutor', role: 'tutor', species: 'smeargle', x: 6, y: 11, lines: ['town.tutor.1', 'town.tutor.open'], opens: 'tutor' },
     { id: 'sleeper', role: 'sleeper', species: 'abra', x: 2, y: 16, lines: ['town.resident.abra.1', 'town.resident.abra.1', 'town.resident.abra.2'], rotate: true, asleep: true, resident: { line: 'abra', after: ['town.resident.abra.after.1', 'town.resident.abra.after.2'] } },
     { id: 'trainee', role: 'trainee', species: 'axew', x: 29, y: 4, lines: ['town.resident.axew.1', 'town.resident.axew.2'], resident: { line: 'axew', after: ['town.resident.axew.after.1', 'town.resident.axew.after.2'] } },
@@ -408,7 +412,7 @@ export const CIENAGA: WorldMap = {
     ['~', 25, 13, 6, 4],
     [',', 0, 11, 22, 2],
     [',', 20, 5, 2, 6],
-    [',', 22, 11, 8, 2],
+    [',', 22, 11, 18, 2],
   ]),
   props: [
     // The waystone (fast travel, src/town/travel.ts), by the arrival.
@@ -427,8 +431,11 @@ export const CIENAGA: WorldMap = {
     { kind: 'bush', x: 24, y: 18 },
     { kind: 'big-bush', x: 30, y: 18 },
   ],
-  npcs: [{ id: 'hermit', role: 'hermit', species: 'croagunk', x: 12, y: 10, lines: ['world.npc.hermit.1', 'world.npc.hermit.2', 'world.npc.hermit.3'], rotate: true }],
-  links: [{ id: 'west', x: 0, y: 11, width: 1, height: 2, to: 'lago', toLink: 'east' }],
+  npcs: [{ id: 'hermit', role: 'hermit', species: 'croagunk', x: 12, y: 10, lines: ['world.npc.hermit.1', 'world.npc.hermit.2', 'world.npc.hermit.3'], rotate: true, news: { after: 'frozen-ossuary', lines: ['world.npc.hermit.news.1'] } }],
+  links: [
+    { id: 'west', x: 0, y: 11, width: 1, height: 2, to: 'lago', toLink: 'east' },
+    { id: 'east', x: 39, y: 11, width: 1, height: 2, to: 'invierno', toLink: 'west' },
+  ],
   entrances: [{ dungeon: SWAMP, nameKey: 'world.map.cienaga', x: 20, y: 4, width: 2, height: 1, back: { x: 20, y: 7 } }],
   lore: [
     {
@@ -447,6 +454,72 @@ export const CIENAGA: WorldMap = {
   look: { ground: 'dark', tint: ['#9fb888', '#3e3a58'], fog: 0.9 },
 };
 
-export const WORLD: Readonly<Record<WorldMapId, WorldMap>> = { refugio: REFUGIO, ruinas: RUINAS, mirador: MIRADOR, crater: CRATER, lago: LAGO, cienaga: CIENAGA };
+const OSSUARY = 'frozen-ossuary';
+
+/**
+ * Aldea del Último Invierno: a hamlet beyond the swamp where the Eclipse's
+ * night caught everyone asleep. Its houses are shut and its beds are made; the
+ * mouth of the Frozen Ossuary opens in the rock to the north. A Snorunt makes
+ * noise so nobody else sits down, and a Klefki keeps every door's key.
+ */
+export const INVIERNO: WorldMap = {
+  id: 'invierno',
+  nameKey: 'world.map.invierno',
+  rows: paintRows(40, 24, '.', [
+    ['F', 0, 0, 40, 2],
+    ['F', 0, 22, 40, 2],
+    ['F', 0, 0, 2, 24],
+    ['F', 38, 0, 2, 24],
+    ['F', 2, 2, 3, 3],
+    ['F', 34, 19, 4, 3],
+    ['#', 19, 2, 16, 3],
+    ['~', 29, 15, 6, 3],
+    [',', 0, 11, 28, 2],
+    [',', 26, 4, 2, 7],
+  ]),
+  props: [
+    // The waystone (fast travel, src/town/travel.ts), by the arrival.
+    { kind: 'notice-board', x: 3, y: 9 },
+    { kind: 'house-big', x: 7, y: 4 },
+    { kind: 'house-wood', x: 14, y: 6 },
+    { kind: 'house-stone', x: 6, y: 15 },
+    { kind: 'house-wood', x: 14, y: 14 },
+    { kind: 'fence', x: 11, y: 7 },
+    { kind: 'fence', x: 10, y: 17 },
+    { kind: 'stump', x: 18, y: 9 },
+    { kind: 'trunk', x: 21, y: 14 },
+    { kind: 'pillar-broken', x: 24, y: 5 },
+    { kind: 'pillar', x: 29, y: 5 },
+    { kind: 'grave', x: 32, y: 6 },
+    { kind: 'big-bush', x: 34, y: 11 },
+    { kind: 'rubble', x: 21, y: 6 },
+    { kind: 'bush', x: 24, y: 19 },
+    { kind: 'tree-small', x: 3, y: 18 },
+    { kind: 'tree-big', x: 17, y: 18 },
+  ],
+  npcs: [
+    { id: 'waker', role: 'waker', species: 'snorunt', x: 23, y: 10, lines: ['world.npc.waker.1', 'world.npc.waker.2', 'world.npc.waker.3'], rotate: true, news: { after: OSSUARY, lines: ['world.npc.waker.news.1', 'world.npc.waker.news.2'] } },
+    { id: 'keys', role: 'keys', species: 'klefki', x: 12, y: 10, lines: ['world.npc.keys.1', 'world.npc.keys.2', 'world.npc.keys.3'], rotate: true, news: { after: OSSUARY, lines: ['world.npc.keys.news.1'] } },
+  ],
+  links: [{ id: 'west', x: 0, y: 11, width: 1, height: 2, to: 'cienaga', toLink: 'east' }],
+  entrances: [{ dungeon: OSSUARY, nameKey: 'world.map.invierno', x: 26, y: 5, width: 2, height: 1, back: { x: 26, y: 8 } }],
+  lore: [
+    {
+      id: 'beds',
+      nameKey: 'world.lore.beds.name',
+      x: 15.5,
+      y: 17.5,
+      lines: [{ key: 'world.lore.beds.1' }, { key: 'world.lore.beds.2', after: SWAMP }, { key: 'world.lore.beds.3', after: OSSUARY }],
+    },
+  ],
+  wanderers: [
+    { id: 'snow-sneasel', species: 'sneasel', x: 31, y: 12, radius: 3 },
+    { id: 'snow-snorunt', species: 'snorunt', x: 24, y: 16, radius: 2 },
+  ],
+  waystone: { x: 4, y: 9.5 },
+  look: { ground: 'snow', tint: ['#d4def2', '#5b5f92'], fog: 0.35, snow: true },
+};
+
+export const WORLD: Readonly<Record<WorldMapId, WorldMap>> = { refugio: REFUGIO, ruinas: RUINAS, mirador: MIRADOR, crater: CRATER, lago: LAGO, cienaga: CIENAGA, invierno: INVIERNO };
 
 export const HUB: WorldMapId = 'refugio';

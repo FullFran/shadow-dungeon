@@ -81,10 +81,10 @@ export const TOWN_PROPS: Record<TownPropKind, TownPropSpec> = {
 
 /**
  * Ground sheets with the layout of ground.png (path patch at 0,0, grass at
- * 0,80, tufts as listed in TOWN_GROUND): the town's light grass, dark grass
- * and ash.
+ * 0,80, tufts as listed in TOWN_GROUND): the town's light grass, dark grass,
+ * ash and snow (the dark sheet recoloured).
  */
-export const GROUND_SHEETS = { light: 'ground.png', dark: 'ground-dark.png', ash: 'ground-ash.png' } as const;
+export const GROUND_SHEETS = { light: 'ground.png', dark: 'ground-dark.png', ash: 'ground-ash.png', snow: 'ground-snow.png' } as const;
 export type GroundSheet = keyof typeof GROUND_SHEETS;
 
 /** Grass-with-tufts cells per sheet: the dark and ash crops have path and an empty cell where the light one has tufts at y 64. */
@@ -104,6 +104,12 @@ export const GROUND_TUFTS: Record<GroundSheet, readonly { x: number; y: number }
     { x: 64, y: 80 },
   ],
   ash: [
+    { x: 16, y: 80 },
+    { x: 32, y: 80 },
+    { x: 48, y: 80 },
+    { x: 64, y: 80 },
+  ],
+  snow: [
     { x: 16, y: 80 },
     { x: 32, y: 80 },
     { x: 48, y: 80 },
@@ -134,7 +140,7 @@ export interface TownProp {
   y: number;
 }
 
-export type TownNpcRole = 'gacha' | 'shop' | 'items' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee' | 'drifter' | 'kindler' | 'dozer';
+export type TownNpcRole = 'gacha' | 'shop' | 'items' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee' | 'drifter' | 'kindler' | 'waker' | 'keys' | 'sister' | 'dozer';
 
 /** Species an NPC or a wandering Pokémon can use: any existing sprite (public/sprites). */
 export type NpcSpecies = keyof typeof SPRITE_KEYS;
@@ -172,6 +178,10 @@ export interface TownNpc {
   asleep?: true;
   /** The Senda this NPC's wound is. */
   resident?: Resident;
+  /** What it has to say once a dungeon is cleared: before its own turn when it rotates, in place of its lines otherwise (src/town/residents.ts). */
+  news?: { after: string; lines: readonly string[] };
+  /** Only here once this dungeon is cleared (Mightyena, back from the Frozen Ossuary). */
+  arrives?: string;
 }
 
 export interface TownMap {
@@ -226,9 +236,9 @@ export const TOWN: TownMap = {
   ],
   npcs: [
     { id: 'gacha', role: 'gacha', species: 'mimikyu', x: 8, y: 6, lines: ['town.gacha.1', 'town.gacha.open'], opens: 'gacha', resident: { line: 'mimikyu', after: ['town.gacha.after.1', 'town.gacha.open'] } },
-    { id: 'shop', role: 'shop', species: 'poochyena', x: 16, y: 6, lines: ['town.shop.1', 'town.shop.open'], opens: 'shop' },
+    { id: 'shop', role: 'shop', species: 'poochyena', x: 16, y: 6, lines: ['town.shop.1', 'town.shop.open'], opens: 'shop', news: { after: 'frozen-ossuary', lines: ['town.shop.news.1', 'town.shop.open'] } },
     { id: 'items', role: 'items', species: 'kecleon', x: 19, y: 6, lines: ['town.items.1', 'town.items.open'], opens: 'items' },
-    { id: 'storyteller', role: 'storyteller', species: 'gastly', x: 24, y: 6, lines: ['town.story.1', 'town.story.2', 'town.story.3', 'town.story.4'], rotate: true },
+    { id: 'storyteller', role: 'storyteller', species: 'gastly', x: 24, y: 6, lines: ['town.story.1', 'town.story.2', 'town.story.3', 'town.story.4'], rotate: true, news: { after: 'frozen-ossuary', lines: ['town.story.news.1'] } },
   ],
   board: { x: 11, y: 7.5 },
   spawn: { x: 15, y: 9 },

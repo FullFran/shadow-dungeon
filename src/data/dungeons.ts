@@ -502,7 +502,7 @@ export const OSSUARY: DungeonDef = {
     { kind: 'fog', chance: [0, 0.2, 0.25, 0.3, 0, 0.3, 0.35, 0.35, 0.4] },
     { kind: 'collapse', chance: [0, 0, 0.08, 0.1, 0, 0.1, 0.12, 0.15, 0.15] },
   ],
-  music: { floor: 'caves', urgent: { collapse: 'collapse', fog: 'caves', flood: 'caves', gas: 'collapse' }, midboss: 'guardian', guardian: 'caves-guardian' },
+  music: { floor: 'ossuary', urgent: { collapse: 'collapse', fog: 'ossuary-fog', flood: 'ossuary', gas: 'collapse' }, midboss: 'guardian', guardian: 'caves-guardian' },
   // Blue-black ice and old bone; the frost on the edges glows.
   palette: {
     tileFloorA: '#2a3442',

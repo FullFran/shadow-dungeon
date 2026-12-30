@@ -231,8 +231,8 @@ try {
       localStorage.setItem('mazmorra-sombria.prologueSeen', '1');
       localStorage.setItem('mazmorra-sombria.settings', s);
       localStorage.setItem('mazmorra-sombria.lastSeenVersion', '999.0.0');
-      localStorage.setItem('mazmorra-sombria.cinematicsSeen', JSON.stringify(['aegislash', 'decidueye', 'dhelmise', 'nihilego'].flatMap((x) => [x + ':pre', x + ':post'])));
-      localStorage.setItem('mazmorra-sombria.simaScenes', JSON.stringify(['plea']));
+      localStorage.setItem('mazmorra-sombria.cinematicsSeen', JSON.stringify(['aegislash', 'decidueye', 'dhelmise', 'nihilego', 'ossuary-froslass'].flatMap((x) => [x + ':pre', x + ':post'])));
+      localStorage.setItem('mazmorra-sombria.simaScenes', JSON.stringify(['plea', 'reunion']));
     }, settings);
     for (const [name, query, settle, ...steps] of SCREENS) {
       const page = await context.newPage();

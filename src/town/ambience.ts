@@ -32,6 +32,15 @@ export function leafAt(i: number, ms: number, width: number, height: number): { 
   return { x, y, flip: Math.sin(t * 3 + i) > 0 };
 }
 
+/** A snowflake falling slowly and swaying across the view, wrapping around. */
+export function flakeAt(i: number, ms: number, width: number, height: number): { x: number; y: number; big: boolean } {
+  const fall = 14 + hash01(i * 11 + 1) * 18;
+  const t = ms / 1000;
+  const y = (hash01(i * 11 + 2) * height + t * fall) % height;
+  const x = (((hash01(i * 11 + 3) * width - t * (3 + hash01(i * 11 + 4) * 7) + Math.sin(t * 0.9 + i) * 6) % width) + width) % width;
+  return { x, y, big: i % 5 === 0 };
+}
+
 export interface WanderState extends Walker {
   /** Where it is walking (px), or null while it rests. */
   target: Vec2 | null;

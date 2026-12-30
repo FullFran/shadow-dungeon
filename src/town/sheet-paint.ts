@@ -1,5 +1,5 @@
 import { TOWN_PROPS, type TownPropKind, type TownProp } from '../data/town';
-import type { MapLink } from '../data/world';
+import type { MapLink, MapLook } from '../data/world';
 import { PALETTE, RELIC } from '../ui/tokens';
 import { seeded } from '../ui/pixel-grid';
 import { groundAt, type Ground } from './map';
@@ -24,6 +24,7 @@ export interface PaintableMap {
   rows: readonly string[];
   props: readonly TownProp[];
   links?: readonly Pick<MapLink, 'x' | 'y' | 'width' | 'height'>[];
+  look?: Pick<MapLook, 'ground'>;
 }
 
 /** The sheet's palette, every key mixed from the tokens. */
@@ -38,6 +39,8 @@ export function sheetPalette(): Record<string, string> {
   const stone = mixHex(paper, ink, 0.42);
   return {
     paper,
+    snow: mixHex(PALETTE.text, PALETTE.xp, 0.08),
+    snowTuft: mixHex(paper, PALETTE.xp, 0.3),
     paperLight: mixHex(PALETTE.text, PALETTE.border, 0.14),
     paperDeep: mixHex(paper, PALETTE.borderShade, 0.3),
     ink,
@@ -299,20 +302,23 @@ export const PAINTED_PROPS: readonly string[] = Object.keys(PAINTERS);
 function drawGround(r: Pen, map: PaintableMap, cols: number, rows: number, seed: number): void {
   const at = (x: number, y: number): Ground => (x < 0 || y < 0 || x >= cols || y >= rows ? 'forest' : groundAt(map, x, y));
   const inMap = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < cols && y < rows;
+  const snow = map.look?.ground === 'snow';
+  const land = snow ? 'snow' : 'grass';
+  const tuft = snow ? 'snowTuft' : 'tuft';
   for (let ty = 0; ty < rows; ty++) {
     for (let tx = 0; tx < cols; tx++) {
       const g = at(tx, ty);
       const x = SHEET_MARGIN + tx * T;
       const y = SHEET_MARGIN + ty * T;
       if (g === 'sky') continue;
-      const base = g === 'grass' ? 'grass' : g === 'path' ? 'path' : g === 'water' ? 'water' : g === 'forest' ? 'grass' : g === 'chasm' ? 'chasm' : g === 'rock' ? 'rock' : 'wood';
+      const base = g === 'grass' ? land : g === 'path' ? 'path' : g === 'water' ? 'water' : g === 'forest' ? land : g === 'chasm' ? 'chasm' : g === 'rock' ? 'rock' : 'wood';
       r.rect(x, y, T, T, base);
       const h = (i: number): number => hash2(tx * 31 + i, ty * 17 + i * 3, seed);
       if (g === 'grass' || g === 'forest') {
         for (let i = 0; i < 3; i++) {
           const px = x + 1 + Math.floor(h(i) * 6);
           const py = y + 2 + Math.floor(h(i + 9) * 5);
-          r.px(px, py, 'tuft').px(px + 1, py - 1, 'tuft');
+          r.px(px, py, tuft).px(px + 1, py - 1, tuft);
         }
       } else if (g === 'path') {
         for (let i = 0; i < 3; i++) r.px(x + Math.floor(h(i) * 8), y + Math.floor(h(i + 5) * 8), 'pebble');

@@ -51,4 +51,6 @@ the chasm and rock are drawn by the game's code, not taken from the pack.
 
 The game draws them at 2x and tints them red (the eclipse) at runtime; the
 files themselves are unmodified crops, except stall-items.png: stall.png with
-its orange awning recoloured teal (2026-12-25).
+its orange awning recoloured teal (2026-12-25), and ground-snow.png:
+ground-dark.png recoloured as snow (2026-12-30). On snowy maps the game also
+lays snow on the props at runtime.

@@ -9,7 +9,7 @@ import type { MusicId } from './audio';
  * The audio adapter loads a track the first time its context plays and falls
  * back to the procedural chiptune (`fallback`) when the file cannot be used.
  */
-export type MusicContext = 'title' | 'crypt' | 'collapse' | 'guardian' | 'victory' | 'defeat' | 'forest' | 'forest-fog' | 'forest-guardian' | 'caves' | 'caves-flood' | 'caves-guardian' | 'swamp';
+export type MusicContext = 'title' | 'crypt' | 'collapse' | 'guardian' | 'victory' | 'defeat' | 'forest' | 'forest-fog' | 'forest-guardian' | 'caves' | 'caves-flood' | 'caves-guardian' | 'swamp' | 'ossuary' | 'ossuary-fog';
 
 /** Contexts with a planned track but no file yet (later milestones). */
 export type PlannedMusicContext = 'prologue' | 'hub' | 'necrozma';
@@ -312,6 +312,45 @@ export const MUSIC_TRACKS: Record<MusicContext, LicensedTrack> = {
     sourceUrl: 'https://opengameart.org/node/165341',
     attribution: '"Swamp Theme Loop" by beardalaxy (CC0)',
     changes: `The whole file loops (seam ratio 0.26/0.41 at the wrap); its first 2.0 s appended once more and the loop set to 1.0-16.256 s (a rotation of the same loop) so the codecs do not smear the seam; loudness-normalised to -18 LUFS (-0.1 dB linear gain). ${COMMON}`,
+  },
+  ossuary: {
+    context: 'ossuary',
+    file: 'cold-sanctuary',
+    duration: 65.417483,
+    loop: true,
+    // The piece plays the same 59.417 s twice (correlation 0.993): the file keeps the first pass and the start of the second.
+    loopStart: 4,
+    loopEnd: 63.417483,
+    gain: 1,
+    lufs: -18,
+    fallback: 'room',
+    title: 'Cold Sanctuary',
+    artist: 'Jonathan Shaw',
+    license: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    sourceUrl: 'https://opengameart.org/content/cold-sanctuary-rpg-orchestral-essentials-dungeon-music',
+    attribution: '"Cold Sanctuary" Composed by Jonathan Shaw (www.jshaw.co.uk)',
+    changes: `Cut to one pass of its own repeat (loop 4.0-63.417 s) with a 50 ms cross-fade at the seam and 2.0 s of the next pass after it for the codecs; loudness-normalised to -18 LUFS (-5.6 dB linear gain). ${COMMON}`,
+  },
+  'ossuary-fog': {
+    context: 'ossuary-fog',
+    file: 'cold-sanctuary',
+    duration: 65.417483,
+    loop: true,
+    loopStart: 4,
+    loopEnd: 63.417483,
+    gain: 0.85,
+    lufs: -18,
+    fallback: 'room',
+    title: 'Cold Sanctuary',
+    artist: 'Jonathan Shaw',
+    license: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    sourceUrl: 'https://opengameart.org/content/cold-sanctuary-rpg-orchestral-essentials-dungeon-music',
+    attribution: '"Cold Sanctuary" Composed by Jonathan Shaw (www.jshaw.co.uk)',
+    changes: 'Same file as the ossuary floors, played through a 900 Hz low-pass and a little quieter on fog floors (heard through the snow).',
+    variantOf: 'ossuary',
+    lowpassHz: 900,
   },
 };
 

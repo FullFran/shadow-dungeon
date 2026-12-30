@@ -17,6 +17,7 @@ import type { StoryPhase } from './story';
 export type GalleryScene =
   | { kind: 'prologue' }
   | { kind: 'plea' }
+  | { kind: 'reunion' }
   | { kind: 'sima'; id: SimaSceneId }
   | { kind: 'guardian'; species: SpeciesId; phase: CinematicPhase }
   | { kind: 'story'; line: ChallengeLine; chapter: ChapterNumber; phase: StoryPhase };
@@ -48,11 +49,11 @@ export interface GallerySeen {
 const PHASES: readonly StoryPhase[] = ['before', 'after'];
 const GUARDIAN_PHASES: readonly CinematicPhase[] = ['pre', 'post'];
 
-/** The Sima's scenes the gallery lists, the pleas first: all but the return's short form (the same tableaux as the whole return). */
-export const GALLERY_SIMA_SCENES: readonly (SimaSceneId | 'plea')[] = ['plea', ...SIMA_SCENE_IDS.filter((id) => id !== 'return-short')];
+/** The Sima's scenes the gallery lists, the pleas first and the one answered last: all but the return's short form (the same tableaux as the whole return). */
+export const GALLERY_SIMA_SCENES: readonly (SimaSceneId | 'plea' | 'reunion')[] = ['plea', ...SIMA_SCENE_IDS.filter((id) => id !== 'return-short'), 'reunion'];
 
 /** The i18n key of a Sima scene's row (`plea` included). */
-export const simaGalleryKey = (id: SimaSceneId | 'plea'): string => `gallery.sima.${id}`;
+export const simaGalleryKey = (id: SimaSceneId | 'plea' | 'reunion'): string => `gallery.sima.${id}`;
 
 function sendaGroup(quest: StoryQuest): GalleryGroup {
   const { line } = quest;
@@ -81,7 +82,7 @@ export function galleryGroups(quests: Partial<Record<ChallengeLine, StoryQuest>>
       id: 'sima',
       title: (tr) => tr('gallery.group.sima'),
       entries: GALLERY_SIMA_SCENES.map(
-        (id): GalleryEntry => ({ id: `sima-${id}`, scene: id === 'plea' ? { kind: 'plea' } : { kind: 'sima', id }, label: (tr) => tr(simaGalleryKey(id)) }),
+        (id): GalleryEntry => ({ id: `sima-${id}`, scene: id === 'plea' || id === 'reunion' ? { kind: id } : { kind: 'sima', id }, label: (tr) => tr(simaGalleryKey(id)) }),
       ),
     },
     ...Object.values(quests).flatMap((quest) => (quest ? [sendaGroup(quest)] : [])),
@@ -105,7 +106,8 @@ export function galleryUnlocked(scene: GalleryScene, seen: GallerySeen): boolean
     case 'prologue':
       return seen.prologue;
     case 'plea':
-      return seen.sima.has('plea');
+    case 'reunion':
+      return seen.sima.has(scene.kind);
     case 'sima':
       return seen.sima.has(scene.id);
     case 'guardian':

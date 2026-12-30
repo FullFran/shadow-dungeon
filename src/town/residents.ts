@@ -1,7 +1,7 @@
 import { chaptersCleared, type StoryProgress } from '../core/story';
 import type { ChallengeLine } from '../data/dungeons';
 import type { NpcSpecies, TownNpc } from '../data/town';
-import { WORLD, type WorldMapId } from '../data/world';
+import { WORLD, type WorldMap, type WorldMapId } from '../data/world';
 
 /**
  * The Sendas are the residents' wounds (docs/lore/lore.md §4, owner
@@ -24,8 +24,22 @@ export interface NpcView {
   rotate?: boolean;
 }
 
-export function npcView(npc: TownNpc, story: StoryProgress | undefined): NpcView {
-  const own: NpcView = { species: npc.species, nameKey: `town.name.${npc.role}`, lines: npc.lines, ...(npc.rotate ? { rotate: true } : {}) };
+/** The map as it stands for a player who has cleared `cleared`: without the NPCs who have not arrived yet. The same object when nobody is missing. */
+export function mapNow(map: WorldMap, cleared: ReadonlySet<string>): WorldMap {
+  const npcs = map.npcs.filter((n) => !n.arrives || cleared.has(n.arrives));
+  return npcs.length === map.npcs.length ? map : { ...map, npcs };
+}
+
+const NOTHING: ReadonlySet<string> = new Set();
+
+/** Its lines with the news of a cleared dungeon, if it has any to tell. */
+function linesNow(npc: TownNpc, cleared: ReadonlySet<string>): readonly string[] {
+  if (!npc.news || !cleared.has(npc.news.after)) return npc.lines;
+  return npc.rotate ? [...npc.news.lines, ...npc.lines] : npc.news.lines;
+}
+
+export function npcView(npc: TownNpc, story: StoryProgress | undefined, cleared: ReadonlySet<string> = NOTHING): NpcView {
+  const own: NpcView = { species: npc.species, nameKey: `town.name.${npc.role}`, lines: linesNow(npc, cleared), ...(npc.rotate ? { rotate: true } : {}) };
   const resident = npc.resident;
   if (!resident) return own;
   const closed = chaptersCleared(story, resident.line);

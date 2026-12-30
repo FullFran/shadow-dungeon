@@ -1355,18 +1355,18 @@ function townAccount(parent: HTMLElement, onClose: () => void): () => void {
  * crater's rim through the town (`replayPlea`, alone only).
  */
 function townGallery(root: HTMLElement) {
-  return (parent: HTMLElement, onClose: () => void, replayPlea: (() => void) | null): (() => void) => {
+  return (parent: HTMLElement, onClose: () => void, replayPlea: ((scene?: 'plea' | 'reunion') => void) | null): (() => void) => {
     const overlay = h('div', { className: 'town-shop' });
     let closeScene: (() => void) | null = null;
     const view = galleryView({
       groups: galleryGroups(),
       seen: readGallerySeen(store, settings.starterChosen),
-      // The pleas replay on the crater's rim, alone only.
-      canPlay: (entry) => entry.scene.kind !== 'plea' || replayPlea !== null,
+      // The pleas and the reunion replay in the town itself, alone only.
+      canPlay: (entry) => (entry.scene.kind !== 'plea' && entry.scene.kind !== 'reunion') || replayPlea !== null,
       onPlay: (entry, done) => {
         const scene = entry.scene;
-        if (scene.kind === 'plea') {
-          replayPlea?.();
+        if (scene.kind === 'plea' || scene.kind === 'reunion') {
+          replayPlea?.(scene.kind);
           done();
           return;
         }
@@ -1398,7 +1398,7 @@ function townGallery(root: HTMLElement) {
  * scene (the player's Pokémon, its best Sima floor), a guardian's, a Senda
  * chapter's. Replaying writes nothing; `onDone` runs when it ends.
  */
-function galleryCinematic(root: HTMLElement, scene: Exclude<GalleryScene, { kind: 'plea' }>, onDone: () => void): () => void {
+function galleryCinematic(root: HTMLElement, scene: Exclude<GalleryScene, { kind: 'plea' | 'reunion' }>, onDone: () => void): () => void {
   void sheetsReady();
   const play = ((): Omit<PrologueOptions, 'sheets' | 'onDone'> => {
     switch (scene.kind) {
@@ -1515,7 +1515,7 @@ function townScreen(root: HTMLElement, at?: TownPlace): void {
   const { tour: forceTour, ...place } = at ?? {};
   // The welcome tour after the Sunken Way (town/tour.ts): alone, once per device, only for a player new to the town.
   const townTour = { due: () => townTourDue({ inRoom: false, startWindow: place.startWindow !== undefined, seen: hasSeenTour(store), cleared: cleared(), traces: loadSave(store), forced: forceTour === true }), seen: () => markTourSeen(store) };
-  void openTown({ sheets: sheetsReady(), hints: playHints, species: settings.species, shiny: skinOn(), female: femaleOn(), dungeons, show: showTown, onDepart: (id) => newAdventure(root, dungeonById(id).id), openPokemon: () => pokemonScreen(root, () => townScreen(root)), onQuit: () => titleScreen(root, 0), openShop: townShop, openTutor: townTutor, openGacha: townGacha, openGachaPage: () => openGachaPage(root, 'town'), openItems: townItems, openEvolve: townEvolve, openBoard: townBoard, openChallenges: townChallenges, openShrine: () => shrineScreen(root, 'town'), openOnline: () => onlineScreen(root, 'town'), openAchievements: townAchievements, openSettings: townSettings, openControls: townControls, openAccount: townAccount, openFriends: townFriends(root), openGallery: townGallery(root), difficulty: () => settings.difficulty, simaPlea: { dungeon: ECLIPSE.id, due: () => simaPleaDue(store), ready: () => pleaReady(cleared()), seen: () => markSimaSceneSeen(store, 'plea') }, townTour, story: loadSave(store).story, globalBoard, ...place }).then(keepTownSpot);
+  void openTown({ sheets: sheetsReady(), hints: playHints, species: settings.species, shiny: skinOn(), female: femaleOn(), dungeons, show: showTown, onDepart: (id) => newAdventure(root, dungeonById(id).id), openPokemon: () => pokemonScreen(root, () => townScreen(root)), onQuit: () => titleScreen(root, 0), openShop: townShop, openTutor: townTutor, openGacha: townGacha, openGachaPage: () => openGachaPage(root, 'town'), openItems: townItems, openEvolve: townEvolve, openBoard: townBoard, openChallenges: townChallenges, openShrine: () => shrineScreen(root, 'town'), openOnline: () => onlineScreen(root, 'town'), openAchievements: townAchievements, openSettings: townSettings, openControls: townControls, openAccount: townAccount, openFriends: townFriends(root), openGallery: townGallery(root), difficulty: () => settings.difficulty, simaPlea: { dungeon: ECLIPSE.id, due: () => simaPleaDue(store), ready: () => pleaReady(cleared()), seen: () => markSimaSceneSeen(store, 'plea') }, reunion: { isSeen: () => hasSeenSimaScene(store, 'reunion'), seen: () => markSimaSceneSeen(store, 'reunion') }, townTour, story: loadSave(store).story, globalBoard, ...place }).then(keepTownSpot);
 }
 
 /** What the loadout needs from the move tutor (app/tutor.ts): the known moves, their Mejoras and the recommended build. */

@@ -9,7 +9,7 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
 describe('licensed music manifest', () => {
   it('has one track per used context', () => {
-    expect([...MUSIC_CONTEXTS].sort()).toEqual(['caves', 'caves-flood', 'caves-guardian', 'collapse', 'crypt', 'defeat', 'forest', 'forest-fog', 'forest-guardian', 'guardian', 'swamp', 'title', 'victory']);
+    expect([...MUSIC_CONTEXTS].sort()).toEqual(['caves', 'caves-flood', 'caves-guardian', 'collapse', 'crypt', 'defeat', 'forest', 'forest-fog', 'forest-guardian', 'guardian', 'ossuary', 'ossuary-fog', 'swamp', 'title', 'victory']);
     for (const context of MUSIC_CONTEXTS) expect(MUSIC_TRACKS[context].context).toBe(context);
   });
 

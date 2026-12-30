@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHALLENGES, DUNGEONS, SENDA_ROADS, TUTORIAL } from '../../src/data/dungeons';
-import { SIMA_BANDS } from '../../src/data/sima';
+import { bandsOf, SIMA_BANDS, SIMA_BIOMES } from '../../src/data/sima';
 import { WORLD } from '../../src/data/world';
 import { catalog } from '../../src/i18n';
 import { PLACE_ICONS } from '../../src/ui/icons/place-icons';
@@ -12,7 +12,7 @@ import { BOSS_PLACE, dungeonPlace, plaqueBox, plaqueMetrics, PLAQUE_VARIANTS, pl
 const allPlaces = (): { label: string; place: PlaceDef }[] => [
   ...Object.values(WORLD).map((m) => ({ label: `town ${m.id}`, place: townPlace(m.id) })),
   ...[...DUNGEONS, ...CHALLENGES, ...SENDA_ROADS, TUTORIAL].map((d) => ({ label: `dungeon ${d.id}`, place: dungeonPlace(d) })),
-  ...SIMA_BANDS.map((b) => ({ label: `sima band ${b.id}`, place: simaBandPlace(b) })),
+  ...bandsOf(SIMA_BIOMES.slice(1)).map((b) => ({ label: `sima band ${b.id}`, place: simaBandPlace(b) })),
   { label: 'shrine', place: shrinePlace() },
   { label: 'boss', place: BOSS_PLACE },
 ];
@@ -33,7 +33,7 @@ describe('location plaque places', () => {
   it('town is warm, the Sima is eclipse, bosses and the shrine are blood, the rest is stone', () => {
     expect(townPlace('refugio').variant).toBe('town');
     expect(dungeonPlace(DUNGEONS.find((d) => d.endless)!).variant).toBe('sima');
-    for (const band of SIMA_BANDS) expect(simaBandPlace(band).variant).toBe('sima');
+    for (const band of [...SIMA_BANDS, ...bandsOf(SIMA_BIOMES.slice(1))]) expect(simaBandPlace(band).variant).toBe('sima');
     expect(BOSS_PLACE.variant).toBe('boss');
     expect(shrinePlace().variant).toBe('boss');
     expect(dungeonPlace(DUNGEONS[0]!).variant).toBe('stone');

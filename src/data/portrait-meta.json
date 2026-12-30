@@ -457,6 +457,16 @@
       "Determined",
       "Pain"
     ],
+    "0361/0000": [
+      "Normal",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Surprised",
+      "Worried",
+      "Determined",
+      "Pain"
+    ],
     "0373/0000": [
       "Normal",
       "Happy",
@@ -969,6 +979,12 @@
       "Surprised",
       "Worried",
       "Determined",
+      "Pain"
+    ],
+    "0707/0000": [
+      "Normal",
+      "Happy",
+      "Surprised",
       "Pain"
     ],
     "0708/0000": [

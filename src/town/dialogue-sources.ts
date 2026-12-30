@@ -1,4 +1,5 @@
 import { pleaKeys, replyKey, PLEA_ANSWERS, SIMA_PLEA } from '../data/sima-plea';
+import { REUNION_CAST, REUNION_LINES, reunionKey, type ReunionSpeaker } from '../data/reunion';
 import { TOWN_TOUR, tourKeys } from '../data/town-tour';
 import { SPRITE_KEYS } from '../data/sprites';
 import { WORLD } from '../data/world';
@@ -26,6 +27,7 @@ export function dialogueSources(): DialogueSource[] {
     for (const npc of map.npcs) {
       const speakerKey = `town.name.${npc.role}`;
       out.push({ id: `npc:${npc.id}`, speakerKey, lineKeys: [...npc.lines], portrait: portraitOf(npc.species) });
+      if (npc.news) out.push({ id: `npc:${npc.id}:news`, speakerKey, lineKeys: [...npc.news.lines], portrait: portraitOf(npc.species) });
       const resident = npc.resident;
       if (!resident) continue;
       // A resident recognises you once a chapter of its Senda is closed (src/town/residents.ts), and a disguised one shows as another.
@@ -38,6 +40,10 @@ export function dialogueSources(): DialogueSource[] {
   for (const actor of SIMA_PLEA) out.push({ id: `plea:${actor.id}`, speakerKey: actor.nameKey, lineKeys: pleaKeys(actor), portrait: portraitOf(actor.species) });
   const oracle = SIMA_PLEA.find((actor) => actor.id === 'oracle');
   if (oracle) for (const answer of PLEA_ANSWERS) out.push({ id: `plea-reply:${answer}`, speakerKey: oracle.nameKey, lineKeys: [replyKey(answer)], portrait: portraitOf(oracle.species) });
+  for (const who of Object.keys(REUNION_CAST) as ReunionSpeaker[]) {
+    const lineKeys = REUNION_LINES.flatMap((speaker, i) => (speaker === who ? [reunionKey(i)] : []));
+    out.push({ id: `reunion:${who}`, speakerKey: REUNION_CAST[who].nameKey, lineKeys, portrait: portraitOf(REUNION_CAST[who].species) });
+  }
   out.push({ id: `tour:${TOWN_TOUR.npcId}`, speakerKey: TOWN_TOUR.nameKey, lineKeys: TOWN_TOUR.stops.flatMap((stop) => tourKeys(stop)), portrait: portraitOf(TOWN_TOUR.species) });
   out.push(
     { id: 'fixed:shrine', speakerKey: 'world.lore.shrine.name', lineKeys: ['world.lore.shrine.1'] },

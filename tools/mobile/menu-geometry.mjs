@@ -24,7 +24,7 @@ const VIEWPORTS = [
 ];
 
 /** Every overworld map visited on this device (the travel window lists them all). */
-const ALL_MAPS = { 'mazmorra-sombria.visitedMaps': JSON.stringify(['refugio', 'ruinas', 'mirador', 'crater', 'lago', 'cienaga']) };
+const ALL_MAPS = { 'mazmorra-sombria.visitedMaps': JSON.stringify(['refugio', 'ruinas', 'mirador', 'crater', 'lago', 'cienaga', 'invierno']) };
 
 /** [name, query, settle ms, step, local storage]: step 'pick' takes the first item card of a run, 'menu' then opens the pause menu, 'options' opens the title's Opciones; the storage entries are set before the page opens. */
 const SCREENS = [
