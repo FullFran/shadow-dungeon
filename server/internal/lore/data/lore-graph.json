@@ -535,7 +535,7 @@
    "sources": [
     "i18n:world.map.ruinas",
     "docs/gdd.md:526",
-    "src/data/world.ts:163"
+    "src/data/world.ts:167"
    ]
   },
   {
@@ -585,6 +585,17 @@
    "sources": [
     "i18n:world.map.cienaga",
     "docs/gdd.md:530"
+   ]
+  },
+  {
+   "id": "ultimo-invierno",
+   "label": "Aldea del Último Invierno",
+   "type": "lugar",
+   "status": "canon",
+   "summary": "Bajo una nevada que no cesa: casas cerradas, mesas puestas y nadie dentro. En la roca del norte, la boca del Osario.",
+   "sources": [
+    "i18n:world.map.invierno",
+    "i18n:world.lore.beds.1"
    ]
   },
   {
@@ -648,6 +659,18 @@
    ]
   },
   {
+   "id": "osario",
+   "label": "Osario Helado",
+   "type": "lugar",
+   "status": "canon",
+   "summary": "«Donde la noche del Eclipse sorprendió a los que dormían»: alguien los arropa y les canta, y nadie ha vuelto a despertarse.",
+   "sources": [
+    "i18n:dungeon.ossuary.name",
+    "i18n:dungeon.ossuary.lore.1",
+    "i18n:dungeon.ossuary.lore.2"
+   ]
+  },
+  {
    "id": "sima",
    "label": "Sima del Eclipse",
    "type": "lugar",
@@ -662,62 +685,113 @@
   },
   {
    "id": "estrato-1",
-   "label": "Estrato I · Ecos de la Cripta",
+   "label": "Estrato I · Lo que conoces",
    "type": "lugar",
    "status": "canon",
-   "summary": "Lo que conoces. Algo baja contigo. No hace ruido. Solo te imita.",
+   "summary": "Una etapa de la caída, por profundidad; el bioma que toca lo decide cada partida.",
    "sources": [
-    "i18n:sima.band.crypt.name",
-    "i18n:sima.band.crypt.subtitle",
-    "i18n:sima.band.crypt.lore.2"
+    "i18n:sima.stratum.1.subtitle",
+    "src/data/sima.ts:1"
    ]
   },
   {
    "id": "estrato-2",
-   "label": "Estrato II · Raíces del Bosque Hundido",
+   "label": "Estrato II · Lo que temes",
    "type": "lugar",
    "status": "canon",
-   "summary": "Lo que temes. Aquí empieza a parecerte que algo te mira.",
+   "summary": "Una etapa de la caída, por profundidad; el bioma que toca lo decide cada partida.",
    "sources": [
-    "i18n:sima.band.forest.name",
-    "i18n:sima.band.forest.subtitle",
-    "i18n:sima.band.forest.lore.2"
+    "i18n:sima.stratum.2.subtitle",
+    "src/data/sima.ts:1"
    ]
   },
   {
    "id": "estrato-3",
-   "label": "Estrato III · La Campana Ahogada",
+   "label": "Estrato III · Lo que nombras",
    "type": "lugar",
    "status": "canon",
-   "summary": "Lo que nombras. La campana del pecio suena bajo tus pies. O sobre tu cabeza.",
+   "summary": "Una etapa de la caída, por profundidad; el bioma que toca lo decide cada partida.",
    "sources": [
-    "i18n:sima.band.caves.name",
-    "i18n:sima.band.caves.subtitle",
-    "i18n:sima.band.caves.lore.2"
+    "i18n:sima.stratum.3.subtitle",
+    "src/data/sima.ts:1"
    ]
   },
   {
    "id": "estrato-4",
-   "label": "Estrato IV · El Cielo Envenenado",
+   "label": "Estrato IV · Lo que no es tuyo",
    "type": "lugar",
    "status": "canon",
-   "summary": "Lo que no es tuyo. Ya no ves tus miedos. Ves los de los que bajaron antes.",
+   "summary": "Una etapa de la caída, por profundidad; el bioma que toca lo decide cada partida.",
    "sources": [
-    "i18n:sima.band.swamp.name",
-    "i18n:sima.band.swamp.subtitle",
-    "i18n:sima.band.swamp.lore.2"
+    "i18n:sima.stratum.4.subtitle",
+    "src/data/sima.ts:1"
    ]
   },
   {
    "id": "estrato-5",
-   "label": "Estrato V · El Abismo bajo el Anillo",
+   "label": "Estrato V · Lo que queda de ti",
    "type": "lugar",
    "status": "canon",
-   "summary": "Lo que queda de ti. La luz roja llueve hacia abajo y nunca toca fondo.",
+   "summary": "Siempre El Abismo bajo el Anillo. La luz roja llueve hacia abajo y nunca toca fondo.",
    "sources": [
+    "i18n:sima.stratum.5.subtitle",
     "i18n:sima.band.abyss.name",
-    "i18n:sima.band.abyss.subtitle",
     "i18n:sima.band.abyss.lore.2"
+   ]
+  },
+  {
+   "id": "bioma-crypt",
+   "label": "Ecos de la Cripta",
+   "type": "lugar",
+   "status": "canon",
+   "summary": "Un bioma de la Sima, de los que cada partida saca cuatro. Una corona golpea la piedra, despacio, en una sala que no encuentras.",
+   "sources": [
+    "i18n:sima.band.crypt.name",
+    "i18n:sima.band.crypt.lore.2"
+   ]
+  },
+  {
+   "id": "bioma-forest",
+   "label": "Raíces del Bosque Hundido",
+   "type": "lugar",
+   "status": "canon",
+   "summary": "Un bioma de la Sima, de los que cada partida saca cuatro. El musgo brilla rojo. Ya no es luz del día.",
+   "sources": [
+    "i18n:sima.band.forest.name",
+    "i18n:sima.band.forest.lore.2"
+   ]
+  },
+  {
+   "id": "bioma-caves",
+   "label": "La Campana Ahogada",
+   "type": "lugar",
+   "status": "canon",
+   "summary": "Un bioma de la Sima, de los que cada partida saca cuatro. La campana del pecio suena bajo tus pies. O sobre tu cabeza.",
+   "sources": [
+    "i18n:sima.band.caves.name",
+    "i18n:sima.band.caves.lore.2"
+   ]
+  },
+  {
+   "id": "bioma-swamp",
+   "label": "El Cielo Envenenado",
+   "type": "lugar",
+   "status": "canon",
+   "summary": "Un bioma de la Sima, de los que cada partida saca cuatro. Los árboles muertos crecen hacia abajo, hacia el eclipse.",
+   "sources": [
+    "i18n:sima.band.swamp.name",
+    "i18n:sima.band.swamp.lore.2"
+   ]
+  },
+  {
+   "id": "bioma-ossuary",
+   "label": "La Nieve que no Cae",
+   "type": "lugar",
+   "status": "canon",
+   "summary": "Un bioma de la Sima, de los que cada partida saca cuatro. Los que duermen en el hielo respiran a la vez que tú.",
+   "sources": [
+    "i18n:sima.band.ossuary.name",
+    "i18n:sima.band.ossuary.lore.2"
    ]
   },
   {
@@ -760,7 +834,7 @@
    "summary": "Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.",
    "sources": [
     "i18n:story.zorua.1.before.1",
-    "src/data/world.ts:364"
+    "src/data/world.ts:368"
    ]
   },
   {
@@ -1008,6 +1082,19 @@
     "i18n:guardian.nihilego.title",
     "i18n:guardian.nihilego.pre.2",
     "i18n:guardian.nihilego.post.2",
+    "src/data/guardian-cinematics.ts:60"
+   ]
+  },
+  {
+   "id": "ossuary-froslass",
+   "label": "Froslass, «La que arropa a los dormidos»",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "Guardián. «Arriba ya no hay sol que echar de menos.» Yo no apagué el sol. Solo recogí a quienes dejó fuera. Quien lo tiene no duerme nunca.",
+   "sources": [
+    "i18n:guardian.ossuary-froslass.title",
+    "i18n:guardian.ossuary-froslass.pre.2",
+    "i18n:guardian.ossuary-froslass.post.2",
     "src/data/guardian-cinematics.ts:60"
    ]
   },
@@ -3350,6 +3437,18 @@
     "i18n:story.mimikyu.2.before.3",
     "i18n:story.mimikyu.2.after.2"
    ]
+  },
+  {
+   "id": "lunatone",
+   "label": "Lunatone, luna que no se puso",
+   "type": "personaje",
+   "status": "canon",
+   "summary": "La noche del Eclipse miraba abajo: vio pelear a los guardianes cuando aún estaban despiertos del todo, y ofrece jurar contra ellos así.",
+   "sources": [
+    "i18n:town.name.moon",
+    "i18n:world.npc.moon.1",
+    "i18n:world.npc.moon.2"
+   ]
   }
  ],
  "edges": [
@@ -3358,7 +3457,7 @@
    "to": "sima",
    "relation": "parte_de",
    "sources": [
-    "i18n:sima.band.crypt.name"
+    "i18n:sima.stratum.1.subtitle"
    ]
   },
   {
@@ -3366,7 +3465,7 @@
    "to": "sima",
    "relation": "parte_de",
    "sources": [
-    "i18n:sima.band.forest.name"
+    "i18n:sima.stratum.2.subtitle"
    ]
   },
   {
@@ -3374,7 +3473,7 @@
    "to": "sima",
    "relation": "parte_de",
    "sources": [
-    "i18n:sima.band.caves.name"
+    "i18n:sima.stratum.3.subtitle"
    ]
   },
   {
@@ -3382,7 +3481,7 @@
    "to": "sima",
    "relation": "parte_de",
    "sources": [
-    "i18n:sima.band.swamp.name"
+    "i18n:sima.stratum.4.subtitle"
    ]
   },
   {
@@ -3390,7 +3489,47 @@
    "to": "sima",
    "relation": "parte_de",
    "sources": [
-    "i18n:sima.band.abyss.name"
+    "i18n:sima.stratum.5.subtitle"
+   ]
+  },
+  {
+   "from": "bioma-crypt",
+   "to": "sima",
+   "relation": "parte_de",
+   "sources": [
+    "i18n:sima.band.crypt.name"
+   ]
+  },
+  {
+   "from": "bioma-forest",
+   "to": "sima",
+   "relation": "parte_de",
+   "sources": [
+    "i18n:sima.band.forest.name"
+   ]
+  },
+  {
+   "from": "bioma-caves",
+   "to": "sima",
+   "relation": "parte_de",
+   "sources": [
+    "i18n:sima.band.caves.name"
+   ]
+  },
+  {
+   "from": "bioma-swamp",
+   "to": "sima",
+   "relation": "parte_de",
+   "sources": [
+    "i18n:sima.band.swamp.name"
+   ]
+  },
+  {
+   "from": "bioma-ossuary",
+   "to": "sima",
+   "relation": "parte_de",
+   "sources": [
+    "i18n:sima.band.ossuary.name"
    ]
   },
   {
@@ -3484,6 +3623,30 @@
   {
    "from": "ecos-guardian",
    "to": "nihilego",
+   "relation": "es_eco_de",
+   "sources": [
+    "docs/gdd.md:383"
+   ]
+  },
+  {
+   "from": "ossuary-froslass",
+   "to": "osario",
+   "relation": "protege",
+   "sources": [
+    "i18n:guardian.ossuary-froslass.pre.1"
+   ]
+  },
+  {
+   "from": "ossuary-froslass",
+   "to": "guardianes",
+   "relation": "pertenece_a",
+   "sources": [
+    "i18n:guardian.ossuary-froslass.title"
+   ]
+  },
+  {
+   "from": "ecos-guardian",
+   "to": "ossuary-froslass",
    "relation": "es_eco_de",
    "sources": [
     "docs/gdd.md:383"
@@ -7189,7 +7352,7 @@
    "to": "cienaga",
    "relation": "conecta_con",
    "sources": [
-    "src/data/world.ts:392"
+    "src/data/world.ts:396"
    ]
   },
   {
@@ -7237,7 +7400,7 @@
    "to": "ruinas",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:204"
+    "src/data/world.ts:208"
    ]
   },
   {
@@ -7245,7 +7408,7 @@
    "to": "ruinas",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:205"
+    "src/data/world.ts:209"
    ]
   },
   {
@@ -7253,7 +7416,7 @@
    "to": "crater",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:302"
+    "src/data/world.ts:306"
    ]
   },
   {
@@ -7261,7 +7424,7 @@
    "to": "lago",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:382"
+    "src/data/world.ts:386"
    ]
   },
   {
@@ -7269,7 +7432,7 @@
    "to": "cienaga",
    "relation": "esta_en",
    "sources": [
-    "src/data/world.ts:438"
+    "src/data/world.ts:445"
    ]
   },
   {
@@ -7326,7 +7489,7 @@
    "relation": "vive_en",
    "sources": [
     "i18n:travel.at",
-    "src/data/world.ts:374"
+    "src/data/world.ts:378"
    ]
   },
   {
@@ -7366,7 +7529,7 @@
    "to": "refugio",
    "relation": "vive_en",
    "sources": [
-    "src/data/world.ts:147"
+    "src/data/world.ts:151"
    ]
   },
   {
@@ -7374,7 +7537,7 @@
    "to": "cienaga",
    "relation": "vive_en",
    "sources": [
-    "src/data/world.ts:432"
+    "src/data/world.ts:439"
    ]
   },
   {
@@ -7554,6 +7717,54 @@
    "relation": "busca",
    "sources": [
     "i18n:sima.plea.shop.1"
+   ]
+  },
+  {
+   "from": "hermana-mightyena",
+   "to": "osario",
+   "relation": "guardaba_la_puerta_de",
+   "sources": [
+    "i18n:town.sister.1"
+   ]
+  },
+  {
+   "from": "hermana-mightyena",
+   "to": "refugio",
+   "relation": "vuelve_a",
+   "sources": [
+    "i18n:reunion.shop.8"
+   ]
+  },
+  {
+   "from": "osario",
+   "to": "ultimo-invierno",
+   "relation": "se_abre_en",
+   "sources": [
+    "i18n:world.npc.keys.2"
+   ]
+  },
+  {
+   "from": "cienaga",
+   "to": "ultimo-invierno",
+   "relation": "conecta_con",
+   "sources": [
+    "i18n:world.npc.hermit.news.1"
+   ]
+  },
+  {
+   "from": "lunatone",
+   "to": "ultimo-invierno",
+   "relation": "vive_en",
+   "sources": [
+    "i18n:world.npc.moon.1"
+   ]
+  },
+  {
+   "from": "lunatone",
+   "to": "santuario",
+   "relation": "ofrece_los_juramentos_de",
+   "sources": [
+    "i18n:world.npc.moon.open"
    ]
   },
   {
@@ -7853,35 +8064,43 @@
    ]
   },
   {
-   "from": "estrato-1",
+   "from": "bioma-crypt",
    "to": "cripta",
    "relation": "imita",
    "sources": [
-    "docs/gdd.md:393"
+    "i18n:sima.band.crypt.name"
    ]
   },
   {
-   "from": "estrato-2",
+   "from": "bioma-forest",
    "to": "bosque",
    "relation": "imita",
    "sources": [
-    "docs/gdd.md:393"
+    "i18n:sima.band.forest.name"
    ]
   },
   {
-   "from": "estrato-3",
+   "from": "bioma-caves",
    "to": "cuevas",
    "relation": "imita",
    "sources": [
-    "docs/gdd.md:393"
+    "i18n:sima.band.caves.name"
    ]
   },
   {
-   "from": "estrato-4",
+   "from": "bioma-swamp",
    "to": "pantano",
    "relation": "imita",
    "sources": [
-    "docs/gdd.md:393"
+    "i18n:sima.band.swamp.name"
+   ]
+  },
+  {
+   "from": "bioma-ossuary",
+   "to": "osario",
+   "relation": "imita",
+   "sources": [
+    "i18n:sima.band.ossuary.name"
    ]
   },
   {
@@ -8200,7 +8419,7 @@
    "to": "cubone",
    "relation": "junto_a",
    "sources": [
-    "src/data/world.ts:350"
+    "src/data/world.ts:354"
    ]
   },
   {
@@ -8208,7 +8427,7 @@
    "to": "fuente",
    "relation": "se_sienta_en",
    "sources": [
-    "src/data/world.ts:364",
+    "src/data/world.ts:368",
     "i18n:story.zorua.1.before.1"
    ]
   },
