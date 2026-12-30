@@ -137,6 +137,10 @@ const TARGETS = [
   { dex: '0429', form: '0000', species: 'mismagius', formName: 'base' },
   { dex: '0352', form: '0000', species: 'kecleon', formName: 'base' },
   { dex: '0442', form: '0000', species: 'spiritomb', formName: 'base' },
+  // The Frozen Ossuary's regulars (AnimData 2026-12-30: Walk, Attack, Shoot, Charge, Idle and Hurt listed).
+  { dex: '0361', form: '0000', species: 'snorunt', formName: 'base' },
+  { dex: '0215', form: '0000', species: 'sneasel', formName: 'base' },
+  { dex: '0615', form: '0000', species: 'cryogonal', formName: 'base' },
   // Mimikyu's Senda's shadows (docs/story-quests.md; AnimData 2026-10-26: native Idle, Walk, Attack, Charge and Hurt;
   // Ditto's Shoot is a copy of its Charge, which is how it copies).
   { dex: '0132', form: '0000', species: 'ditto', formName: 'base' },

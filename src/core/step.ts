@@ -9,6 +9,7 @@ import { updateFlood } from './flood';
 import { wadeFactor } from './water';
 import { updateGas } from './gas';
 import { updateToxic } from './toxic';
+import { updateCold } from './ice';
 import { wormholePull } from './swamp-bosses';
 import { NIHILEGO } from '../data/swamp-enemies';
 import { landHitOnPlayer } from './hits';
@@ -61,7 +62,7 @@ export function step(state: WorldState, input: PlayerInput, dtMs: number): World
       : // The out-of-bounds safety net runs last on the host (core/bounds.ts): no enemy ends a step out of reach.
         keepEnemiesInBounds(updateGate(simaEventStep(updateLeaders(updateEnemies(updateFlow(wakeEnemies(combat)), dtMs, events), dtMs, events), dtMs), dtMs, events), dtMs);
   const pulled = wormholePull(enemies, dtMs, NIHILEGO);
-  const fought = settleStolen(creditDefeats(onTick(applyRecoil(updateToxic(updateGas(updateFlood(updateFog(updateCollapse(pulled, dtMs, events), dtMs, events), dtMs, events), dtMs, events), dtMs, events), events), dtMs, events), events), dtMs, events);
+  const fought = settleStolen(creditDefeats(onTick(applyRecoil(updateCold(updateToxic(updateGas(updateFlood(updateFog(updateCollapse(pulled, dtMs, events), dtMs, events), dtMs, events), dtMs, events), dtMs, events), state.player.pos, dtMs, events), events), dtMs, events), events), dtMs, events);
   // Co-op: a fainted local player may be got up by an ally standing by (core/revive.ts; nothing solo).
   // Consumables at work (core/consumables.ts): the tonic, the boosts' timers, and an armed sprout before the faint counts.
   const settled = settleConsumables(state.player, fought, dtMs, events);

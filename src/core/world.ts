@@ -179,9 +179,9 @@ export function spawnEnemy(state: WorldState, speciesId: SpeciesId, pos: Vec2, o
   return { ...state, nextId: state.nextId + 1, enemies: [...state.enemies, enemy] };
 }
 
-/** A swamp pool's poison does not follow the player to the next floor. */
+/** A swamp pool's poison, the Ossuary's cold and a glide over its ice do not follow the player to the next floor. */
 const cured = (player: PlayerState): PlayerState => {
-  const { poison: _gone, ...rest } = player;
+  const { poison: _gone, chillMs: _thawed, glide: _stopped, ...rest } = player;
   return rest;
 };
 

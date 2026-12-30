@@ -6,6 +6,7 @@ import { confineCircle, sweepCircle } from './geometry';
 import { playerStats } from './items';
 import { add, length, normalize, scale, sub, type Vec2 } from './vec';
 import { buffSpeed } from './boosts';
+import { footing, nextGlide, slides } from './ice';
 
 const { roll: ROLL, stamina: STAMINA, player: PLAYER, combat: COMBAT } = TUNING;
 const ROLL_SPEED = ROLL.distance / ROLL.durationMs; // px per ms
@@ -123,17 +124,30 @@ export function updatePlayer(
   if (input.roll) next = tryStartRoll(next, moveDir, neutralRollDir(next, input, lockTarget), events);
   else next = redirectRoll(next, moveDir, arena);
 
+  const speed = PLAYER.moveSpeed * (SPECIES[next.species].speedScale ?? 1) * walkFactor(next) * wade * buffSpeed(next);
   if (next.roll) {
     const elapsedMs = next.roll.elapsedMs + dtMs;
     // Only the part of this step that is still inside the roll moves at roll speed.
     const rollMs = Math.min(dtMs, ROLL.durationMs - next.roll.elapsedMs);
     const pos = confine(add(next.pos, scale(next.roll.dir, ROLL_SPEED * rollMs)), arena);
-    next = { ...next, pos, roll: elapsedMs >= ROLL.durationMs ? null : { ...next.roll, elapsedMs } };
-  } else if (length(moveDir) > 0 && walkFactor(next) > 0) {
-    // A haste buff (Nasty Plot) speeds up the walk.
-    const speed = PLAYER.moveSpeed * (SPECIES[next.species].speedScale ?? 1) * walkFactor(next) * wade * buffSpeed(next);
-    const pos = confine(add(next.pos, scale(moveDir, (speed * dtMs) / 1000)), arena);
-    next = { ...next, pos, facing: moveDir };
+    const over = elapsedMs >= ROLL.durationMs;
+    const rolled = { ...footing(next), pos, roll: over ? null : { ...next.roll, elapsedMs } };
+    // What is left of a roll glides on over ice, at walking speed (ice.ts).
+    next = over && slides(rolled, arena) ? { ...rolled, glide: scale(next.roll.dir, speed) } : rolled;
+  } else if (slides(next, arena)) {
+    const glide = nextGlide(next.glide ?? scale(next.facing, 0), scale(moveDir, speed), dtMs);
+    const from = next.pos;
+    const pos = glide ? confine(add(from, scale(glide, dtMs / 1000)), arena) : from;
+    // A wall takes the glide it blocks.
+    const kept = glide ? scale(sub(pos, from), 1000 / dtMs) : null;
+    next = { ...footing(next), pos, ...(kept && length(kept) > 0 ? { glide: kept } : {}), ...(length(moveDir) > 0 && walkFactor(next) > 0 ? { facing: moveDir } : {}) };
+  } else {
+    next = footing(next);
+    if (length(moveDir) > 0 && speed > 0) {
+      // A haste buff (Nasty Plot) speeds up the walk.
+      const pos = confine(add(next.pos, scale(moveDir, (speed * dtMs) / 1000)), arena);
+      next = { ...next, pos, facing: moveDir };
+    }
   }
 
   return regenStamina(next, dtMs);

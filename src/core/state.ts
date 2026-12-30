@@ -190,6 +190,10 @@ export interface PlayerState {
   cursedMs?: number;
   /** Poisoned by a Toxic Swamp pool (toxic.ts); absent = not poisoned. */
   poison?: PoisonState;
+  /** Gliding over an ice sheet, px/s (ice.ts); absent = firm footing. */
+  glide?: Vec2;
+  /** How long the cold has been getting in, ms (ice.ts); absent = warm. */
+  chillMs?: number;
   /** Boost and area moves on cooldown: ms left per move (core/boosts.ts); absent = none running. */
   cooldowns?: Readonly<Partial<Record<MoveId, number>>>;
   /** The boost move's buff running now (core/boosts.ts); absent = none. */
@@ -492,6 +496,10 @@ export interface Arena {
   rooms?: readonly TileRect[];
   /** Flooded Caves floors: shallow water per tile, aligned with `tiles` (1 = shallow; water.ts). */
   water?: readonly number[];
+  /** Frozen Ossuary floors: ice sheets per tile, aligned with `tiles` (1 = ice; ice.ts). */
+  ice?: readonly number[];
+  /** Frozen Ossuary floors: standing still lets the cold in (ice.ts). */
+  cold?: true;
 }
 
 /** Things that happened during the last step, for renderer juice and audio. Cleared every step. */

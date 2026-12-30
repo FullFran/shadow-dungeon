@@ -17,9 +17,12 @@ import type { Vec2 } from './vec';
  */
 const WATER_SALT = 0x3a7e;
 
-export function shallowWater(floor: Floor, tuning: WaterTuning): number[] {
-  const water = new Array<number>(floor.cols * floor.rows).fill(0);
-  let state = deriveSeed(floor.seed, floor.depth + WATER_SALT);
+export const shallowWater = (floor: Floor, tuning: WaterTuning): number[] => roomPatches(floor, tuning.poolChance, WATER_SALT);
+
+/** An ellipse in some of the floor's rooms, 1 per tile it covers: the caves' pools and the Ossuary's ice sheets (core/ice.ts), each with its own salt. */
+export function roomPatches(floor: Floor, chance: number, salt: number): number[] {
+  const patch = new Array<number>(floor.cols * floor.rows).fill(0);
+  let state = deriveSeed(floor.seed, floor.depth + salt);
   const next = () => {
     const r = nextRandom(state);
     state = r.state;
@@ -32,18 +35,18 @@ export function shallowWater(floor: Floor, tuning: WaterTuning): number[] {
     const cy = room.y + 1 + next() * Math.max(0, room.height - 2);
     const rx = 1.5 + next() * Math.max(0, room.width / 2 - 1.5);
     const ry = 1.2 + next() * Math.max(0, room.height / 2 - 1.2);
-    if (index === floor.startRoom || roll >= tuning.poolChance) return;
+    if (index === floor.startRoom || roll >= chance) return;
     for (let y = room.y; y < room.y + room.height; y++) {
       for (let x = room.x; x < room.x + room.width; x++) {
         const dx = (x + 0.5 - cx) / rx;
         const dy = (y + 0.5 - cy) / ry;
         if (dx * dx + dy * dy > 1) continue;
         if (x === floor.stairs.x && y === floor.stairs.y) continue;
-        if (floor.tiles[y * floor.cols + x] === 1) water[y * floor.cols + x] = 1;
+        if (floor.tiles[y * floor.cols + x] === 1) patch[y * floor.cols + x] = 1;
       }
     }
   });
-  return water;
+  return patch;
 }
 
 /** True when `pos` stands in shallow water. */
