@@ -65,32 +65,34 @@ N('sombras-amigos', 'Sombras de amigos', 'concepto', 'NO CANON AÚN: abajo puede
 
 // --- Places ---------------------------------------------------------------
 N('refugio', 'Refugio del Ocaso', 'lugar', 'El pueblo de partida: el puesto de Mimikyu, la tienda de Poochyena, Gastly, Smeargle, el tablón y el Santuario; Abra duerme en un rincón y Axew entrena en la linde. Se llama así porque se quedó en el último anochecer.', [I('world.map.refugio'), 'docs/gdd.md:525', 'src/data/town.ts:223']);
-N('ruinas', 'Camino de las Ruinas', 'lugar', 'Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta. Torchic alumbra un trozo junto al camino.', [I('world.map.ruinas'), 'docs/gdd.md:526', 'src/data/world.ts:163']);
+N('ruinas', 'Camino de las Ruinas', 'lugar', 'Tumbas y columnas rotas; la Estatua sin rostro y la boca de la Cripta. Torchic alumbra un trozo junto al camino.', [I('world.map.ruinas'), 'docs/gdd.md:526', 'src/data/world.ts:167']);
 N('mirador', 'Paso del Mirador', 'lugar', 'Una grieta y un solo puente; desde aquí el eclipse se ve enorme. Boca del Bosque Brumoso. Rowlet hace como que vela sobre la linde.', [I('world.map.mirador'), I('world.lore.view.1'), 'docs/gdd.md:527']);
 N('crater', 'Cráter del Eclipse', 'lugar', 'Ceniza bajo el eclipse; en su borde, la boca de la Sima y la Estatua quemada. Aquí se hacen las súplicas y despiertas al perderte.', [I('world.map.crater'), 'docs/gdd.md:528', I('sima.scene.lost.6')]);
 N('lago', 'Aldea del Lago Negro', 'lugar', 'Aldea de pescadores junto al lago que se heló entero la noche del Eclipse: el hielo es negro porque debajo ya no hay luz, y el pescador pesca por un agujero junto al embarcadero. «Refleja lo que hay debajo.»', [I('world.map.lago'), I('world.npc.keeper.1'), I('world.npc.fisher.1'), I('world.npc.fisher.2'), 'docs/gdd.md:529']);
 N('cienaga', 'Ciénaga del Cielo Roto', 'lugar', 'Donde cayó la primera luz del eclipse; el cristal caído y la boca del Pantano.', [I('world.map.cienaga'), 'docs/gdd.md:530']);
+N('ultimo-invierno', 'Aldea del Último Invierno', 'lugar', 'Bajo una nevada que no cesa: casas cerradas, mesas puestas y nadie dentro. En la roca del norte, la boca del Osario.', [I('world.map.invierno'), I('world.lore.beds.1')]);
 N('santuario', 'Santuario de los Juramentos', 'lugar', '«Donde los guardianes vuelven a jurar»: los nombres de los guardianes vencidos brillan en el altar.', [I('shrine.title'), I('shrine.subtitle'), I('world.lore.shrine.1')]);
 N('cripta', 'Cripta del Rey de las Espadas', 'lugar', '«Donde el acero aún espera órdenes»: el Rey guarda una puerta sellada.', [I('dungeon.crypt.name'), I('dungeon.crypt.lore.1'), I('dungeon.crypt.lore.2')]);
 N('bosque', 'Bosque Brumoso', 'lugar', '«Donde la niebla es el aliento de los perdidos»: quien se pierde echa raíces y escucha.', [I('dungeon.forest.name'), I('dungeon.forest.lore.1'), I('dungeon.forest.lore.2')]);
 N('cuevas', 'Cuevas Inundadas', 'lugar', '«Donde la campana ahogada aún llama a los suyos»: un santuario hundido bajo el Lago Negro.', [I('dungeon.caves.name'), I('dungeon.caves.lore.1'), I('dungeon.caves.lore.2')]);
 N('pantano', 'Pantano Tóxico', 'lugar', '«Donde la luz del eclipse goteó de otro cielo»: algo que no es de este mundo flota sobre una grieta del cielo.', [I('dungeon.swamp.name'), I('dungeon.swamp.lore.1'), I('dungeon.swamp.lore.2')]);
+N('osario', 'Osario Helado', 'lugar', '«Donde la noche del Eclipse sorprendió a los que dormían»: alguien los arropa y les canta, y nadie ha vuelto a despertarse.', [I('dungeon.ossuary.name'), I('dungeon.ossuary.lore.1'), I('dungeon.ossuary.lore.2')]);
 N('sima', 'Sima del Eclipse', 'lugar', '«Donde la luz cae y nunca toca fondo»: todo lo que no volvió de las mazmorras acaba cayendo por aquí.', [I('dungeon.eclipse.name'), I('dungeon.eclipse.subtitle'), I('dungeon.eclipse.lore.1'), I('dungeon.eclipse.lore.2')]);
-const bands = [
-  ['estrato-1', 'crypt', 'Estrato I · Lo que conoces'],
-  ['estrato-2', 'forest', 'Estrato II · Lo que temes'],
-  ['estrato-3', 'caves', 'Estrato III · Lo que nombras'],
-  ['estrato-4', 'swamp', 'Estrato IV · Lo que no es tuyo'],
-  ['estrato-5', 'abyss', 'Estrato V · Lo que queda de ti'],
-];
-for (const [id, band] of bands) {
-  N(id, t(`sima.band.${band}.name`), 'lugar', `${t(`sima.band.${band}.subtitle`)}. ${t(`sima.band.${band}.lore.2`)}`, [I(`sima.band.${band}.name`), I(`sima.band.${band}.subtitle`), I(`sima.band.${band}.lore.2`)]);
-  E(id, 'sima', 'parte_de', [I(`sima.band.${band}.name`)]);
+const stages = ['Lo que conoces', 'Lo que temes', 'Lo que nombras', 'Lo que no es tuyo', 'Lo que queda de ti'];
+stages.forEach((stage, i) => {
+  const n = i + 1;
+  const what = n < 5 ? 'Una etapa de la caída, por profundidad; el bioma que toca lo decide cada partida.' : `Siempre ${t('sima.band.abyss.name')}. ${t('sima.band.abyss.lore.2')}`;
+  N(`estrato-${n}`, `Estrato ${['I', 'II', 'III', 'IV', 'V'][i]} · ${stage}`, 'lugar', what, [I(`sima.stratum.${n}.subtitle`), ...(n < 5 ? ['src/data/sima.ts:1'] : [I('sima.band.abyss.name'), I('sima.band.abyss.lore.2')])]);
+  E(`estrato-${n}`, 'sima', 'parte_de', [I(`sima.stratum.${n}.subtitle`)]);
+});
+for (const band of ['crypt', 'forest', 'caves', 'swamp', 'ossuary']) {
+  N(`bioma-${band}`, t(`sima.band.${band}.name`), 'lugar', `Un bioma de la Sima, de los que cada partida saca cuatro. ${t(`sima.band.${band}.lore.2`)}`, [I(`sima.band.${band}.name`), I(`sima.band.${band}.lore.2`)]);
+  E(`bioma-${band}`, 'sima', 'parte_de', [I(`sima.band.${band}.name`)]);
 }
 N('plaza', 'La plaza de antes del Eclipse', 'lugar', 'Una plaza con sol y un columpio donde Mimikyu iba cada tarde.', [I('story.mimikyu.2.before.1'), I('challenge.mimikyu.2.floor.1')]);
 N('casa-grande', 'La casa grande', 'lugar', 'Al final de la aldea, con todas las lámparas encendidas y nadie dentro; las enciende Litwick cada noche.', [I('story.litwick.1.before.1'), I('story.litwick.2.before.4')]);
 N('torre', 'La torre sin techo', 'lugar', 'Más allá de la cripta; suben a ella los que ya no tienen a quién esperar.', [I('story.cubone.3.before.1')]);
-N('fuente', 'La fuente de la aldea', 'lugar', 'Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.', [I('story.zorua.1.before.1'), 'src/data/world.ts:364']);
+N('fuente', 'La fuente de la aldea', 'lugar', 'Donde un niño callado mira el agua y su reflejo es un zorro. El mapa no tiene fuente: el niño callado se sienta en las piedras de la plaza.', [I('story.zorua.1.before.1'), 'src/data/world.ts:368']);
 N('niebla-blanca', 'La niebla blanca', 'lugar', 'Más allá del pantano, huele a rencor: ahí duermen los que esperaron demasiado.', [I('story.zorua.3.before.1')]);
 N('lago-helado', 'El lago helado', 'lugar', 'El lago de Piplup, que es el Lago Negro: reflejaba el cielo; la noche del Eclipse se heló entero, negro. Desagua al mar, más allá: por ahí se fueron los demás, y el hielo dejó a Piplup aislado (decisión del dueño, 27-10-2026; C7, C9).', [I('story.piplup.2.before.1'), I('story.piplup.3.before.1'), I('story.piplup.3.boss.6.title'), I('story.piplup.3.after.3'), 'docs/gdd.md:529']);
 N('barranca', 'La barranca', 'lugar', 'Donde los mayores bajaron la noche del Eclipse y Axew cayó; un árbol viejo lleno de marcas.', [I('story.axew.1.before.1'), I('story.axew.2.before.1')]);
@@ -119,6 +121,7 @@ const guardians = [
   ['decidueye', 'bosque', 'Velo esta puerta desde que el sol se apagó.'],
   ['dhelmise', 'cuevas', 'Juré guardar a los que se hundieron conmigo.'],
   ['nihilego', 'pantano', 'Vengo de un cielo sin sol.'],
+  ['ossuary-froslass', 'osario', 'Arriba ya no hay sol que echar de menos.'],
 ];
 for (const [sp, place, quote] of guardians) {
   N(sp, `${t(`species.${sp}`)}, ${t(`guardian.${sp}.title`)}`, 'personaje', `Guardián. «${quote}» ${t(`guardian.${sp}.post.2`)}`, [I(`guardian.${sp}.title`), I(`guardian.${sp}.pre.2`), I(`guardian.${sp}.post.2`), 'src/data/guardian-cinematics.ts:60']);
@@ -301,30 +304,30 @@ e('crater', 'mirador', 'conecta_con', I('world.npc.keeper.4'), 'docs/gdd.md:527'
 e('refugio', 'ruinas', 'conecta_con', I('world.lore.sign.1'));
 e('ruinas', 'mirador', 'conecta_con', I('world.lore.sign.1'));
 e('mirador', 'lago', 'conecta_con', I('world.npc.keeper.3'));
-e('lago', 'cienaga', 'conecta_con', 'src/data/world.ts:392');
+e('lago', 'cienaga', 'conecta_con', 'src/data/world.ts:396');
 e('cripta', 'ruinas', 'se_abre_en', 'docs/gdd.md:526');
 e('bosque', 'mirador', 'se_abre_en', 'docs/gdd.md:527');
 e('cuevas', 'lago', 'se_abre_en', 'docs/gdd.md:336');
 e('pantano', 'cienaga', 'se_abre_en', 'docs/gdd.md:530');
 e('santuario', 'refugio', 'esta_en', 'docs/gdd.md:205');
-e('estatua-sin-rostro', 'ruinas', 'esta_en', 'src/data/world.ts:204');
-e('poste', 'ruinas', 'esta_en', 'src/data/world.ts:205');
-e('estatua-quemada', 'crater', 'esta_en', 'src/data/world.ts:302');
-e('idolo', 'lago', 'esta_en', 'src/data/world.ts:382');
-e('cristal-caido', 'cienaga', 'esta_en', 'src/data/world.ts:438');
+e('estatua-sin-rostro', 'ruinas', 'esta_en', 'src/data/world.ts:208');
+e('poste', 'ruinas', 'esta_en', 'src/data/world.ts:209');
+e('estatua-quemada', 'crater', 'esta_en', 'src/data/world.ts:306');
+e('idolo', 'lago', 'esta_en', 'src/data/world.ts:386');
+e('cristal-caido', 'cienaga', 'esta_en', 'src/data/world.ts:445');
 e('casa-grande', 'lago', 'esta_en', I('story.litwick.1.before.1'));
 e('tierras-sin-nombre', 'lago', 'mas_alla_de', I('world.npc.oracle.2'));
 e('primera-gota', 'cienaga', 'ocurre_en', I('world.npc.hermit.2'));
 e('primera-gota', 'noche-del-eclipse', 'ocurre_en', I('world.npc.hermit.2'));
 e('nihilego', 'noche-del-eclipse', 'cae_en', I('story.shinx.3.boss.6.pre.2'));
 e('cristal-caido', 'otro-cielo', 'muestra', I('world.lore.crystal.2'));
-e('phantump', 'lago', 'vive_en', I('travel.at'), 'src/data/world.ts:374');
+e('phantump', 'lago', 'vive_en', I('travel.at'), 'src/data/world.ts:378');
 e('phantump', 'caminantes', 'explica', I('sima.scene.lost.7'));
 e('phantump', 'crater', 'espera_en', I('sima.plea.reply.promise'));
 e('gastly', 'refugio', 'vive_en', 'src/data/town.ts:226');
 e('poochyena', 'refugio', 'vive_en', 'src/data/town.ts:225');
-e('smeargle', 'refugio', 'vive_en', 'src/data/world.ts:147');
-e('croagunk', 'cienaga', 'vive_en', 'src/data/world.ts:432');
+e('smeargle', 'refugio', 'vive_en', 'src/data/world.ts:151');
+e('croagunk', 'cienaga', 'vive_en', 'src/data/world.ts:439');
 e('gastly', 'suplicas', 'aparece_en', 'src/data/sima-plea.ts:23');
 e('cubone', 'suplicas', 'aparece_en', 'src/data/sima-plea.ts:24');
 e('litwick', 'suplicas', 'aparece_en', 'src/data/sima-plea.ts:25');
@@ -347,6 +350,13 @@ e('zorua', 'manada-zorua', 'se_quedo_fuera_de', I('story.zorua.2.before.2'), 'do
 e('cubone', 'madre-cubone', 'busca', I('sima.plea.fisher.1'));
 e('litwick', 'nino-casa-grande', 'busca', I('sima.plea.keeper.1'));
 e('poochyena', 'hermana-mightyena', 'busca', I('sima.plea.shop.1'));
+e('hermana-mightyena', 'osario', 'guardaba_la_puerta_de', I('town.sister.1'));
+e('hermana-mightyena', 'refugio', 'vuelve_a', I('reunion.shop.8'));
+e('osario', 'ultimo-invierno', 'se_abre_en', I('world.npc.keys.2'));
+e('cienaga', 'ultimo-invierno', 'conecta_con', I('world.npc.hermit.news.1'));
+N('lunatone', 'Lunatone, luna que no se puso', 'personaje', 'La noche del Eclipse miraba abajo: vio pelear a los guardianes cuando aún estaban despiertos del todo, y ofrece jurar contra ellos así.', [I('town.name.moon'), I('world.npc.moon.1'), I('world.npc.moon.2')]);
+e('lunatone', 'ultimo-invierno', 'vive_en', I('world.npc.moon.1'));
+e('lunatone', 'santuario', 'ofrece_los_juramentos_de', I('world.npc.moon.open'));
 e('mimikyu', 'columpio-alguien', 'busca', I('sima.plea.gacha.1'));
 e('croagunk', 'caminante-once', 'recuerda_a', I('sima.plea.hermit.1'));
 e('caminante-once', 'caminantes', 'pertenece_a', I('sima.plea.hermit.1'));
@@ -384,10 +394,11 @@ e('litwick', 'hambre', 'teme_ser', I('story.litwick.3.before.2'));
 e('phantump', 'reencarnacion', 'explica', I('sima.scene.lost.9'));
 e('estatua-quemada', 'eclipse', 'mira_a', I('world.lore.crater.1'));
 e('estatua-sin-rostro', 'aegislash', 'recuerda', I('world.lore.knight.2'));
-e('estrato-1', 'cripta', 'imita', 'docs/gdd.md:393');
-e('estrato-2', 'bosque', 'imita', 'docs/gdd.md:393');
-e('estrato-3', 'cuevas', 'imita', 'docs/gdd.md:393');
-e('estrato-4', 'pantano', 'imita', 'docs/gdd.md:393');
+e('bioma-crypt', 'cripta', 'imita', I('sima.band.crypt.name'));
+e('bioma-forest', 'bosque', 'imita', I('sima.band.forest.name'));
+e('bioma-caves', 'cuevas', 'imita', I('sima.band.caves.name'));
+e('bioma-swamp', 'pantano', 'imita', I('sima.band.swamp.name'));
+e('bioma-ossuary', 'osario', 'imita', I('sima.band.ossuary.name'));
 e('estrato-5', 'otro-cielo', 'baja_hacia', I('sima.band.abyss.lore.2'));
 e('cripta', 'reverso', 'guarda_la_puerta_a', 'docs/lore/lore.md:317', I('dungeon.crypt.lore.2'));
 e('reverso', 'sombras', 'recoge_a', 'docs/lore/lore.md:317');
@@ -425,8 +436,8 @@ e('noche-sin-fin', 'madre-cubone', 'la_luna_aun_sale_por', I('story.cubone.1.bef
 e('sombra-propia', 'sombras', 'deja_al_no_necesitarte', 'docs/gdd.md:422');
 e('noche-del-eclipse', 'plaza', 'vuelve_sombra_de_golpe_a', I('story.mimikyu.3.before.1'), 'docs/gdd.md:422');
 e('lago-helado', 'lago', 'es', I('world.npc.keeper.1'), 'docs/gdd.md:529');
-e('piplup', 'cubone', 'junto_a', 'src/data/world.ts:350');
-e('zorua', 'fuente', 'se_sienta_en', 'src/data/world.ts:364', I('story.zorua.1.before.1'));
+e('piplup', 'cubone', 'junto_a', 'src/data/world.ts:354');
+e('zorua', 'fuente', 'se_sienta_en', 'src/data/world.ts:368', I('story.zorua.1.before.1'));
 e('abra', 'frag-abra-3-1', 'duerme_bajo', I('town.resident.abra.2'));
 e('shinx', 'caminantes', 'vigila_a', I('town.resident.shinx.1'));
 e('axew', 'mayores-axew', 'entrena_sin', I('town.resident.axew.1'));
