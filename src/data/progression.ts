@@ -62,6 +62,11 @@ export const PROGRESSION = {
     yamask: 13,
     murkrow: 10,
     klefki: 16,
+    // Frozen Ossuary (data/ossuary-enemies.ts).
+    snorunt: 9,
+    sneasel: 14,
+    cryogonal: 17,
+    spiritomb: 18,
     // Evolved forms: about their base form's times the threat ratio (data/encounters.ts SPECIES_THREAT).
     mightyena: 16,
     haunter: 19,
@@ -83,6 +88,8 @@ export const PROGRESSION = {
     muk: 23,
     toxicroak: 25,
     houndoom: 22,
+    glalie: 26,
+    weavile: 24,
     'eclipse-nest': 12,
     'eclipse-hunter': 0,
     'eclipse-echo': 60,

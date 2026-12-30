@@ -43,3 +43,43 @@ export function drawGraveMask(ctx: CanvasRenderingContext2D, pos: Vec2, radius: 
   }
   ctx.restore();
 }
+
+/**
+ * Spiritomb asleep (data/ossuary-enemies.ts): a frosted, cracked keystone
+ * among the bones. The only tell is the slow green breath in its crack.
+ */
+export function drawKeystone(ctx: CanvasRenderingContext2D, pos: Vec2, radius: number, timeMs = 0): void {
+  const w = radius * 1.7;
+  const h = radius * 1.5;
+  const foot = pos.y + radius * 0.4;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+  ctx.beginPath();
+  ctx.ellipse(pos.x, foot, w * 0.6, radius * 0.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#6d7486';
+  ctx.strokeStyle = '#2f3444';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pos.x - w * 0.5, foot);
+  ctx.lineTo(pos.x - w * 0.42, foot - h * 0.7);
+  ctx.lineTo(pos.x - w * 0.12, foot - h);
+  ctx.lineTo(pos.x + w * 0.34, foot - h * 0.86);
+  ctx.lineTo(pos.x + w * 0.5, foot);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Frost on its shoulders.
+  ctx.fillStyle = '#dbe9f5';
+  ctx.fillRect(Math.round(pos.x - w * 0.3), Math.round(foot - h * 0.95), Math.round(w * 0.55), 2);
+  // The crack, breathing.
+  const glow = 0.3 + 0.25 * Math.sin(timeMs / 800);
+  ctx.strokeStyle = `rgba(120, 220, 150, ${glow.toFixed(3)})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(pos.x - w * 0.05, foot - h * 0.8);
+  ctx.lineTo(pos.x + w * 0.1, foot - h * 0.5);
+  ctx.lineTo(pos.x - w * 0.08, foot - h * 0.2);
+  ctx.stroke();
+  ctx.restore();
+}

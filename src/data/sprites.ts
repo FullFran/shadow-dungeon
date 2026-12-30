@@ -197,6 +197,10 @@ export const SPRITE_KEYS = {
   hitmonlee: '0106/0000',
   lucario: '0448/0000',
   arcanine: '0059/0000',
+  // Frozen Ossuary (data/ossuary-enemies.ts); 'spiritomb', 'glalie' and 'weavile' are listed above.
+  snorunt: '0361/0000',
+  sneasel: '0215/0000',
+  cryogonal: '0615/0000',
 } as const;
 
 /** A sheet folder of this build: a SPRITE_KEYS value. */

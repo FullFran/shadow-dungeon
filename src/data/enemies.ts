@@ -8,6 +8,7 @@ import { EVOLVED_BEHAVIOUR } from './evolved-enemies';
 import { STORY_BOSSES, STORY_FIGHTS } from './story/bosses';
 import { BRONZOR, HONEDGE, KLEFKI, MURKROW, YAMASK, type CryptDef, type CurseDef, type DisguiseDef } from './crypt-enemies';
 import { NIHILEGO, SALANDIT, SALAZZLE, SKRELP, VENIPEDE, type DasherDef, type QueenDef, type RollerDef, type SniperDef, type UltraDef } from './swamp-enemies';
+import { CRYOGONAL, GLALIE, SNEASEL, SNORUNT, SPIRITOMB, WEAVILE } from './ossuary-enemies';
 
 /**
  * Enemy behaviour tuning (docs/gdd.md §4, "Contenido del primer prototipo").
@@ -157,7 +158,7 @@ export interface GastlyDef {
   castMs: number;
   recoverMs: number;
   cooldownMs: number;
-  projectile: MovingShotDef & { steer?: SteerDef; curse?: CurseDef };
+  projectile: MovingShotDef & { steer?: SteerDef; curse?: CurseDef; kin?: ShotKinDef };
   /** A mimic (Yamask): asleep it looks like the room's decor and wakes only up close (data/crypt-enemies.ts). */
   disguise?: DisguiseDef;
   /** Harder tiers: the cast becomes a fan (Duskull's twin wisps). */
@@ -1802,6 +1803,13 @@ export const ENEMY_BEHAVIOUR: Partial<Record<SpeciesId, EnemyDef>> = {
   skrelp: SKRELP,
   salazzle: SALAZZLE,
   nihilego: NIHILEGO,
+  // Frozen Ossuary (data/ossuary-enemies.ts).
+  snorunt: SNORUNT,
+  sneasel: SNEASEL,
+  cryogonal: CRYOGONAL,
+  spiritomb: SPIRITOMB,
+  glalie: GLALIE,
+  weavile: WEAVILE,
   // The Crypt's second wave (data/crypt-enemies.ts).
   honedge: HONEDGE,
   bronzor: BRONZOR,

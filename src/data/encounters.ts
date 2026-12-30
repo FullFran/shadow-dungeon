@@ -92,6 +92,11 @@ export const SPECIES_ROLE: Readonly<Partial<Record<SpeciesId, EnemyRole>>> = {
   yamask: 'ranged',
   murkrow: 'skirmisher',
   klefki: 'support',
+  // Frozen Ossuary (data/ossuary-enemies.ts).
+  snorunt: 'swarm',
+  sneasel: 'skirmisher',
+  cryogonal: 'controller',
+  spiritomb: 'ranged',
   // The Sima's own roster
   litleo: 'ranged',
   houndour: 'controller',
@@ -117,6 +122,8 @@ export const SPECIES_ROLE: Readonly<Partial<Record<SpeciesId, EnemyRole>>> = {
   muk: 'controller',
   toxicroak: 'brute',
   houndoom: 'controller',
+  glalie: 'brute',
+  weavile: 'skirmisher',
 };
 
 /**
@@ -148,6 +155,8 @@ export const SPECIES_THREAT: Readonly<Partial<Record<SpeciesId, number>>> = {
   muk: 5,
   toxicroak: 4,
   houndoom: 5,
+  glalie: 4,
+  weavile: 3,
   // Klefki rings rather than wards: cheaper than a support (docs/research/enemy-variety.md §4.2).
   klefki: 3,
 };

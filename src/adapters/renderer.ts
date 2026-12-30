@@ -68,7 +68,7 @@ import { drawEnemyShotVfx, drawPlayerVfx, drawProjectileVfx, enemyAttackType, en
 import { ringRadius } from '../core/roster';
 import { rollReach } from '../core/swamp-brains';
 import { disguiseOf } from '../core/activation';
-import { drawGraveMask } from './grave-mask';
+import { drawGraveMask, drawKeystone } from './grave-mask';
 import { drawQueenTelegraph, drawUltraTelegraph } from './swamp-telegraphs';
 import { illusionActive } from '../core/passives';
 import { interpolatedPositions, visibleTiles } from './view';
@@ -1905,7 +1905,7 @@ export function createRenderer(canvas: HTMLCanvasElement, sheets: SheetStore): R
           // The player's shadow (the tutorial dungeon's boss) is an original creature drawn in code, never a sheet.
           // A mimic asleep passes for the crypt's decor (core/activation.ts `disguiseOf`).
           if (enemy.alive && enemy.ai.mode === 'asleep' && disguiseOf(enemy.species)) {
-            drawGraveMask(ctx, pos, enemy.radius, timeMs);
+            (enemy.species === 'spiritomb' ? drawKeystone : drawGraveMask)(ctx, pos, enemy.radius, timeMs);
             return;
           }
           if (enemy.species === 'shadow-self') {

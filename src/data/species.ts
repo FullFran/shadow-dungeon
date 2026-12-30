@@ -58,6 +58,13 @@ export type SpeciesId =
   | 'yamask'
   | 'murkrow'
   | 'klefki'
+  // Frozen Ossuary (data/ossuary-enemies.ts), its line's evolutions included.
+  | 'snorunt'
+  | 'sneasel'
+  | 'cryogonal'
+  | 'spiritomb'
+  | 'glalie'
+  | 'weavile'
   // Evolved forms of the regulars (data/enemies.ts EVOLVED_ENEMIES).
   | 'mightyena'
   | 'haunter'
@@ -295,6 +302,13 @@ export const SPECIES: Record<SpeciesId, SpeciesDef> = {
   yamask: { id: 'yamask', types: ['ghost'], maxHp: 54, radius: 10, sprite: 'yamask', movepool: [], defaultLoadout: [] },
   murkrow: { id: 'murkrow', types: ['dark', 'flying'], maxHp: 42, radius: 10, sprite: 'murkrow', movepool: [], defaultLoadout: [] },
   klefki: { id: 'klefki', types: ['steel', 'fairy'], maxHp: 50, radius: 9, sprite: 'klefki', movepool: [], defaultLoadout: [] },
+  // Frozen Ossuary (data/ossuary-enemies.ts); HP provisional.
+  snorunt: { id: 'snorunt', types: ['ice'], maxHp: 44, radius: 9, sprite: 'snorunt', movepool: [], defaultLoadout: [] },
+  sneasel: { id: 'sneasel', types: ['dark', 'ice'], maxHp: 60, radius: 10, sprite: 'sneasel', movepool: [], defaultLoadout: [] },
+  cryogonal: { id: 'cryogonal', types: ['ice'], maxHp: 80, radius: 12, sprite: 'cryogonal', movepool: [], defaultLoadout: [] },
+  spiritomb: { id: 'spiritomb', types: ['ghost', 'dark'], maxHp: 105, radius: 12, sprite: 'spiritomb', movepool: [], defaultLoadout: [] },
+  glalie: { id: 'glalie', types: ['ice'], maxHp: 130, radius: 14, sprite: 'glalie', movepool: [], defaultLoadout: [] },
+  weavile: { id: 'weavile', types: ['dark', 'ice'], maxHp: 100, radius: 11, sprite: 'weavile', movepool: [], defaultLoadout: [] },
   // Evolved forms (data/enemies.ts EVOLVED_ENEMIES): about 1.6 times their base form's HP; provisional.
   mightyena: { id: 'mightyena', types: ['dark'], maxHp: 110, radius: 12, sprite: 'mightyena', movepool: [], defaultLoadout: [] },
   haunter: { id: 'haunter', types: ['ghost', 'poison'], maxHp: 80, radius: 12, sprite: 'haunter', movepool: [], defaultLoadout: [] },
