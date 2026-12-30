@@ -22,8 +22,8 @@ Related: #68 (now in scope, L4); #70 stays pending. Runners: `npx vitest`, `npm 
 - [x] T3 S6, S7 Sima: biome draw, both bosses in the draw, resume of old runs. inline, bb4c7c44
 - [x] T4 S2 (inline, edc9e6ef) overworld map, entrance, unlock chain, records, shrine, music.
 - [x] T5 S4, S5 (inline, edc9e6ef) story: guardian cinematics, the answered plea, town reactions, i18n es/en.
-- [ ] T7 S8, S9 (inline, 17a47858, 4cb5aea1) Lunatic tier and the villager who offers it. Before T6.
-- [ ] T6 (inline, c629df1e) GDD, lore references, browser check, gate.
+- [x] T7 S8, S9 (inline, 17a47858, 4cb5aea1) Lunatic tier and the villager who offers it. Before T6.
+- [x] T6 (inline, c629df1e) GDD, lore references, browser check, gate.
 
 ## Parity checklist
 
@@ -35,7 +35,7 @@ Related: #68 (now in scope, L4); #70 stays pending. Runners: `npx vitest`, `npm 
 - [x] Shrine, records, coins, essences, tutor, evolutions: `tests/town/shrine-records.test.ts`, `tests/app/shrine-hall.test.ts`; tutor unchanged (D2).
 - [x] Map, waystone, plaque, icon, report form, server lists: `tests/town/{invierno,world}.test.ts`, `tests/ui/location-plaque-model.test.ts`; parchment map seen; `go test ./...` green, the server lists no dungeon.
 - [x] GDD, lore references, sim and prove: `node tools/lore-graph-check.mjs` OK (295 nodes, 623 edges).
-- [ ] Lunatic: every challenge, dungeon and boss it covers, solo and co-op, records, server lists, i18n: `tests/core/lunatic.test.ts`, `tests/app/lunatic-oaths.test.ts`, an oath fought in the browser. Waits for the heavy Senda proofs.
+- [x] Lunatic: every challenge, dungeon and boss it covers, solo and co-op, records, server lists, i18n: `tests/core/lunatic.test.ts`, `tests/app/lunatic-oaths.test.ts`, an oath fought in the browser. Heavy Senda proofs (`PROOFS=1`) 3080/3080.
 
 ## Log
 
