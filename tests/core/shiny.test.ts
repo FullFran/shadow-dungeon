@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { challengeShiny, hasShiny, SHINY_CHALLENGE_TIER, SHINY_LINES, shinyChallenges, unlockShiny, wearShiny, wearsShiny } from '../../src/core/shiny';
+import { hasShiny, oathShiny, oathShinyLine, SHINY_LINES, SHINY_OATHS, unlockShiny, wearShiny, wearsShiny } from '../../src/core/shiny';
 import type { Collection } from '../../src/core/collection';
 import { lineOf } from '../../src/core/evolution';
 import { startRun } from '../../src/core/run';
@@ -7,13 +7,13 @@ import { step } from '../../src/core/step';
 import { FIXED_DT_MS } from '../../src/core/timestep';
 import { vec } from '../../src/core/vec';
 import { ACHIEVEMENTS } from '../../src/data/achievements';
-import { DIFFICULTIES } from '../../src/data/difficulty';
-import { CHALLENGES } from '../../src/data/dungeons';
+import { OATH_TIERS } from '../../src/data/difficulty';
 import { GACHA_POOL } from '../../src/data/gacha';
+import { ALL_GAUNTLETS } from '../../src/data/shrine';
 import { PLAYABLE_SPECIES } from '../../src/data/species';
 import { input } from './helpers';
 
-/** Shiny skins (odd/tasks/shiny-echo.md): per line, cosmetic only, from the gacha or a starter line's Nightmare challenge. */
+/** Shiny skins (odd/tasks/shiny-echo.md): per line, cosmetic only, from the gacha or a starter line's last oath on Lunatic. */
 const empty: Collection = { coins: 0 };
 const inGacha = (line: string) => GACHA_POOL.some((p) => lineOf(p.species) === line);
 
@@ -23,10 +23,10 @@ describe('shiny lines', () => {
     for (const line of SHINY_LINES) expect(ACHIEVEMENTS.some((a) => a.family === 'shiny' && a.rule.kind === 'shiny' && a.rule.line === line), line).toBe(true);
   });
 
-  it('every line can get its skin: a gacha line from a pull, any other from its own challenge', () => {
-    const viaChallenge: readonly string[] = shinyChallenges().map((d) => d.challenge!.line);
-    for (const line of SHINY_LINES) expect(inGacha(line) || viaChallenge.includes(line), line).toBe(true);
-    for (const line of viaChallenge) expect(inGacha(line), line).toBe(false);
+  it('every line can get its skin: a gacha line from a pull, any other from its own last oath', () => {
+    const viaOath: readonly string[] = SHINY_OATHS.map((g) => g.line);
+    for (const line of SHINY_LINES) expect(inGacha(line) || viaOath.includes(line), line).toBe(true);
+    for (const line of viaOath) expect(inGacha(line), line).toBe(false);
   });
 
   it('a skin covers every form of its line, so evolving keeps it', () => {
@@ -49,18 +49,22 @@ describe('shiny lines', () => {
   });
 });
 
-describe('the Nightmare challenge unlocks a starter line skin', () => {
-  it('on every challenge: only its victory on Pesadilla, and only for the lines outside the gacha', () => {
-    for (const dungeon of CHALLENGES) {
-      const line = dungeon.challenge!.line;
-      for (const tier of DIFFICULTIES) {
-        for (const victory of [true, false]) {
-          const after = challengeShiny(empty, dungeon, victory, tier);
-          const expected = victory && tier === SHINY_CHALLENGE_TIER && !inGacha(line);
-          expect(hasShiny(after, line), `${dungeon.id} ${tier} ${victory}`).toBe(expected);
+describe('the last oath on Lunatic unlocks a starter line skin', () => {
+  it('for every oath, tier and species: only on Lunatic, only outside the gacha, only for its own family', () => {
+    let paid = 0;
+    for (const g of ALL_GAUNTLETS) {
+      for (const tier of OATH_TIERS) {
+        const line = tier === 'lunatic' && g.line && !inGacha(g.line) ? g.line : null;
+        expect(oathShinyLine(g.id, tier), `${g.id} ${tier}`).toBe(line);
+        for (const species of PLAYABLE_SPECIES) {
+          const after = oathShiny(empty, g.id, tier, species);
+          const mine = line !== null && lineOf(species) === line;
+          expect(after.shinies, `${g.id} ${tier} ${species}`).toEqual(mine ? [line] : undefined);
+          if (mine) paid++;
         }
       }
     }
+    expect(paid).toBeGreaterThan(0);
   });
 });
 

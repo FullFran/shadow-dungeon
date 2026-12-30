@@ -1,7 +1,7 @@
-import { CHALLENGES, type DungeonDef } from '../data/dungeons';
 import type { Difficulty } from '../data/difficulty';
 import { GACHA_POOL } from '../data/gacha';
 import { lineRoot } from '../data/player-evolutions';
+import { SENDA_GAUNTLETS } from '../data/shrine';
 import { PLAYABLE_SPECIES, type SpeciesId } from '../data/species';
 import type { Collection } from './collection';
 
@@ -11,19 +11,20 @@ import type { Collection } from './collection';
  * the line wears it and evolving never loses it. It is cosmetic only: no
  * rule here or anywhere in the simulation reads it, only the sprite choice.
  * A gacha line's skin comes from a shiny pull (core/gacha.ts); a line outside
- * the gacha pool (a starter's) unlocks it by clearing its challenge on
- * Pesadilla. A new skin is worn at once; the player can take it off.
+ * the gacha pool (a starter's) unlocks it by winning its Senda's last oath on
+ * Lunatic (issue #68; until 0.19.0 its challenge on Pesadilla paid it, and
+ * who got it that way keeps it). A new skin is worn at once; the player can
+ * take it off.
  */
 
 /** Every line with a skin: the first forms of the playable species, in roster order. */
 export const SHINY_LINES: readonly SpeciesId[] = PLAYABLE_SPECIES.filter((id) => lineRoot(id) === id);
 
-/** The tier a challenge must be cleared on to unlock its line's skin. */
-export const SHINY_CHALLENGE_TIER: Difficulty = 'nightmare';
+/** The Sendas' last oaths that unlock a skin: those of the lines the gacha does not sell (the starters'). */
+export const SHINY_OATHS = SENDA_GAUNTLETS.filter((g) => !GACHA_POOL.some((p) => lineRoot(p.species) === g.line));
 
-/** The challenges that unlock a skin: those of the lines the gacha does not sell (the starters'). */
-export const shinyChallenges = (challenges: readonly DungeonDef[] = CHALLENGES): DungeonDef[] =>
-  challenges.filter((d) => d.challenge !== undefined && !GACHA_POOL.some((p) => lineRoot(p.species) === d.challenge!.line));
+/** The line whose skin the oath `id` pays on `difficulty`; null when it pays none. */
+export const oathShinyLine = (id: string, difficulty: Difficulty): SpeciesId | null => (difficulty === 'lunatic' ? (SHINY_OATHS.find((g) => g.id === id)?.line ?? null) : null);
 
 /** Whether `species`' line has its skin unlocked. */
 export const hasShiny = (c: Pick<Collection, 'shinies'>, species: SpeciesId): boolean => (c.shinies ?? []).includes(lineRoot(species));
@@ -46,9 +47,8 @@ export function wearShiny<C extends Collection>(c: C, species: SpeciesId, on: bo
   return { ...c, shinyWorn: on ? [...others, line] : others };
 }
 
-/** The collection after a run: a victory in a skin-giving challenge on Pesadilla unlocks its line's skin. */
-export function challengeShiny<C extends Collection>(c: C, dungeon: DungeonDef, victory: boolean, difficulty: Difficulty): C {
-  const line = dungeon.challenge?.line;
-  if (!victory || line === undefined || difficulty !== SHINY_CHALLENGE_TIER || !shinyChallenges([dungeon]).length) return c;
-  return unlockShiny(c, line);
+/** The collection after winning the oath `id` with `species`: a skin-giving one unlocks its line's skin for whoever fought with that family (in a room anyone may join). */
+export function oathShiny<C extends Collection>(c: C, id: string, difficulty: Difficulty, species: SpeciesId): C {
+  const line = oathShinyLine(id, difficulty);
+  return line !== null && lineRoot(species) === line ? unlockShiny(c, line) : c;
 }

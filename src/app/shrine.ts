@@ -18,7 +18,7 @@ import { coinText } from './coin-lines';
 import { portrait } from './loadout';
 import type { TrialSummary } from './game';
 import { endScreen, endVeil } from './end-screen';
-import { shrineEndView } from './shrine-result';
+import { shrineEndView, type ResultInput } from './shrine-result';
 import { hallCards, hallTabs, type HallInput, type HallTab, type OathCard } from './shrine-hall';
 import '../styles/hall.css';
 import { deviceHint } from '../ui/device-hint';
@@ -47,6 +47,7 @@ export interface ShrineOptions {
   heralds: readonly BestiaryEntry[];
   /** Who may swear: see `HallInput.roster`. */
   roster: HallInput['roster'];
+  shinies: HallInput['shinies'];
   difficulty: Difficulty;
   /** The tier row changed (a run's tier is remembered as the player's; Lunatic is only the shrine's). */
   onTier?(d: Difficulty): void;
@@ -111,7 +112,7 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
   let tab: HallTab = tabOf(options.view ?? 'main', options.heralds.length > 0);
   let focused: string | undefined = options.focus;
   let cards: OathCard[] = [];
-  const hall = (): HallInput => ({ shrine: options.shrine, beaten: options.beaten, nightmare: options.nightmare, heralds: options.heralds, roster: options.roster, tier });
+  const hall = (): HallInput => ({ shrine: options.shrine, beaten: options.beaten, nightmare: options.nightmare, heralds: options.heralds, roster: options.roster, shinies: options.shinies, tier });
 
   const tabBar = h('div', { className: 'oa-tabs' });
   tabBar.setAttribute('role', 'tablist');
@@ -190,7 +191,8 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
     }
     if (card.group) rows.push(line(t('shrine.group'), bestText(card.group)));
     if (card.kind === 'gauntlet') rows.push(line(t('shrine.reward'), card.rewardTaken ? t('shrine.reward.taken') : coinText(card.reward ?? 0, (key) => t(key))));
-    else if (card.kind === 'boss' && !sealed) rows.push(line(t('shrine.reward'), t('shrine.reward.none')));
+    if (card.shiny) rows.push(line(t('shrine.reward.shiny'), t(`shrine.reward.shiny.${card.shiny}`)));
+    if (card.kind === 'boss' && !sealed) rows.push(line(t('shrine.reward'), t('shrine.reward.none')));
     record.replaceChildren(h('h3', { textContent: t('shrine.record') }), ...rows);
     swear.toggleAttribute('data-locked', sealed);
     swear.setAttribute('aria-disabled', String(sealed));
@@ -321,6 +323,8 @@ export interface ShrineResultOptions {
   /** Pokémonedas paid (a gauntlet's first clear on its tier), else 0. */
   coins: number;
   balance: number;
+  /** The line whose shiny skin this win unlocked (null: none). */
+  shiny?: ResultInput['shiny'];
   sheets?: Promise<SheetStore>;
   /** Absent in an online room (the host starts the next one from the altar). */
   onRetry?(): void;
@@ -337,6 +341,6 @@ export function requestName(request: TrialRequest, heraldName?: string): string 
 /** The shrine's end screen (relic look, shared with every run's end): the outcome and the boss, the record card, the coins, then back (primary) or retry. */
 export function shrineResultScreen(options: ShrineResultOptions, heraldName?: string): HTMLElement {
   const { trial, victory, before } = options;
-  const view = shrineEndView({ request: options.request, victory, trial, before, coins: options.coins, balance: options.balance, canRetry: options.onRetry !== undefined }, requestName(options.request, heraldName), (key) => t(key), trialTime);
+  const view = shrineEndView({ request: options.request, victory, trial, before, coins: options.coins, balance: options.balance, shiny: options.shiny ?? null, canRetry: options.onRetry !== undefined }, requestName(options.request, heraldName), (key) => t(key), trialTime);
   return endVeil(endScreen({ view, ...(options.sheets ? { sheets: options.sheets } : {}), onAction: (id) => (id === 'retry' ? options.onRetry?.() : options.onBack()) }));
 }

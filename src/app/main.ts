@@ -112,7 +112,7 @@ import { SPECIES, type SpeciesId } from '../data/species';
 import type { MoveId } from '../data/moves';
 import { parseSpawnList } from '../core/test-floor';
 import { unlockEverything, veteranProfile } from './dev-unlock';
-import { earnChallengeReward, earnCoins, loadSave, SAVE_KEY, setFemaleAt, spendConsumableAt, wearShinyAt, writeSave } from './save';
+import { earnChallengeReward, earnCoins, earnOathShiny, loadSave, SAVE_KEY, setFemaleAt, spendConsumableAt, wearShinyAt, writeSave } from './save';
 import { gachaWindow } from './gacha';
 import { gachaPage } from './gacha-page';
 import { gachaUrl, isGachaPath, leaveUrl } from './gacha-route';
@@ -1771,6 +1771,7 @@ function shrineScreen(root: HTMLElement, from: ShrineFrom = 'title', view?: Shri
     nightmare: nightmareWon(readRecords(store), readShrine(store)),
     heralds: readBestiary(store),
     roster: r ? null : selectableOf(loadSave(store)),
+    shinies: loadSave(store).shinies ?? [],
     // A room's tier is the host's for the room (the town's tier row too).
     difficulty: tier ?? (r ? r.session.difficulty() : settings.difficulty),
     sheets: sheetsReady(),
@@ -1967,12 +1968,16 @@ function trialEnd(root: HTMLElement, run: TrialRun, result: GameResult, summary:
   const first = kept && saveTrial(store, { kind, id: request.id, difficulty: request.difficulty, victory, ms: trial.ms, noHit: trial.noHit, captures: trial.captures, species: pick.species, ...(group ? { group } : {}) });
   // No farming: reflections pay nothing, a gauntlet pays once per tier, and only alone.
   const coins = first && !group && request.kind === 'gauntlet' ? gauntletReward(request.id as GauntletId, request.difficulty) : 0;
-  const balance = coins > 0 ? earnCoins(store, coins).coins : loadSave(store).coins;
+  if (coins > 0) earnCoins(store, coins);
+  // A starter line's last oath on Lunatic pays its shiny, in a room too, to whoever fought with that family (issue #68).
+  const shiny = victory && request.kind === 'gauntlet' ? earnOathShiny(store, request.id, request.difficulty, pick.species) : null;
+  if (shiny) achievementToast(recordSave(store, Date.now()).unlocked);
+  const balance = loadSave(store).coins;
   const view = viewOf(request);
   const herald = heraldName(request);
   // An online room goes back to its town (the host reopens it, the guests follow); no retry from here.
   const actions = from === 'room' ? { onBack: () => backToRoom(root) } : { onRetry: () => void playTrial(root, request, from, pick), onBack: () => shrineScreen(root, from, view, request.id, request.difficulty) };
-  show(root, [shrineResultScreen({ request, victory, trial, before, coins, balance, sheets: sheetsReady(), ...actions }, herald)], false, victory ? 'victory' : 'defeat', true);
+  show(root, [shrineResultScreen({ request, victory, trial, before, coins, balance, shiny, sheets: sheetsReady(), ...actions }, herald)], false, victory ? 'victory' : 'defeat', true);
 }
 
 /** The upgrade shop from the title menu (its last entry). */
@@ -2465,7 +2470,7 @@ function devScreen(root: HTMLElement): boolean {
       const result = new URLSearchParams(window.location.search).get('result') === 'victory' ? 'victory' : 'defeat';
       window.setTimeout(() => resultScreen(root, result, summary, false, loadSave(store).coins), 3000);
     },
-    // `&kind=boss|gauntlet|herald&won=1&ms=83400&before=91000&coins=195&retry=0`: the shrine's result screen on its own.
+    // `&kind=boss|gauntlet|herald&won=1&ms=83400&before=91000&coins=195&shiny=1&retry=0`: the shrine's result screen on its own.
     shrineresult: () => {
       const params = new URLSearchParams(window.location.search);
       const kind = params.get('kind') ?? 'boss';
@@ -2474,7 +2479,7 @@ function devScreen(root: HTMLElement): boolean {
       const won = params.get('won') !== '0';
       const trial = { stops: request.stops, beaten: won ? request.stops.length : 1, ms: Number(params.get('ms') ?? 83400), captures: 3, noHit: params.get('nohit') === '1' };
       const actions = params.get('retry') === '0' ? { onBack: () => titleScreen(root) } : { onRetry: () => titleScreen(root), onBack: () => titleScreen(root) };
-      show(root, [shrineResultScreen({ request, victory: won, trial, before: before ? ({ bestMs: Number(before) } as TrialBest) : null, coins: Number(params.get('coins') ?? 0), balance: 640, sheets: sheetsReady(), ...actions })], false, won ? 'victory' : 'defeat', true);
+      show(root, [shrineResultScreen({ request, victory: won, trial, before: before ? ({ bestMs: Number(before) } as TrialBest) : null, coins: Number(params.get('coins') ?? 0), balance: 640, shiny: params.get('shiny') === '1' ? 'zorua' : null, sheets: sheetsReady(), ...actions })], false, won ? 'victory' : 'defeat', true);
     },
     // Waits for the sprites so a screenshot shows the silhouettes.
     prologue: () => void sheetsReady().then(() => prologue(root, () => titleScreen(root), Number(new URLSearchParams(window.location.search).get('at')) || 0)),

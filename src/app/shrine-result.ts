@@ -16,6 +16,8 @@ export interface ResultInput {
   before: { bestMs: number } | null;
   coins: number;
   balance: number;
+  /** The line whose shiny skin this win unlocked (null: none). */
+  shiny?: SpeciesId | null;
   /** The flow offers a retry (an online room goes back to its town instead). */
   canRetry: boolean;
 }
@@ -38,6 +40,7 @@ export interface ResultModel {
   /** Bosses beaten of the stops (null for a single boss). */
   progress: { beaten: number; total: number } | null;
   reward: { coins: number; balance: number } | null;
+  shiny: SpeciesId | null;
   /** The primary first; at most two (Hick). */
   actions: ('back' | 'retry')[];
 }
@@ -59,6 +62,7 @@ export function resultModel(input: ResultInput): ResultModel {
     noHit: victory && trial.noHit,
     progress: trial.stops.length > 1 ? { beaten: trial.beaten, total: trial.stops.length } : null,
     reward: input.coins > 0 ? { coins: input.coins, balance: input.balance } : null,
+    shiny: input.shiny ?? null,
     actions: input.canRetry ? ['back', 'retry'] : ['back'],
   };
 }
@@ -77,6 +81,7 @@ export const SHRINE_RESULT_KEYS = [
   'shrine.captures',
   'shrine.noHit',
   'shrine.reward',
+  'shrine.reward.shiny',
   'shrine.result.previous',
   'shrine.result.first',
   'shrine.result.faster',
@@ -110,13 +115,18 @@ export function shrineEndView(input: ResultInput, name: string, tr: (key: string
     ...(m.noHit ? [{ label: tr('shrine.noHit'), value: '✓', icon: 'shield' as const }] : []),
   ];
   const cards: EndCard[] = [{ id: 'record', title: tr('shrine.record'), lines }];
-  if (m.reward) {
+  if (m.reward || m.shiny) {
     cards.push({
       id: 'reward',
       title: tr('shrine.reward'),
       lines: [
-        { label: tr('shrine.reward'), value: coinText(m.reward.coins, tr), tone: 'coin', icon: 'coin', amount: m.reward.coins },
-        { label: tr('screen.coins.balance'), value: coinText(m.reward.balance, tr), tone: 'balance', icon: 'coin', amount: m.reward.balance },
+        ...(m.reward
+          ? [
+              { label: tr('shrine.reward'), value: coinText(m.reward.coins, tr), tone: 'coin' as const, icon: 'coin' as const, amount: m.reward.coins },
+              { label: tr('screen.coins.balance'), value: coinText(m.reward.balance, tr), tone: 'balance' as const, icon: 'coin' as const, amount: m.reward.balance },
+            ]
+          : []),
+        ...(m.shiny ? [{ label: tr('shrine.reward.shiny'), value: tr(`species.${m.shiny}`), icon: 'level' as const }] : []),
       ],
     });
   }

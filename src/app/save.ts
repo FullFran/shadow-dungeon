@@ -8,7 +8,7 @@ import type { Materials } from '../core/collection';
 import { awakeningsOf, MATERIAL_TIERS } from '../data/player-evolutions';
 import { challengeReward } from '../core/challenge';
 import { FEMALE_LINES, setFemale } from '../core/gender';
-import { challengeShiny, SHINY_LINES, wearShiny } from '../core/shiny';
+import { oathShiny, oathShinyLine, SHINY_LINES, wearShiny } from '../core/shiny';
 import { GACHA } from '../data/gacha';
 import { BAG, CONSUMABLE_IDS, ITEM_GACHA, STARTER_CONSUMABLES, isConsumableId, type ConsumableId } from '../data/consumables';
 import { buyConsumable, itemPull, spendUnit, type ConsumableStock, type ItemPullResult } from '../core/consumable-stock';
@@ -344,15 +344,23 @@ export function wearShinyAt(store: KeyValueStore, species: SpeciesId, on: boolea
 }
 
 /**
- * Pays a run's challenge materials (core/challenge.ts) and, on Pesadilla, a
- * starter line's shiny skin (core/shiny.ts) into the stored save and returns
- * it; any other run changes nothing.
+ * Pays a run's challenge materials (core/challenge.ts) into the stored save
+ * and returns it; any other run changes nothing.
  */
 export function earnChallengeReward(store: KeyValueStore, dungeon: DungeonDef, victory: boolean, difficulty: Difficulty): SaveData {
   const save = loadSave(store);
-  const next = challengeShiny(challengeReward(save, dungeon, victory, difficulty), dungeon, victory, difficulty);
+  const next = challengeReward(save, dungeon, victory, difficulty);
   if (next !== save) writeSave(store, next);
   return next;
+}
+
+/** Unlocks the shiny skin a won oath pays `species` (core/shiny.ts) in the stored save; its line, or null when it pays none or it was already unlocked. */
+export function earnOathShiny(store: KeyValueStore, id: string, difficulty: Difficulty, species: SpeciesId): SpeciesId | null {
+  const save = loadSave(store);
+  const next = oathShiny(save, id, difficulty, species);
+  if (next === save) return null;
+  writeSave(store, next);
+  return oathShinyLine(id, difficulty);
 }
 
 /** Buys one unit of `id` at its fixed price in the stored save; the new save, or null (nothing written) when refused. */

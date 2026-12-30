@@ -100,6 +100,14 @@ describe('shrine result model', () => {
     expect(first.cards.find((c) => c.id === 'record')!.lines.find((l) => l.tone === 'best')!.badge).toBe(tr('shrine.result.first'));
   });
 
+  it('shows the shiny a win unlocked, with or without coins, and no reward card without either', () => {
+    const tr = (key: string): string => catalog('es')[key] ?? key;
+    const card = (over: Partial<ResultInput>) => shrineEndView(input(requests[0]!, over), 'Name', tr, String).cards.find((c) => c.id === 'reward');
+    expect(card({ shiny: 'zorua' })!.lines).toEqual([{ label: 'Aspecto shiny', value: 'Zorua', icon: 'level' }]);
+    expect(card({ shiny: 'zorua', coins: 800, balance: 900 })!.lines).toHaveLength(3);
+    expect(card({ shiny: null })).toBeUndefined();
+  });
+
   it('every key is in both languages', () => {
     for (const language of LANGUAGES) for (const key of SHRINE_RESULT_KEYS) expect(catalog(language)[key], `${language} ${key}`).toBeTruthy();
   });

@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { memoryStore, type KeyValueStore } from '../../src/adapters/storage';
 import { dailyMissions } from '../../src/core/missions';
 import { MISSIONS } from '../../src/data/missions';
-import { shinyChallenges } from '../../src/core/shiny';
+import { SHINY_OATHS } from '../../src/core/shiny';
+import { CHALLENGES } from '../../src/data/dungeons';
 import { GACHA } from '../../src/data/gacha';
-import { EMPTY_SAVE, earnChallengeReward, earnCoins, loadSave, migrate, sanitize, SAVE_KEY, SAVE_VERSION, writeSave } from '../../src/app/save';
+import { EMPTY_SAVE, earnChallengeReward, earnCoins, earnOathShiny, loadSave, migrate, sanitize, SAVE_KEY, SAVE_VERSION, writeSave } from '../../src/app/save';
 
 const throwing: KeyValueStore = {
   get: () => {
@@ -145,12 +146,18 @@ describe('save: shiny skins (odd/tasks/shiny-echo.md)', () => {
     expect(loadSave(memoryStore())).toEqual(EMPTY_SAVE);
   });
 
-  it('a starter line skin is paid by its challenge won on Pesadilla', () => {
-    for (const dungeon of shinyChallenges()) {
+  it('a starter line skin is paid once, by its last oath on Lunatic and no longer by its challenge', () => {
+    for (const dungeon of CHALLENGES) expect(earnChallengeReward(memoryStore(), dungeon, true, 'nightmare').shinies, dungeon.id).toBeUndefined();
+    for (const g of SHINY_OATHS) {
       const store = memoryStore();
-      earnChallengeReward(store, dungeon, true, 'hard');
-      expect(loadSave(store).shinies, dungeon.id).toBeUndefined();
-      expect(earnChallengeReward(store, dungeon, true, 'nightmare').shinies, dungeon.id).toEqual([dungeon.challenge!.line]);
+      expect(earnOathShiny(store, g.id, 'nightmare', g.line), g.id).toBeNull();
+      expect(loadSave(store).shinies, g.id).toBeUndefined();
+      expect(earnOathShiny(store, g.id, 'lunatic', g.line), g.id).toBe(g.line);
+      expect(loadSave(store), g.id).toMatchObject({ shinies: [g.line], shinyWorn: [g.line] });
+      // Taken off, a second win neither puts it back on nor pays again.
+      writeSave(store, { ...loadSave(store), shinyWorn: [] });
+      expect(earnOathShiny(store, g.id, 'lunatic', g.line), g.id).toBeNull();
+      expect(loadSave(store).shinyWorn ?? [], g.id).toEqual([]);
     }
   });
 });

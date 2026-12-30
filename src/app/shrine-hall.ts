@@ -1,4 +1,5 @@
 import { lineOf } from '../core/evolution';
+import { oathShinyLine } from '../core/shiny';
 import { gauntletStops, heraldStop, SHRINE_BOSSES, type BossStop } from '../core/shrine';
 import type { Difficulty } from '../data/difficulty';
 import { gauntletsOn } from '../data/shrine';
@@ -23,6 +24,8 @@ export interface HallInput {
   heralds: readonly BestiaryEntry[];
   /** The Pokémon there are to fight with: a Senda's oath needs one of its family (null: anyone may bring theirs, a room). */
   roster: readonly SpeciesId[] | null;
+  /** Lines with their shiny skin unlocked. */
+  shinies: readonly SpeciesId[];
   tier: Difficulty;
 }
 
@@ -43,6 +46,8 @@ export interface OathCard {
   /** Pokémonedas of a gauntlet's first clear on the tier (null: pays none). */
   reward: number | null;
   rewardTaken: boolean;
+  /** The shiny skin the oath pays (null: it pays none). */
+  shiny: 'open' | 'owned' | null;
   /** Bosses still to beat (gauntlets), else 0. */
   missing: number;
   /** Locked only because it was never won on Nightmare (a Lunatic oath). */
@@ -79,6 +84,7 @@ export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
         group: trialBest(shrine, 'boss', stop.boss, tier, true),
         reward: null,
         rewardTaken: false,
+        shiny: null,
         missing: 0,
         needsNightmare: known && state === 'locked',
         needsFamily: false,
@@ -91,6 +97,7 @@ export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
       // A Senda's bosses are not the shrine's: its Nightmare chapter alone opens its oath.
       const unlocked = g.line !== undefined || gauntletUnlocked(g.id, beaten);
       const family = g.line === undefined || input.roster === null || input.roster.some((id) => lineOf(id) === g.line);
+      const shinyLine = oathShinyLine(g.id, tier);
       const state = stateOf(unlocked && ready(g.id) && family, best, 'gauntlet');
       return {
         id: g.id,
@@ -104,6 +111,7 @@ export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
         group: trialBest(shrine, 'gauntlet', g.id, tier, true),
         reward: gauntletReward(g.id, tier),
         rewardTaken: best !== null,
+        shiny: shinyLine === null ? null : input.shinies.includes(shinyLine) ? 'owned' : 'open',
         missing: unlocked ? 0 : g.bosses.filter((b) => !beaten.has(b)).length,
         needsNightmare: unlocked && !ready(g.id),
         needsFamily: ready(g.id) && !family,
@@ -111,7 +119,7 @@ export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
     });
   }
   return metHeralds(input.heralds).map(
-    (e): OathCard => ({ id: String(e.seed), kind: 'herald', state: 'open', icon: 'mirror', species: null, silhouette: false, stops: [heraldStop(e.seed)], best: null, group: null, reward: null, rewardTaken: false, needsNightmare: false, needsFamily: false, missing: 0 }),
+    (e): OathCard => ({ id: String(e.seed), kind: 'herald', state: 'open', icon: 'mirror', species: null, silhouette: false, stops: [heraldStop(e.seed)], best: null, group: null, reward: null, rewardTaken: false, shiny: null, needsNightmare: false, needsFamily: false, missing: 0 }),
   );
 }
 
@@ -181,6 +189,9 @@ export const SHRINE_HALL_KEYS = [
   'shrine.group',
   'shrine.reward',
   'shrine.reward.taken',
+  'shrine.reward.shiny',
+  'shrine.reward.shiny.open',
+  'shrine.reward.shiny.owned',
   'difficulty.label',
   'menu.back',
   'hub.hint',

@@ -1,7 +1,7 @@
 # shiny-echo
 
 ## Objective
-A. Shiny skins (docs/gacha-roster-plan.md §5.1): every playable species has a shiny sheet; a skin is per line, cosmetic only, won at the gacha (2.5 % per pull, sure at 80 pulls without one) or, for the starters, by clearing the line's challenge on Pesadilla; each unlock is an achievement; toggled per line in the loadout and Phantump's window; seen by teammates in co-op and the town lobby; the gacha reveal shows it with a sparkle and "¡Shiny!".
+A. Shiny skins (docs/gacha-roster-plan.md §5.1): every playable species has a shiny sheet; a skin is per line, cosmetic only, won at the gacha (2.5 % per pull, sure at 80 pulls without one) or, for the starters, by clearing the line's challenge on Pesadilla (since 2026-12-31 by its last oath on Lunatic: frozen-ossuary.md D8); each unlock is an achievement; toggled per line in the loadout and Phantump's window; seen by teammates in co-op and the town lobby; the gacha reveal shows it with a sparkle and "¡Shiny!".
 B. Personal Sima echo: the Eco del Eclipse becomes a corrupted copy of the player's current species ("Eco de <especie>"), alternating among the party's species in co-op (deterministic by echo index and sorted player ids).
 
 ## Problem

@@ -84,6 +84,10 @@ export const CHANGELOG: readonly Release[] = [
       ],
       balance: [
         {
+          es: 'El aspecto shiny de los Pokémon iniciales se gana ahora con el último juramento de su Senda en Lunatic, usando un Pokémon de esa familia, y ya no al acabar la Senda en Pesadilla. Si ya lo tenías, lo conservas.',
+          en: 'The shiny look of the starter Pokémon is now earned with the last oath of their Path on Lunatic, using a Pokémon of that family, and no longer by finishing the Path on Nightmare. If you already had it, you keep it.',
+        },
+        {
           es: 'El desafío «Todos los juramentos» pasa de 8 jefes a 10, así que los tiempos anteriores se hicieron con dos menos. Los dos desafíos seguidos del Santuario se vuelven a sellar hasta que venzas a los jefes nuevos.',
           en: 'The "Every Oath" gauntlet goes from 8 bosses to 10, so earlier times were set with two fewer. The shrine\'s two gauntlets are sealed again until you beat the new bosses.',
         },

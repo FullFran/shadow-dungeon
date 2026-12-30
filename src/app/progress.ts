@@ -7,8 +7,10 @@ import type { AchievementDef } from '../data/achievements';
 import { DIFFICULTIES, type Difficulty } from '../data/difficulty';
 import { DUNGEONS } from '../data/dungeons';
 import { settlePast, type PastProgress } from '../core/past-progress';
+import { SHINY_OATHS, unlockShiny } from '../core/shiny';
 import { readBoard, type ScoreEntry } from '../town/leaderboard';
 import { readRecords, tierRecord, type Records } from '../town/records';
+import { readShrine, trialBest } from '../town/shrine-records';
 import { loadSave, writeSave, type SaveData } from './save';
 
 /**
@@ -103,11 +105,14 @@ export function pastProgress(records: Records, board: readonly ScoreEntry[]): Pa
  * On load: unlocks, once and silently, every achievement the save, the
  * records and the leaderboard already prove (progress made before
  * achievements existed) and pays their rewards; nothing is written when
- * nothing changes, so it runs on every start.
+ * nothing changes, so it runs on every start. The skin of a Senda's last oath
+ * won alone before it paid one (0.19.0's first day) comes in the same way.
  */
 export function recordPast(store: KeyValueStore, nowMs: number): Settled {
   const before = loadSave(store);
-  const { save, unlocked } = settlePast(before, pastProgress(readRecords(store), readBoard(store)), utcDateKey(nowMs));
+  const shrine = readShrine(store);
+  const paid = SHINY_OATHS.filter((g) => trialBest(shrine, 'gauntlet', g.id, 'lunatic')).reduce((s, g) => unlockShiny(s, g.line), before);
+  const { save, unlocked } = settlePast(paid, pastProgress(readRecords(store), readBoard(store)), utcDateKey(nowMs));
   if (save === before) return { save: before, unlocked };
   writeSave(store, save);
   return { save: loadSave(store), unlocked };

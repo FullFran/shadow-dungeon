@@ -54,3 +54,5 @@ Related: #68 (now in scope, L4); #70 stays pending. Runners: `npx vitest`, `npm 
 - D6 agent: a Senda's oath card shows its Pokémon and name; eleven cards read «Último...» before (seen in the browser). On phones under 700 px the tabs drop their icon to fit five tiers.
 - D7 agent: a Senda's oath is sealed when nobody of its family is in the roster (its Nightmare can be won in a room with another Pokémon; the picker opened empty and crashed, seen in the browser).
 - L5 owner, 2026-12-30: "pues vamos a ello! y si, me vale" (Mightyena is the one found, D1 confirmed; release prepared locally).
+- L6 owner, 2026-12-31: "si!" to moving the starters' shiny from the Nightmare Senda to the last oath on Lunatic (#68).
+- D8 agent: the oath pays the skin to whoever wins it with that family, alone or in a room; skins already earned stay; an oath won alone before this pays on the next load. The gacha lines' oaths still pay coins only (their skin comes from the stall): #68 leaves that open.

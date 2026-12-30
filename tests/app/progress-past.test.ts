@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { memoryStore, type KeyValueStore } from '../../src/adapters/storage';
 import { pastProgress, recordPast } from '../../src/app/progress';
-import { loadSave } from '../../src/app/save';
+import { EMPTY_SAVE, loadSave, writeSave } from '../../src/app/save';
+import { SHINY_OATHS } from '../../src/core/shiny';
+import { SENDA_GAUNTLETS } from '../../src/data/shrine';
+import { saveTrial } from '../../src/town/shrine-records';
 import { readBoard } from '../../src/town/leaderboard';
 import { EMPTY_RECORDS, readRecords } from '../../src/town/records';
 import v2Storage from './fixtures/storage-v2-b90c45a.json';
@@ -75,5 +78,25 @@ describe('the retroactive pass on load', () => {
     const store = memoryStore();
     expect(recordPast(store, NOW).unlocked).toEqual([]);
     expect(store.get('mazmorra-sombria.save')).toBeNull();
+  });
+});
+
+describe('the skin of a last oath won before it paid one', () => {
+  it('comes in on load with its achievement, once, for a starter line won alone on Lunatic and no other', () => {
+    for (const g of SENDA_GAUNTLETS) {
+      const store = memoryStore();
+      saveTrial(store, { kind: 'gauntlet', id: g.id, difficulty: 'lunatic', victory: true, ms: 90_000, noHit: false, captures: 1 });
+      const pays = SHINY_OATHS.includes(g);
+      const { save, unlocked } = recordPast(store, NOW);
+      expect(save.shinies, g.id).toEqual(pays ? [g.line] : undefined);
+      expect(unlocked.some((d) => d.rule.kind === 'shiny' && d.rule.line === g.line), g.id).toBe(pays);
+      expect(recordPast(store, NOW).save, g.id).toEqual(save);
+    }
+  });
+
+  it('a skin earned the old way, on Nightmare, stays', () => {
+    const store = memoryStore();
+    writeSave(store, { ...EMPTY_SAVE, shinies: ['zorua'], shinyWorn: ['zorua'] });
+    expect(recordPast(store, NOW).save).toMatchObject({ shinies: ['zorua'], shinyWorn: ['zorua'] });
   });
 });
