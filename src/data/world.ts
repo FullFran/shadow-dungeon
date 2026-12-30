@@ -500,6 +500,7 @@ export const INVIERNO: WorldMap = {
   npcs: [
     { id: 'waker', role: 'waker', species: 'snorunt', x: 23, y: 10, lines: ['world.npc.waker.1', 'world.npc.waker.2', 'world.npc.waker.3'], rotate: true, news: { after: OSSUARY, lines: ['world.npc.waker.news.1', 'world.npc.waker.news.2'] } },
     { id: 'keys', role: 'keys', species: 'klefki', x: 12, y: 10, lines: ['world.npc.keys.1', 'world.npc.keys.2', 'world.npc.keys.3'], rotate: true, news: { after: OSSUARY, lines: ['world.npc.keys.news.1'] } },
+    { id: 'moon', role: 'moon', species: 'lunatone', x: 27, y: 13, lines: ['world.npc.moon.1', 'world.npc.moon.2', 'world.npc.moon.open'], opens: 'lunatic', news: { after: OSSUARY, lines: ['world.npc.moon.news.1', 'world.npc.moon.open'] } },
   ],
   links: [{ id: 'west', x: 0, y: 11, width: 1, height: 2, to: 'cienaga', toLink: 'east' }],
   entrances: [{ dungeon: OSSUARY, nameKey: 'world.map.invierno', x: 26, y: 5, width: 2, height: 1, back: { x: 26, y: 8 } }],

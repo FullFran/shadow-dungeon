@@ -64,7 +64,7 @@ describe('the town after the Ossuary', () => {
 
   it('talks about it: every neighbour with news tells it only once the dungeon is cleared', () => {
     const tellers = Object.values(WORLD).flatMap((m) => m.npcs).filter((n) => n.news);
-    expect(tellers.map((n) => n.id).sort()).toEqual(['hermit', 'keys', 'shop', 'storyteller', 'waker']);
+    expect(tellers.map((n) => n.id).sort()).toEqual(['hermit', 'keys', 'moon', 'shop', 'storyteller', 'waker']);
     for (const npc of tellers) {
       expect(npcView(npc, undefined).lines).toEqual(npc.lines);
       const told = npcView(npc, undefined, new Set([npc.news!.after])).lines;

@@ -106,6 +106,8 @@ const TARGETS = [
   { dex: '0562', form: '0000', species: 'yamask', formName: 'base' },
   { dex: '0198', form: '0000', species: 'murkrow', formName: 'base' },
   { dex: '0707', form: '0000', species: 'klefki', formName: 'base' },
+  // Aldea del Último Invierno: the one who keeps the Lunatic oaths.
+  { dex: '0337', form: '0000', species: 'lunatone', formName: 'base' },
   // Evolved forms of the regulars (AnimData.xml 2026-10-26: all have native Idle, Walk, Attack, Shoot, Charge and Hurt;
   // Golurk, until a Senda needed it, and Grimmsnarl left out: their Shoot is a copy of another sheet).
   { dex: '0262', form: '0000', species: 'mightyena', formName: 'base' },

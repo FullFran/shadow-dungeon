@@ -4,6 +4,8 @@ import { WORLD } from '../../src/data/world';
 import { unlockedDungeons } from '../../src/core/dungeon-select';
 import { entranceState } from '../../src/town/overworld';
 import { flakeAt } from '../../src/town/ambience';
+import { buildTownGrid } from '../../src/town/map';
+import { isWall } from '../../src/core/tiles';
 import { snowCap } from '../../src/town/snow-cap';
 
 describe('the Aldea del Último Invierno', () => {
@@ -28,6 +30,14 @@ describe('the Aldea del Último Invierno', () => {
       const flake = flakeAt(i, ms, 512, 320);
       expect(flake.x >= 0 && flake.x < 512 && flake.y >= 0 && flake.y < 320).toBe(true);
     }
+  });
+
+  it('has Lunatone, whose words end at the shrine on Lunatic, with room to stand in front', () => {
+    const moon = WORLD.invierno.npcs.find((n) => n.opens === 'lunatic')!;
+    expect(moon.species).toBe('lunatone');
+    expect(moon.lines.at(-1)).toBe('world.npc.moon.open');
+    expect(moon.news!.lines.at(-1)).toBe('world.npc.moon.open');
+    expect(isWall(buildTownGrid(WORLD.invierno), moon.x, moon.y + 1)).toBe(false);
   });
 
   it('lays snow on the top of a sprite, freezes its moss and leaves its outline, base and transparent pixels', () => {

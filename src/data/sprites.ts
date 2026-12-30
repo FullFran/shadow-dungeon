@@ -96,6 +96,7 @@ export const SPRITE_KEYS = {
   yamask: '0562/0000',
   murkrow: '0198/0000',
   klefki: '0707/0000',
+  lunatone: '0337/0000',
   // Evolved forms.
   mightyena: '0262/0000',
   haunter: '0093/0000',
