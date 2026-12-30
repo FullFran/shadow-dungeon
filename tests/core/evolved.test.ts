@@ -10,7 +10,7 @@ const SIX = ['Idle', 'Walk', 'Attack', 'Shoot', 'Charge', 'Hurt'] as const;
 describe('evolved forms: species and sprites', () => {
   it('about twenty evolutions, each of an existing, unevolved-or-evolved form, none a boss', () => {
     expect(EVOLUTIONS.length).toBeGreaterThanOrEqual(15);
-    expect(EVOLUTIONS.length).toBeLessThanOrEqual(20);
+    expect(EVOLUTIONS.length).toBeLessThanOrEqual(24);
     expect(new Set(EVOLUTIONS.map((e) => e.species)).size).toBe(EVOLUTIONS.length);
     for (const e of EVOLUTIONS) {
       expect(SPECIES[e.from], e.species).toBeDefined();

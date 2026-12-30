@@ -104,8 +104,7 @@ const GUARDIAN_PANELS: Readonly<Record<string, PortraitEmotion>> = { door: 'Norm
 export function guardianLine(species: SpeciesId, panelId: string): { sprite: string; emotion: PortraitEmotion } | null {
   if (NARRATED.guardians.includes(species)) return null;
   const emotion = GUARDIAN_PANELS[panelId];
-  const sprite = speakerSprite(species);
-  return emotion && sprite ? { sprite, emotion } : null;
+  return emotion ? { sprite: spriteOf(species), emotion } : null;
 }
 
 /** The player's Pokémon as it looks (the run's species, its shiny skin, its female look). */

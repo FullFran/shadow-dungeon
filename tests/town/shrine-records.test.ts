@@ -22,7 +22,7 @@ const vaultFloor = bossStop('sableye')!.floor;
 const throneFloor = bossStop('aegislash')!.floor;
 const result = (over: Partial<TrialResult> = {}): TrialResult => ({ kind: 'boss', id: 'aegislash', difficulty: 'normal', victory: true, ms: 90_000, noHit: false, captures: 2, ...over });
 const allCleared = (): Records =>
-  ['crypt-of-the-sword-king', 'misty-forest', 'flooded-caves', 'toxic-swamp'].reduce(
+  ['crypt-of-the-sword-king', 'misty-forest', 'flooded-caves', 'toxic-swamp', 'frozen-ossuary'].reduce(
     (r, dungeon) => recordRun(r, { dungeon, floor: 9, level: 6, species: 'zorua', victory: true, difficulty: 'easy' }),
     EMPTY_RECORDS,
   );
@@ -53,7 +53,7 @@ describe('bosses beaten (from the dungeon records, no migration needed)', () => 
 
   it('unlocks a gauntlet only when every boss of it was beaten', () => {
     const beaten = beatenBosses(allCleared());
-    expect(beaten.size).toBe(8);
+    expect(beaten.size).toBe(10);
     expect(gauntletUnlocked('guardians', beaten)).toBe(true);
     expect(gauntletUnlocked('oaths', beaten)).toBe(true);
     const some = new Set([...beaten].filter((b) => b !== 'trevenant'));
@@ -165,6 +165,6 @@ describe('notice board line', () => {
   it('counts reflections open and gauntlets beaten', () => {
     const won = recordTrial(EMPTY_SHRINE, result({ kind: 'gauntlet', id: 'guardians' })).records;
     const line = shrineBoardLine(won, beatenBosses(allCleared()), tr);
-    expect(line).toEqual(['S 8/8 1/2']);
+    expect(line).toEqual(['S 10/10 1/2']);
   });
 });

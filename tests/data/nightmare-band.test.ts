@@ -7,6 +7,7 @@ import { GUARDIAN_TRICKS } from '../../src/data/guardian-tricks';
 import { HOSTED_FIGHTS } from '../../src/data/hosted-cards';
 import { NIGHTMARE_BAND, NIGHTMARE_CARD_HP, NIGHTMARE_ECHO_CARD_HP } from '../../src/data/nightmare-band';
 import type { SpeciesId } from '../../src/data/species';
+import { OSSUARY_FIGHTS } from '../../src/data/ossuary-cards';
 import { STORY_BOSSES, STORY_FIGHTS } from '../../src/data/story/bosses';
 import { echoCards, echoShare, fightOf } from '../../src/core/cards';
 import { behaviourFor } from '../../src/core/tricks';
@@ -25,6 +26,7 @@ const RAW: Record<string, readonly [CardFightDef, CardFightDef, CardFightDef]> =
   ...HOSTED_FIGHTS,
   aegislash: [AEGISLASH_CARDS_NORMAL, AEGISLASH_CARDS_HARD, AEGISLASH_CARDS_NIGHTMARE],
   decidueye: [DECIDUEYE_CARDS_NORMAL, DECIDUEYE_CARDS_HARD, DECIDUEYE_CARDS_NIGHTMARE],
+  ...Object.fromEntries(Object.entries(OSSUARY_FIGHTS).map(([id, fights]) => [id, fights.slice(1) as unknown as readonly [CardFightDef, CardFightDef, CardFightDef]])),
   ...Object.fromEntries(STORY_BOSSES.map((b) => [b.id, STORY_FIGHTS[b.id].slice(1) as unknown as readonly [CardFightDef, CardFightDef, CardFightDef]])),
 };
 

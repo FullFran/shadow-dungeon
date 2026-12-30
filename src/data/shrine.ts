@@ -26,8 +26,8 @@ export const SHRINE = {
 
 /** In menu order. */
 export const GAUNTLETS: readonly GauntletDef[] = [
-  { id: 'guardians', bosses: ['aegislash', 'decidueye', 'dhelmise', 'nihilego'], reward: 150 },
-  { id: 'oaths', bosses: ['sableye', 'aegislash', 'trevenant', 'decidueye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego'], reward: 300 },
+  { id: 'guardians', bosses: ['aegislash', 'decidueye', 'dhelmise', 'nihilego', 'ossuary-froslass'], reward: 150 },
+  { id: 'oaths', bosses: ['sableye', 'aegislash', 'trevenant', 'decidueye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego', 'ossuary-mightyena', 'ossuary-froslass'], reward: 300 },
 ];
 
 export const gauntletById = (id: GauntletId): GauntletDef => GAUNTLETS.find((g) => g.id === id)!;

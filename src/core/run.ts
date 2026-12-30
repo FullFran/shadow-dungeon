@@ -14,6 +14,7 @@ import { insideRect } from './geometry';
 import type { ItemId } from '../data/items';
 import { placeBerries } from './berries';
 import { shallowWater } from './water';
+import { iceSheets } from './ice';
 import { placePools } from './toxic';
 import type { Floor } from './dungeon';
 import { gateShut, placeGate } from './gates';
@@ -297,7 +298,9 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
   const loaded = loadFloor(deeper, floor, run.kind, endless?.elites ? riftElites(eliteRuleAt(endless.elites, run.floor, tier), run.rift) : undefined);
   // The caves lay shallow pools over their floors (seeded by the floor, the same on every peer).
   const water = dungeonOf(run).water;
-  const arena = water ? { ...loaded.arena, water: shallowWater(floor, water) } : loaded.arena;
+  const wet = water ? { ...loaded.arena, water: shallowWater(floor, water) } : loaded.arena;
+  // The Frozen Ossuary's ice sheets and its cold (core/ice.ts), from the floor seed too.
+  const arena = dungeonOf(run).ice ? { ...wet, ice: iceSheets(floor), cold: true as const } : wet;
   const placed = wisp ? { ...loaded, arena, berries: [...berries, ...wisp.berries], wisp: { cache: wisp.cache } } : { ...loaded, arena, berries };
   // The Toxic Swamp's pools come from the floor seed too, so every peer places the same ones.
   const pooled = dungeonOf(run).toxicPools ? { ...placed, pools: placePools(floor, seed) } : placed;

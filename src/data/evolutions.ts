@@ -39,6 +39,9 @@ export const EVOLUTIONS: readonly Evolution[] = [
   { species: 'weezing', from: 'koffing', home: 'toxic-swamp' },
   { species: 'muk', from: 'grimer', home: 'toxic-swamp' },
   { species: 'toxicroak', from: 'croagunk', home: 'toxic-swamp' },
+  // Frozen Ossuary
+  { species: 'glalie', from: 'snorunt', home: 'frozen-ossuary' },
+  { species: 'weavile', from: 'sneasel', home: 'frozen-ossuary' },
   // The Sima's own (Houndour lives only there)
   { species: 'houndoom', from: 'houndour', home: 'eclipse-chasm' },
 ];

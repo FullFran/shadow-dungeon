@@ -65,6 +65,9 @@ export type SpeciesId =
   | 'spiritomb'
   | 'glalie'
   | 'weavile'
+  // Its two bosses (data/ossuary-cards.ts): the shopkeeper's lost sister and the keeper of the sleepers.
+  | 'ossuary-mightyena'
+  | 'ossuary-froslass'
   // Evolved forms of the regulars (data/enemies.ts EVOLVED_ENEMIES).
   | 'mightyena'
   | 'haunter'
@@ -309,6 +312,8 @@ export const SPECIES: Record<SpeciesId, SpeciesDef> = {
   spiritomb: { id: 'spiritomb', types: ['ghost', 'dark'], maxHp: 105, radius: 12, sprite: 'spiritomb', movepool: [], defaultLoadout: [] },
   glalie: { id: 'glalie', types: ['ice'], maxHp: 130, radius: 14, sprite: 'glalie', movepool: [], defaultLoadout: [] },
   weavile: { id: 'weavile', types: ['dark', 'ice'], maxHp: 100, radius: 11, sprite: 'weavile', movepool: [], defaultLoadout: [] },
+  'ossuary-mightyena': { id: 'ossuary-mightyena', types: ['dark', 'ice'], maxHp: 560, radius: 15, sprite: 'mightyena', movepool: [], defaultLoadout: [] },
+  'ossuary-froslass': { id: 'ossuary-froslass', types: ['ice', 'ghost'], maxHp: 980, radius: 16, sprite: 'froslass', movepool: [], defaultLoadout: [] },
   // Evolved forms (data/enemies.ts EVOLVED_ENEMIES): about 1.6 times their base form's HP; provisional.
   mightyena: { id: 'mightyena', types: ['dark'], maxHp: 110, radius: 12, sprite: 'mightyena', movepool: [], defaultLoadout: [] },
   haunter: { id: 'haunter', types: ['ghost', 'poison'], maxHp: 80, radius: 12, sprite: 'haunter', movepool: [], defaultLoadout: [] },

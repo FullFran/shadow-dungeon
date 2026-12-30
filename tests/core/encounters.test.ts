@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRYPT_SPAWNS } from '../../src/data/dungeon';
-import { CAVES, CRYPT, DUNGEONS, ECLIPSE, FOREST, planAt, SWAMP, type DungeonDef } from '../../src/data/dungeons';
+import { CAVES, CRYPT, DUNGEONS, ECLIPSE, OSSUARY, FOREST, planAt, SWAMP, type DungeonDef } from '../../src/data/dungeons';
 import { ENDLESS } from '../../src/data/endless';
 import { ROLE_COST, ROLE_LINE, roleOf, ROLES_PER_ROOM, SPECIES_ROLE, threatOf } from '../../src/data/encounters';
 import { SIMA_EVENTS, SIMA_SQUADS } from '../../src/data/sima';
@@ -157,7 +157,20 @@ describe('meaningful encounters: a threat budget per room', () => {
 });
 
 describe('meaningful encounters: fewer enemies, the same experience', () => {
-  for (const d of DUNGEONS) {
+  // Built after the change, so it has no "before": it is held to the dungeon it follows.
+  it('frozen-ossuary: about as many enemies as the Toxic Swamp, and at least its experience', () => {
+    const now = floorAverages(OSSUARY);
+    const swamp = floorAverages(SWAMP);
+    expect(Math.abs(now.enemies / swamp.enemies - 1)).toBeLessThanOrEqual(0.2);
+    expect(now.xp).toBeGreaterThanOrEqual(swamp.xp);
+    expect(now.xp).toBeLessThanOrEqual(swamp.xp * 1.6);
+  });
+
+  it('every dungeon is held to a baseline', () => {
+    expect(DUNGEONS.filter((d) => !BASELINE[d.id]).map((d) => d.id)).toEqual([OSSUARY.id]);
+  });
+
+  for (const d of DUNGEONS.filter((x) => BASELINE[x.id])) {
     it(`${d.id}: 35-45 % fewer enemies per floor, experience per floor within 15 % of before`, () => {
       const now = floorAverages(d);
       const before = BASELINE[d.id]!;

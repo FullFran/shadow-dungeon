@@ -37,6 +37,7 @@ const DUNGEON_ICONS: Record<string, PlaqueIconId> = {
   'misty-forest': 'forest',
   'flooded-caves': 'caves',
   'toxic-swamp': 'swamp',
+  'frozen-ossuary': 'frost',
   'eclipse-chasm': 'sima',
   'sunken-way': 'stairs',
 };

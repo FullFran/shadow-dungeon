@@ -104,6 +104,8 @@ export const KNOWN_VIOLATIONS: readonly KnownViolation[] = [
   { band: 'blind-hits', dungeon: 'toxic-swamp', reason: 'one hit with under 280 ms of warning in the Nihilego arena on normal' },
   // Pending the owner's word (odd/tasks/boss-items-events.md): the full sweep already failed it before floor events (normal, F6, 2 at once); a vault's guards bring it into the CI seeds.
   { band: 'unseen-threats', dungeon: 'toxic-swamp', reason: UNSEEN },
+  { band: 'simultaneous-telegraphs', dungeon: 'frozen-ossuary', reason: `${SIMULTANEOUS}; worst with a Snorunt pack (up to 5)` },
+  { band: 'unseen-threats', dungeon: 'frozen-ossuary', reason: UNSEEN },
   { band: 'simultaneous-telegraphs', dungeon: 'eclipse-chasm', reason: `${SIMULTANEOUS}; mixed squads` },
   { band: 'blind-hits', dungeon: 'eclipse-chasm', reason: 'hits with under 280 ms of warning on deep generated floors (F9)' },
 ];

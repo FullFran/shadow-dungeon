@@ -29,6 +29,8 @@ export interface RollerDef {
   rollSpeed: number;
   /** Walls it bounces off before it stops. */
   bounces: number;
+  /** What a wall it bounces off knocks out of it: a ring of shots from where it hit (Glalie). */
+  shards?: { count: number; shot: MovingShotDef };
   attack: EnemyAttackDef;
   recoverMs: number;
   cooldownMs: number;

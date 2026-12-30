@@ -1,5 +1,6 @@
 import type { BeamDef, BomberDef, ConeDef, CounterDef, EnemyDef, GastlyDef, PoochyenaDef, SlammerDef } from './enemies';
 import type { SpeciesId } from './species';
+import { GLALIE, WEAVILE } from './ossuary-enemies';
 
 /*
  * Evolved forms (data/evolutions.ts, docs/gdd.md §3 "Evoluciones"): each one
@@ -409,4 +410,7 @@ export const EVOLVED_BEHAVIOUR: Partial<Record<SpeciesId, EnemyDef>> = {
   muk: MUK,
   toxicroak: TOXICROAK,
   houndoom: HOUNDOOM,
+  // The Frozen Ossuary's, written next to their base forms (data/ossuary-enemies.ts).
+  glalie: GLALIE,
+  weavile: WEAVILE,
 };

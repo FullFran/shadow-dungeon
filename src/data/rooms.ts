@@ -27,7 +27,7 @@ export interface RoomDef {
   pools?: readonly { x: number; y: number; radius: number }[];
 }
 
-export type RoomId = 'sandbox' | 'boss' | 'mirror' | 'hollow' | 'roost' | 'vault' | 'grotto' | 'wreck' | 'den' | 'rift' | 'eclipse' | 'abyss'
+export type RoomId = 'sandbox' | 'boss' | 'mirror' | 'hollow' | 'roost' | 'vault' | 'grotto' | 'wreck' | 'den' | 'rift' | 'snowdrift' | 'ossuary' | 'eclipse' | 'abyss'
   // A Senda's mid-boss in a guardian's arena needs a way on (docs/story-quests.md): the rift and the roost with an exit.
   | 'rift-way'
   | 'roost-way'
@@ -246,6 +246,37 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { x: 56, y: 56, radius: 40 },
       { x: 704, y: 56, radius: 40 },
     ],
+  },
+  /** Frozen Ossuary mid-boss: the drift where Mightyena keeps watch. Two broken tombs near her stop fangs; the lower half is open snow. */
+  snowdrift: {
+    id: 'snowdrift',
+    width: 800,
+    height: 600,
+    obstacles: [
+      { x: 176, y: 170, width: 56, height: 48, cover: true },
+      { x: 568, y: 170, width: 56, height: 48, cover: true },
+      { x: 254, y: 400, width: 56, height: 40, cover: true },
+    ],
+    playerStart: { x: 400, y: 520 },
+    spawns: [{ species: 'ossuary-mightyena', x: 400, y: 200 }],
+    exit: { x: 360, y: 0, width: 80, height: 50 },
+    next: null,
+  },
+  /** Frozen Ossuary guardian: the hall of the sleepers, Froslass's arena. Four columns of ice and bone to hide behind. */
+  ossuary: {
+    id: 'ossuary',
+    width: 800,
+    height: 640,
+    obstacles: [
+      { x: 160, y: 160, width: 52, height: 52, cover: true },
+      { x: 588, y: 160, width: 52, height: 52, cover: true },
+      { x: 160, y: 412, width: 52, height: 52, cover: true },
+      { x: 588, y: 412, width: 52, height: 52, cover: true },
+    ],
+    playerStart: { x: 400, y: 560 },
+    spawns: [{ species: 'ossuary-froslass', x: 400, y: 220 }],
+    exit: null,
+    next: null,
   },
   /** Nihilego's rift as a Senda's mid-boss (Litwick's): the same spires and pools, the way on at the top once it falls. */
   'rift-way': {

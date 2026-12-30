@@ -1,6 +1,6 @@
 import type { EnemyAttackDef, EnemyDef, SwampDef } from '../data/enemies';
 import type { DasherDef, RollerDef, SniperDef } from '../data/swamp-enemies';
-import { contactPlayer, enterMode, modeOver, moveEnemy, pathDirection, perpendicular, replaceEnemy, spawnShot, spreadDirections, telegraph, towardTarget } from './brain';
+import { contactPlayer, enterMode, modeOver, moveEnemy, pathDirection, perpendicular, replaceEnemy, rotate, spawnShot, spreadDirections, telegraph, towardTarget } from './brain';
 import { confineCircle } from './geometry';
 import type { Arena, EnemyState, GameEvent, WorldState } from './state';
 import { queenAttack, ultraAttack, updateQueen, updateUltra } from './swamp-bosses';
@@ -93,7 +93,11 @@ function updateRoller(state: WorldState, start: EnemyState, def: RollerDef, targ
       }
       break;
     case 'attack': {
+      const bouncesLeft = enemy.ai.chain ?? 0;
       enemy = rollStep(state, enemy, def, ms);
+      if (def.shards && (enemy.ai.chain ?? 0) < bouncesLeft) {
+        for (let i = 0; i < def.shards.count; i++) state = spawnShot(state, enemy, def.shards.shot, rotate(enemy.ai.attackDir, (i * 360) / def.shards.count), enemy.pos);
+      }
       const hit = contactPlayer(state, enemy, def.attack, lungeTouches(enemy, state.player.pos), events);
       state = hit.state;
       enemy = { ...enemy, ai: { ...enemy.ai, contact: hit.contact } };

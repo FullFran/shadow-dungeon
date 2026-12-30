@@ -45,6 +45,13 @@ export const DUNGEON_LORE: readonly DungeonLore[] = [
     floorKeys: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((floor) => `dungeon.swamp.floor.${floor}`),
   },
   {
+    id: 'frozen-ossuary',
+    nameKey: 'dungeon.ossuary.name',
+    subtitleKey: 'dungeon.ossuary.subtitle',
+    loreKeys: ['dungeon.ossuary.lore.1', 'dungeon.ossuary.lore.2'],
+    floorKeys: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((floor) => `dungeon.ossuary.floor.${floor}`),
+  },
+  {
     id: 'eclipse-chasm',
     nameKey: 'dungeon.eclipse.name',
     subtitleKey: 'dungeon.eclipse.subtitle',

@@ -9,7 +9,7 @@ import { floorsOf, dungeonById } from '../../src/data/dungeons';
 import { GAUNTLETS, SHRINE } from '../../src/data/shrine';
 import type { WorldState } from '../../src/core/state';
 
-const ORDER = ['sableye', 'aegislash', 'trevenant', 'decidueye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego'];
+const ORDER = ['sableye', 'aegislash', 'trevenant', 'decidueye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego', 'ossuary-mightyena', 'ossuary-froslass'];
 /** Every arena opens behind its fog (tests/core/shrine-fog.test.ts): these cross it, then fell the boss. */
 const fell = (world: WorldState): WorldState => {
   const open = crossFogWall(world);
@@ -20,7 +20,7 @@ const foes = (world: WorldState) => world.fogWall?.enemies ?? world.enemies;
 const bossOf = (world: WorldState) => foes(world).find((e) => e.boss);
 
 describe('shrine bosses', () => {
-  it('lists the eight fixed arenas of the story dungeons in dungeon order, mid-boss before guardian', () => {
+  it('lists the ten fixed arenas of the story dungeons in dungeon order, mid-boss before guardian', () => {
     expect(SHRINE_BOSSES.map((b) => b.boss)).toEqual(ORDER);
     for (const b of SHRINE_BOSSES) {
       const def = dungeonById(b.dungeon);
@@ -179,6 +179,6 @@ describe('shared trials (an online room)', () => {
     expect(bossOf(caught.world)?.species).toBe('dhelmise');
     expect(progressSharedTrial(caught.trial, caught.run, caught.world, 10, 'guest', 2).entered).toBe(false);
     // Never past the last arena.
-    expect(progressSharedTrial(s.trial, s.run, s.world, 10, 'guest', 99).trial.index).toBe(3);
+    expect(progressSharedTrial(s.trial, s.run, s.world, 10, 'guest', 99).trial.index).toBe(GAUNTLETS.find((g) => g.id === 'guardians')!.bosses.length - 1);
   });
 });

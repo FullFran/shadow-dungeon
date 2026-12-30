@@ -71,6 +71,22 @@ describe('the Frozen Ossuary enemies', () => {
     expect(most).toBe(6);
   });
 
+  it('Glalie sheds its slivers off every wall it bounces on, and none before', () => {
+    let w = createWorld({ seed: 3, arena: { width: 800, height: 600 }, playerPos: vec(400, 540) });
+    w = spawnEnemy(w, 'glalie', vec(400, 360));
+    let most = 0;
+    let bounced = false;
+    for (let i = 0; i < ticksFor(4000) && !bounced; i++) {
+      const before = w.enemies[0]!.ai.chain ?? 0;
+      w = step(w, IDLE, FIXED_DT_MS);
+      bounced = w.enemies[0]!.ai.mode === 'attack' && (w.enemies[0]!.ai.chain ?? 0) < before;
+      if (!bounced) expect(w.projectiles.filter((p) => p.owner === 'enemy')).toHaveLength(0);
+      most = w.projectiles.filter((p) => p.owner === 'enemy').length;
+    }
+    expect(bounced).toBe(true);
+    expect(most).toBe(GLALIE.shards!.count);
+  });
+
   it('Spiritomb sleeps as a stone until someone walks up to it', () => {
     expect(SPIRITOMB.disguise!.wakeRadius).toBeGreaterThan(SPECIES.spiritomb.radius + TUNING.player.radius);
   });

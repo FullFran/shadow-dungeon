@@ -89,6 +89,8 @@ export const CARD_BOSSES: readonly BossCase[] = [
   { species: 'dhelmise', room: 'wreck', band: true },
   { species: 'salazzle', room: 'den', band: true },
   { species: 'nihilego', room: 'rift', band: true },
+  { species: 'ossuary-mightyena', room: 'snowdrift', band: true },
+  { species: 'ossuary-froslass', room: 'ossuary', band: true },
 ];
 
 export const CARD_TIERS: readonly Difficulty[] = ['normal', 'hard', 'nightmare'];

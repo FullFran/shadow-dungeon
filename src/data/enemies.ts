@@ -5,6 +5,7 @@ import type { SpeciesId } from './species';
 import type { MoveId } from './moves';
 import type { PokemonType } from './types';
 import { EVOLVED_BEHAVIOUR } from './evolved-enemies';
+import { OSSUARY_FIGHTS } from './ossuary-cards';
 import { STORY_BOSSES, STORY_FIGHTS } from './story/bosses';
 import { BRONZOR, HONEDGE, KLEFKI, MURKROW, YAMASK, type CryptDef, type CurseDef, type DisguiseDef } from './crypt-enemies';
 import { NIHILEGO, SALANDIT, SALAZZLE, SKRELP, VENIPEDE, type DasherDef, type QueenDef, type RollerDef, type SniperDef, type UltraDef } from './swamp-enemies';
@@ -1808,8 +1809,9 @@ export const ENEMY_BEHAVIOUR: Partial<Record<SpeciesId, EnemyDef>> = {
   sneasel: SNEASEL,
   cryogonal: CRYOGONAL,
   spiritomb: SPIRITOMB,
-  glalie: GLALIE,
-  weavile: WEAVILE,
+  // Its bosses: the card engine alone, like the Sendas' shadows below (their Easy fight here, data/guardian-tricks.ts patches the rest).
+  'ossuary-mightyena': { ...DECIDUEYE, poise: { hitstunScale: 0, knockbackScale: 0 }, spellCards: OSSUARY_FIGHTS['ossuary-mightyena'][0] },
+  'ossuary-froslass': { ...DECIDUEYE, poise: { hitstunScale: 0, knockbackScale: 0 }, spellCards: OSSUARY_FIGHTS['ossuary-froslass'][0] },
   // The Crypt's second wave (data/crypt-enemies.ts).
   honedge: HONEDGE,
   bronzor: BRONZOR,

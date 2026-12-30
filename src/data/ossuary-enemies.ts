@@ -28,7 +28,7 @@ export const SNORUNT: RollerDef = {
   cooldownMs: 1500,
 };
 
-/** Glalie, Snorunt's evolution: a boulder of ice that takes two walls to stop, slower to start and hard to push. */
+/** Glalie, Snorunt's evolution: a boulder of ice that takes two walls to stop and sheds slow slivers off each one, slower to start and hard to push. */
 export const GLALIE: RollerDef = {
   kind: 'roller',
   poise: { hitstunScale: 0.4, knockbackScale: 0.4 },
@@ -40,7 +40,9 @@ export const GLALIE: RollerDef = {
   rollMs: 1500,
   rollSpeed: 285,
   bounces: 2,
-  attack: { power: 48, type: 'ice' },
+  shards: { count: 5, shot: { power: 20, type: 'ice', move: 'ice-beam', speed: 95, radius: 5, lifetimeMs: 1500 } },
+  // No heavier than Snorunt's: Rowlet takes four times ice (TUNING.roster.maxHitShare).
+  attack: { power: 30, type: 'ice' },
   recoverMs: 1500,
   cooldownMs: 1700,
 };

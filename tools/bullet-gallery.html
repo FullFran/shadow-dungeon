@@ -46,6 +46,7 @@
   import { MOVES } from '../src/data/moves.ts';
   import { SPECIES } from '../src/data/species.ts';
   import { DIFFICULTIES } from '../src/data/difficulty.ts';
+  import { OSSUARY_FIGHTS } from '../src/data/ossuary-cards.ts';
   import { STORY_FIGHTS } from '../src/data/story/bosses.ts';
   import { behaviourFor } from '../src/core/tricks.ts';
   import { heraldDef } from '../src/core/herald/generate.ts';
@@ -183,7 +184,7 @@
     for (const v of Object.values(root)) walk(v, source, seen);
   }
   for (const species of Object.keys(SPECIES)) for (const tier of DIFFICULTIES) walk(behaviourFor(species, tier), species);
-  for (const [id, tiers] of Object.entries(STORY_FIGHTS)) walk(tiers, id);
+  for (const [id, tiers] of Object.entries({ ...OSSUARY_FIGHTS, ...STORY_FIGHTS })) walk(tiers, id);
   for (let seed = 1; seed <= 12; seed++) for (const tier of DIFFICULTIES) walk(heraldDef(seed, 10 + seed * 4, tier), 'heraldo');
   const fx = new FxSystem(new FxStore(browserFxBackend()));
   const moveCards = [...used.entries()].sort(([a], [b]) => MOVES[a].type.localeCompare(MOVES[b].type) || a.localeCompare(b)).map(([id, u]) => {

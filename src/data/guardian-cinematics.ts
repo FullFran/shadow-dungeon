@@ -94,6 +94,8 @@ export const GUARDIAN_CINEMATICS: Partial<Record<SpeciesId, GuardianCinematic>> 
   dhelmise: cinematic('dhelmise', { sky: '#03070c', ground: '#081420', rim: '#5fc8e8', mist: true }),
   // The rift: a violet wound in a black sky over green-black water.
   nihilego: cinematic('nihilego', { sky: '#07040d', ground: '#0c140d', rim: '#c49cff', mist: true }),
+  // The hall under the snow: old bone in blue ice, a pale light with no fire behind it.
+  'ossuary-froslass': cinematic('ossuary-froslass', { sky: '#040812', ground: '#101a28', rim: '#bfe6ff', mist: true }),
   // The tutorial dungeon's boss (the way down to the town): the player's own shadow.
   'shadow-self': shadowCinematic(),
 };

@@ -321,6 +321,8 @@ const ENEMY_ATTACK_ANIM: Readonly<Partial<Record<EnemyState['species'], string>>
   spiritomb: 'Shoot',
   glalie: 'Attack',
   weavile: 'Attack',
+  'ossuary-mightyena': 'Attack',
+  'ossuary-froslass': 'Shoot',
   'eclipse-nest': 'Idle',
   'eclipse-hunter': 'Attack',
   'eclipse-echo': 'Shoot',

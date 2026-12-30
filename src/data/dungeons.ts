@@ -35,6 +35,7 @@ export type DungeonId =
   | 'misty-forest'
   | 'eclipse-chasm'
   | 'toxic-swamp'
+  | 'frozen-ossuary'
   | 'flooded-caves'
   | `challenge-${ChallengeLine}`
   // A Senda's second and third chapter roads (data/story/roads.ts).
@@ -91,13 +92,15 @@ export interface DungeonDef {
   /** The endless dungeon only: no last floor, guardian echoes and the run clock (data/endless.ts); its `plan` is empty. */
   endless?: EndlessDef;
   /** Decoration drawn over its tiles and arenas (presentation only): the Crypt's candles, graves and braziers, the Forest's roots, mushrooms and mist, the caves' water and crystals, the swamp's sludge, dead trees and spores. */
-  decor?: 'crypt' | 'forest' | 'caves' | 'swamp';
+  decor?: 'crypt' | 'forest' | 'caves' | 'swamp' | 'ossuary';
   /** The Forest's event: on some generated floors a spirit light leads to a hidden berry cache (core/wisp.ts). */
   wisp?: WispDef;
   /** Shallow water pools on its generated floors (core/water.ts): they slow non-Water walkers. */
   water?: WaterTuning;
   /** Toxic pools on its generated floors (core/toxic.ts): the Toxic Swamp. */
   toxicPools?: true;
+  /** Ice sheets and the cold on its generated floors (core/ice.ts): the Frozen Ossuary. */
+  ice?: true;
   /** Mandatory kills on some generated floors (core/gates.ts): a sealed stairs, a locked door, a wave room. */
   gates?: GateTuning;
   /** Floor events of its generated floors (core/sima-events.ts); the endless dungeon keeps its own in `endless.events`. */
@@ -159,6 +162,7 @@ const ALTAR_CHANCE = {
   FOREST: [0.95],
   CAVES: [0.7],
   SWAMP: [0.7],
+  OSSUARY: [0.7],
   ECLIPSE: [0.6],
   SENDA: [0.55],
 } as const;
@@ -453,6 +457,84 @@ export const SWAMP: DungeonDef = {
 };
 
 /**
+ * Dungeon 5, the Frozen Ossuary (docs/gdd.md §3, Osario Helado): the hall
+ * under the snow where those the Eclipse caught asleep still lie. Ten floors
+ * (provisional): Mightyena, the shopkeeper's lost sister, on floor 5 and
+ * Froslass on 10. Its generated floors hold ice sheets and a cold that bites
+ * whoever stands still (core/ice.ts); its urgent floors are the whiteout (the
+ * fog) and, more rarely, ice that gives way (the collapse).
+ */
+export const OSSUARY: DungeonDef = {
+  id: 'frozen-ossuary',
+  lore: loreOf('frozen-ossuary'),
+  plan: [
+    { kind: 'generated' },
+    { kind: 'generated' },
+    { kind: 'generated' },
+    { kind: 'generated' },
+    { kind: 'room', room: 'snowdrift', role: 'midboss' },
+    { kind: 'generated' },
+    { kind: 'generated' },
+    { kind: 'generated' },
+    { kind: 'generated' },
+    { kind: 'room', room: 'ossuary' },
+  ],
+  spawns: {
+    base: 1,
+    perDepth: 0.4,
+    jitter: 1,
+    maxPerRoom: 5,
+    budget: { base: 2, perDepth: 0.65, jitter: 1, maxEnemies: 3, rest: [0.3, 0.25, 0.25, 0.25, 0.2], repeatWeight: 0.4, leaders: { fromFloor: 2, start: 0.2, perFloor: 0.06, max: 0.6 } },
+    // Weights by floor 1..9 (floor 5 is Mightyena's; its entry keeps the tables aligned).
+    pool: [
+      { species: 'snorunt', weights: [3, 3, 3, 2, 0, 2, 2, 2, 2], pack: 3 },
+      { species: 'sneasel', weights: [2, 2, 2, 2, 0, 2, 2, 2, 2] },
+      { species: 'cryogonal', weights: [1, 1, 2, 2, 0, 2, 2, 2, 2] },
+      { species: 'duskull', weights: [1, 1, 1, 1, 0, 1, 1, 1, 1] },
+      { species: 'bronzor', weights: [0, 1, 1, 1, 0, 1, 1, 1, 1] },
+      { species: 'spiritomb', weights: [0, 0, 1, 1, 0, 2, 2, 2, 3] },
+      // Evolved forms after Mightyena (data/evolutions.ts); Glalie brings its Snorunt.
+      { species: 'glalie', weights: [0, 0, 0, 0, 0, 1, 1, 2, 2], escort: { species: 'snorunt', count: 2 } },
+      { species: 'weavile', weights: [0, 0, 0, 0, 0, 1, 1, 2, 2] },
+    ],
+  },
+  urgent: [
+    { kind: 'fog', chance: [0, 0.2, 0.25, 0.3, 0, 0.3, 0.35, 0.35, 0.4] },
+    { kind: 'collapse', chance: [0, 0, 0.08, 0.1, 0, 0.1, 0.12, 0.15, 0.15] },
+  ],
+  music: { floor: 'caves', urgent: { collapse: 'collapse', fog: 'caves', flood: 'caves', gas: 'collapse' }, midboss: 'guardian', guardian: 'caves-guardian' },
+  // Blue-black ice and old bone; the frost on the edges glows.
+  palette: {
+    tileFloorA: '#2a3442',
+    tileFloorB: '#2f3a49',
+    tileWallTop: '#0b1018',
+    tileWallBlock: '#131b27',
+    tileWallFace: '#33455a',
+    tileWallLip: '#8fb4c8',
+    mapRim: '#7ea6c0',
+    floorA: '#1d2632',
+    floorB: '#212b38',
+    wall: '#05080d',
+    wallEdge: '#5f8299',
+    pillarTop: '#a9c6d6',
+    pillarSide: '#48606f',
+  },
+  unlockedBy: 'toxic-swamp',
+  decor: 'ossuary',
+  events: DEEP_EVENTS,
+  ice: true,
+  // Floors 1..9 (5 is Mightyena's).
+  gates: {
+    chance: [0, 0.3, 0.35, 0.4, 0, 0.4, 0.45, 0.5, 0.5],
+    kinds: [
+      { kind: 'seal', weights: [0, 1, 1, 1, 0, 1, 1, 1, 1] },
+      { kind: 'key', weights: [0, 0, 0.5, 0.7, 0, 0.8, 1, 1, 1] },
+    ],
+  },
+  altars: ALTAR_CHANCE.OSSUARY,
+};
+
+/**
  * The tutorial dungeon (Camino Hundido, the Sunken Way; owner 2026-11-02,
  * odd/tasks/tutorial-dungeon.md): the first run's way down to the town, like
  * the opening path of Hollow Knight. Two short generated floors with only the
@@ -563,7 +645,7 @@ export const ECLIPSE: DungeonDef = {
 };
 
 /** Every dungeon, in the order the dungeon select lists them. */
-export const DUNGEONS: readonly DungeonDef[] = [CRYPT, FOREST, CAVES, SWAMP, ECLIPSE];
+export const DUNGEONS: readonly DungeonDef[] = [CRYPT, FOREST, CAVES, SWAMP, OSSUARY, ECLIPSE];
 
 const GENERATED: FloorPlan = { kind: 'generated' };
 
@@ -615,6 +697,7 @@ const challenge = (line: ChallengeLine, base: DungeonDef, room: RoomId, pool: re
   ...(base.decor ? { decor: base.decor } : {}),
   ...(base.water ? { water: base.water } : {}),
   ...(base.toxicPools ? { toxicPools: base.toxicPools } : {}),
+  ...(base.ice ? { ice: base.ice } : {}),
   challenge: { line, materials: CHALLENGE_MATERIALS },
   events: SENDA_EVENTS,
   altars: ALTAR_CHANCE.SENDA,

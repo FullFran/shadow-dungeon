@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { POKEMON_TYPES } from '../../src/data/types';
 import { DIFFICULTIES } from '../../src/data/difficulty';
 import { SPECIES, type SpeciesId } from '../../src/data/species';
+import { OSSUARY_FIGHTS } from '../../src/data/ossuary-cards';
 import { STORY_FIGHTS } from '../../src/data/story/bosses';
 import { behaviourFor } from '../../src/core/tricks';
 import { heraldDef } from '../../src/core/herald/generate';
@@ -221,6 +222,7 @@ describe('bullet art: a core of at least 4 px on the smallest phone', () => {
     const radii = new Set<number>();
     for (const species of Object.keys(SPECIES) as SpeciesId[]) for (const tier of DIFFICULTIES) shotRadii(behaviourFor(species, tier), radii);
     shotRadii(STORY_FIGHTS, radii);
+    shotRadii(OSSUARY_FIGHTS, radii);
     for (let seed = 1; seed <= 6; seed++) for (const tier of DIFFICULTIES) shotRadii(heraldDef(seed, 22 + seed * 12, tier), radii);
     expect(radii.size).toBeGreaterThan(3);
     const zooms = [playViewport(568, 320, 1, true).zoom, playViewport(320, 568, 1, true).zoom];

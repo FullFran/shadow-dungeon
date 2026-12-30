@@ -57,6 +57,8 @@ const START: Readonly<Record<string, Vec2>> = {
   muk: vec(450, 300),
   toxicroak: vec(470, 300),
   houndoom: vec(480, 300),
+  glalie: vec(560, 300),
+  weavile: vec(540, 300),
 };
 
 /** Every damaging attack of a behaviour with the wind-up in front of it. */
@@ -95,6 +97,17 @@ function attacksOf(def: EnemyDef): { name: string; attack: EnemyAttackDef; teleg
         { name: 'counter', attack: def.counter.attack, telegraphMs: def.counter.telegraphMs },
         { name: 'jab', attack: def.jab.attack, telegraphMs: def.jab.telegraphMs },
         ...(def.repeat ? [{ name: 'jab2', attack: def.jab.attack, telegraphMs: def.repeat.telegraphMs }] : []),
+      ];
+    case 'roller':
+      return [
+        { name: 'roll', attack: def.attack, telegraphMs: def.telegraphMs },
+        ...(def.shards ? [{ name: 'shards', attack: def.shards.shot, telegraphMs: def.telegraphMs }] : []),
+      ];
+    case 'dasher':
+      return [
+        { name: 'dash', attack: def.attack, telegraphMs: def.telegraphMs },
+        ...(def.returnDash ? [{ name: 'return', attack: def.attack, telegraphMs: def.returnDash.telegraphMs }] : []),
+        ...(def.smoke ? [{ name: 'smoke', attack: def.smoke.puff, telegraphMs: def.telegraphMs }] : []),
       ];
     default:
       return [];

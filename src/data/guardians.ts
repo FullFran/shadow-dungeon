@@ -25,4 +25,5 @@ export const GUARDIANS: Partial<Record<SpeciesId, GuardianLore>> = {
   decidueye: lore('decidueye'),
   dhelmise: lore('dhelmise'),
   nihilego: lore('nihilego'),
+  'ossuary-froslass': lore('ossuary-froslass'),
 };

@@ -90,7 +90,7 @@ describe('evolved forms: where they walk', () => {
 describe('evolved forms: they lead their line', () => {
   it('some deep pools bring an evolution with its base form at its side (a mixed pack)', () => {
     const escorted = DUNGEONS.flatMap((d) => d.spawns.pool).filter((e) => isEvolved(e.species) && e.escort && lineRoot(e.species) === lineRoot(e.escort.species));
-    expect(escorted.map((e) => e.species).sort()).toEqual(['bisharp', 'gengar', 'golbat', 'mightyena', 'morgrem', 'skuntank']);
+    expect(escorted.map((e) => e.species).sort()).toEqual(['bisharp', 'gengar', 'glalie', 'golbat', 'mightyena', 'morgrem', 'skuntank']);
   });
 
   it('a crowned group with an evolution and its base forms is led by the evolution (the highest threat)', () => {

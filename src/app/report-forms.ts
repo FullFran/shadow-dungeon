@@ -47,7 +47,7 @@ export interface ReportForm {
   fields: readonly FieldSpec[];
 }
 
-const DUNGEONS = ['crypt', 'forest', 'caves', 'swamp', 'eclipse'] as const;
+const DUNGEONS = ['crypt', 'forest', 'caves', 'swamp', 'ossuary', 'eclipse'] as const;
 const text = (id: string, target: ReportTarget, max: number, extra: Partial<FieldSpec> = {}): FieldSpec => ({ id, kind: 'text', target, max, rows: 3, ...extra });
 const select = (id: string, set: string, options: readonly string[], target: ReportTarget = 'description'): FieldSpec => ({ id, kind: 'select', target, max: 0, set, options });
 const WHERE = [...DUNGEONS, 'town', 'menu'] as const;

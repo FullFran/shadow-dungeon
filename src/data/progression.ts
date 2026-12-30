@@ -67,6 +67,8 @@ export const PROGRESSION = {
     sneasel: 14,
     cryogonal: 17,
     spiritomb: 18,
+    'ossuary-mightyena': 55,
+    'ossuary-froslass': 110,
     // Evolved forms: about their base form's times the threat ratio (data/encounters.ts SPECIES_THREAT).
     mightyena: 16,
     haunter: 19,

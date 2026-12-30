@@ -2,6 +2,7 @@ import { AEGISLASH_CARDS_HARD, AEGISLASH_CARDS_NIGHTMARE, AEGISLASH_CARDS_NORMAL
 import { DECIDUEYE_CARDS_HARD, DECIDUEYE_CARDS_NIGHTMARE, DECIDUEYE_CARDS_NORMAL } from './decidueye-cards';
 import type { Trick } from './forest-tricks';
 import { HOSTED_FIGHTS } from './hosted-cards';
+import { OSSUARY_FIGHTS } from './ossuary-cards';
 import { STORY_BOSSES, STORY_FIGHTS } from './story/bosses';
 import { bandFight, type CardFightDef } from './cards';
 import { NIGHTMARE_CARD_HP, NIGHTMARE_ECHO_CARD_HP } from './nightmare-band';
@@ -21,7 +22,7 @@ const hosted = ([normal, hard, nightmare]: readonly [CardFightDef, CardFightDef,
   { minDifficulty: 'nightmare', patch: { spellCards: nightmare } },
 ];
 
-/** A Senda boss (data/story/kit.ts): its Normal, Hard and Nightmare fights as tricks (Easy is its behaviour's own). */
+/** A Senda boss (data/story/kit.ts) or an Ossuary one (data/ossuary-cards.ts): its Normal, Hard and Nightmare fights as tricks (Easy is its behaviour's own). */
 const story = ([, normal, hard, nightmare]: readonly [CardFightDef, CardFightDef, CardFightDef, CardFightDef]): readonly Trick[] => hosted([normal, hard, nightmare]);
 
 const AUTHORED: Partial<Record<SpeciesId, readonly Trick[]>> = {
@@ -31,6 +32,8 @@ const AUTHORED: Partial<Record<SpeciesId, readonly Trick[]>> = {
   dhelmise: hosted(HOSTED_FIGHTS.dhelmise),
   salazzle: hosted(HOSTED_FIGHTS.salazzle),
   nihilego: hosted(HOSTED_FIGHTS.nihilego),
+  'ossuary-mightyena': story(OSSUARY_FIGHTS['ossuary-mightyena']),
+  'ossuary-froslass': story(OSSUARY_FIGHTS['ossuary-froslass']),
   aegislash: [
     { minDifficulty: 'normal', patch: { spellCards: AEGISLASH_CARDS_NORMAL } },
     { minDifficulty: 'hard', patch: { spellCards: AEGISLASH_CARDS_HARD } },

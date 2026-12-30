@@ -6,6 +6,7 @@
  */
 import { SPECIES, type SpeciesId } from '../../src/data/species';
 import { DIFFICULTIES } from '../../src/data/difficulty';
+import { OSSUARY_FIGHTS } from '../../src/data/ossuary-cards';
 import { STORY_FIGHTS } from '../../src/data/story/bosses';
 import { behaviourAt, behaviourFor } from '../../src/core/tricks';
 import { heraldDef } from '../../src/core/herald/generate';
@@ -41,6 +42,7 @@ export function everyShot(): FoundShot[] {
   }
   // Every Senda boss on every tier.
   for (const [id, tiers] of Object.entries(STORY_FIGHTS)) shotsOf(tiers, `story:${id}`, out);
+  for (const [id, tiers] of Object.entries(OSSUARY_FIGHTS)) shotsOf(tiers, `ossuary:${id}`, out);
   // The Sima's heralds (generator output over seeds, depths and tiers) and the Shrine's (its own seeds).
   for (let seed = 1; seed <= 24; seed++) for (const tier of DIFFICULTIES) shotsOf(heraldDef(seed, 10 + seed * 4, tier), 'herald', out);
   for (const seed of [1, 7, 42, 9001]) for (const tier of DIFFICULTIES) shotsOf(heraldDef(heraldStop(seed).heraldSeed!, heraldStop(seed).floor, tier), 'shrine-herald', out);

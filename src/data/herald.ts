@@ -164,6 +164,7 @@ export const HERALD_SPECIES: readonly { sprite: string; source: SpeciesId }[] = 
   { sprite: 'dhelmise', source: 'dhelmise' },
   { sprite: 'salazzle', source: 'salazzle' },
   { sprite: 'nihilego', source: 'nihilego' },
+  { sprite: 'froslass', source: 'ossuary-froslass' },
   { sprite: 'drifloon', source: 'drifloon' },
   { sprite: 'duskull', source: 'duskull' },
   { sprite: 'houndour', source: 'houndour' },
