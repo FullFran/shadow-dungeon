@@ -1,14 +1,21 @@
 import type { Difficulty } from '../data/difficulty';
 import type { MoveId } from '../data/moves';
 import { bossStop, gauntletStops, heraldStop } from '../core/shrine';
-import { GAUNTLETS, type GauntletId } from '../data/shrine';
+import { gauntletById, gauntletsOn, type GauntletId } from '../data/shrine';
+import { lineOf } from '../core/evolution';
 import type { SpeciesId } from '../data/species';
 import type { RoomTrial } from '../net/protocol';
 import type { ShrineView, TrialRequest } from './shrine';
 
 export { shrineFocus } from './shrine';
 
-const isGauntletId = (id: string): id is GauntletId => GAUNTLETS.some((g) => g.id === id);
+const isGauntletId = (id: string, tier: Difficulty): id is GauntletId => gauntletsOn(tier).some((g) => g.id === id);
+
+/** Who may fight a request: a Senda's last oath is its own line's (alone; a room mixes lines), anything else is anyone's. */
+export function oathRoster(request: TrialRequest, roster: readonly SpeciesId[]): SpeciesId[] {
+  const line = request.kind === 'gauntlet' ? gauntletById(request.id as GauntletId).line : undefined;
+  return roster.filter((id) => line === undefined || lineOf(id) === line);
+}
 
 /**
  * The shrine's screens before a trial (docs/gdd.md §3): the shrine window
@@ -32,7 +39,7 @@ export function trialRequestOf(trial: RoomTrial): TrialRequest | null {
     const stop = bossStop(trial.id);
     return stop ? { kind: 'boss', id: trial.id, stops: [stop], difficulty: trial.difficulty } : null;
   }
-  if (trial.kind === 'gauntlet') return isGauntletId(trial.id) ? { kind: 'gauntlet', id: trial.id, stops: gauntletStops(trial.id), difficulty: trial.difficulty } : null;
+  if (trial.kind === 'gauntlet') return isGauntletId(trial.id, trial.difficulty) ? { kind: 'gauntlet', id: trial.id, stops: gauntletStops(trial.id), difficulty: trial.difficulty } : null;
   const seed = /^\d{1,10}$/.test(trial.id) ? Number(trial.id) : Number.NaN;
   return Number.isSafeInteger(seed) ? { kind: 'herald', id: trial.id, stops: [heraldStop(seed)], difficulty: trial.difficulty } : null;
 }

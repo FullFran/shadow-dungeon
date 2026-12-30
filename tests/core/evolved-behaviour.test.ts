@@ -114,7 +114,7 @@ function attacksOf(def: EnemyDef): { name: string; attack: EnemyAttackDef; teleg
   }
 }
 
-const RANK: Readonly<Record<Difficulty, number>> = { easy: 0, normal: 1, hard: 2, nightmare: 3 };
+const RANK: Readonly<Record<Difficulty, number>> = { easy: 0, normal: 1, hard: 2, nightmare: 3, lunatic: 4 };
 const GROWS = ['count', 'waves', 'times', 'shots', 'radius', 'reach', 'length', 'lungeDistance', 'distance', 'arcDegrees'];
 
 /** What an evolution adds over its base form: a new move (a field the base lacks, or a tier-gated one played earlier) or a bigger pattern. */

@@ -9,10 +9,10 @@ import { composeHeraldIntro, heraldIntroMode } from '../ui/herald-intro';
 import { drawHeraldScene } from '../adapters/herald-scenes';
 import type { HeraldDef } from '../data/herald';
 import { readBestiary, recordHerald } from '../town/bestiary';
-import { beatenBosses, gauntletReward, readShrine, saveTrial, trialBest, type TrialBest } from '../town/shrine-records';
+import { beatenBosses, gauntletReward, nightmareWon, readShrine, saveTrial, trialBest, type TrialBest } from '../town/shrine-records';
 import type { GauntletId } from '../data/shrine';
 import { requestName, shrineResultScreen, shrineWindow, type ShrineView, type TrialRequest } from './shrine';
-import { loadoutBack, loadoutSpecies, loadoutStart, roomTrialOf, shrineFight, trialRequestOf, viewOf, type ShrineStep } from './shrine-route';
+import { loadoutBack, loadoutSpecies, loadoutStart, oathRoster, roomTrialOf, shrineFight, trialRequestOf, viewOf, type ShrineStep } from './shrine-route';
 import { heldBoons } from './altar-model';
 import { simaEventLines } from './sima-summary';
 import type { ItemId } from '../data/items';
@@ -74,7 +74,7 @@ import { defaultSettings, loadSettings, saveSettings, touchPrefsOf, withReturnin
 import { type SettingsAccess } from './settings-panel';
 import { settingsView } from './settings-view';
 import { openTown, type TownHandle, type TownOptions } from '../town/scene';
-import { clearResume, createResumeWriter, newRunId, readResume, storedOwner, townRecord, writeResume, type ResumeRecord, type RunLaunch } from './run-resume';
+import { clearResume, createResumeWriter, newRunId, readResume, storedOwner, townRecord, writeResume, type ResumeRecord, type RunLaunch, type TrialFrom } from './run-resume';
 import { pleaReady } from '../town/plea';
 import { hasSeenTour, markTourSeen } from '../town/tour';
 import { globalRankingLines, globalRankingSource } from '../town/global-ranking';
@@ -148,7 +148,7 @@ import { endActions, endHeading, hostGoneRoute, materialsEarned, returnPlace, ro
 import { clockText, ENDLESS_MODES, endlessSeed, modeOfSeed, utcDateKey, type EndlessMode } from '../core/endless';
 import { readBoard as readScores, saveScore, scoreLine, tierBoard, type ScoreEntry } from '../town/leaderboard';
 import { endlessEntryScreen } from './endless-entry';
-import { DEFAULT_DIFFICULTY, type Difficulty } from '../data/difficulty';
+import { DEFAULT_DIFFICULTY, isRunTier, type Difficulty } from '../data/difficulty';
 import { itemStallWindow } from './item-stall';
 import type { ConsumableId } from '../data/consumables';
 import { bagAllowed, packBag } from '../core/consumable-stock';
@@ -1515,7 +1515,7 @@ function townScreen(root: HTMLElement, at?: TownPlace): void {
   const { tour: forceTour, ...place } = at ?? {};
   // The welcome tour after the Sunken Way (town/tour.ts): alone, once per device, only for a player new to the town.
   const townTour = { due: () => townTourDue({ inRoom: false, startWindow: place.startWindow !== undefined, seen: hasSeenTour(store), cleared: cleared(), traces: loadSave(store), forced: forceTour === true }), seen: () => markTourSeen(store) };
-  void openTown({ sheets: sheetsReady(), hints: playHints, species: settings.species, shiny: skinOn(), female: femaleOn(), dungeons, show: showTown, onDepart: (id) => newAdventure(root, dungeonById(id).id), openPokemon: () => pokemonScreen(root, () => townScreen(root)), onQuit: () => titleScreen(root, 0), openShop: townShop, openTutor: townTutor, openGacha: townGacha, openGachaPage: () => openGachaPage(root, 'town'), openItems: townItems, openEvolve: townEvolve, openBoard: townBoard, openChallenges: townChallenges, openShrine: () => shrineScreen(root, 'town'), openOnline: () => onlineScreen(root, 'town'), openAchievements: townAchievements, openSettings: townSettings, openControls: townControls, openAccount: townAccount, openFriends: townFriends(root), openGallery: townGallery(root), difficulty: () => settings.difficulty, simaPlea: { dungeon: ECLIPSE.id, due: () => simaPleaDue(store), ready: () => pleaReady(cleared()), seen: () => markSimaSceneSeen(store, 'plea') }, reunion: { isSeen: () => hasSeenSimaScene(store, 'reunion'), seen: () => markSimaSceneSeen(store, 'reunion') }, townTour, story: loadSave(store).story, globalBoard, ...place }).then(keepTownSpot);
+  void openTown({ sheets: sheetsReady(), hints: playHints, species: settings.species, shiny: skinOn(), female: femaleOn(), dungeons, show: showTown, onDepart: (id) => newAdventure(root, dungeonById(id).id), openPokemon: () => pokemonScreen(root, () => townScreen(root)), onQuit: () => titleScreen(root, 0), openShop: townShop, openTutor: townTutor, openGacha: townGacha, openGachaPage: () => openGachaPage(root, 'town'), openItems: townItems, openEvolve: townEvolve, openBoard: townBoard, openChallenges: townChallenges, openShrine: (lunatic) => (lunatic ? shrineScreen(root, 'moon', 'gauntlets', undefined, 'lunatic') : shrineScreen(root, 'town')), openOnline: () => onlineScreen(root, 'town'), openAchievements: townAchievements, openSettings: townSettings, openControls: townControls, openAccount: townAccount, openFriends: townFriends(root), openGallery: townGallery(root), difficulty: () => settings.difficulty, simaPlea: { dungeon: ECLIPSE.id, due: () => simaPleaDue(store), ready: () => pleaReady(cleared()), seen: () => markSimaSceneSeen(store, 'plea') }, reunion: { isSeen: () => hasSeenSimaScene(store, 'reunion'), seen: () => markSimaSceneSeen(store, 'reunion') }, townTour, story: loadSave(store).story, globalBoard, ...place }).then(keepTownSpot);
 }
 
 /** What the loadout needs from the move tutor (app/tutor.ts): the known moves, their Mejoras and the recommended build. */
@@ -1741,11 +1741,14 @@ function townShop(parent: HTMLElement, onClose: () => void): () => void {
   };
 }
 
-/** Where the shrine sends the player back: the title menu (its entry), the Refugio beside the altar, or an online room's town. */
-type ShrineFrom = 'title' | 'town' | 'room';
+/** Where the shrine sends the player back: the title menu (its entry), the Refugio beside the altar, Lunatone's side (Aldea del Último Invierno), or an online room's town. */
+type ShrineFrom = TrialFrom;
 
 /** The Refugio tile in front of the altar (data/world.ts `REFUGIO.shrine`). */
 const SHRINE_TILE = { at: 'refugio', tile: { x: 22, y: 15 } } as const;
+
+/** The tile in front of Lunatone, who opens the shrine on Lunatic (data/world.ts `INVIERNO`). */
+const MOON_TILE = { at: 'invierno', tile: { x: 27, y: 14 } } as const;
 
 /** The online room, when this screen belongs to it (the session is still the current one). */
 const liveRoom = (from: ShrineFrom) => (from === 'room' && room && current === room.session ? room : null);
@@ -1755,21 +1758,24 @@ const liveRoom = (from: ShrineFrom) => (from === 'room' && room && current === r
  * then a trial. Alone, or the host of an online room for the whole room
  * (guests get `roomShrineGuest`).
  */
-function shrineScreen(root: HTMLElement, from: ShrineFrom = 'title', view?: ShrineView, focus?: string): void {
+function shrineScreen(root: HTMLElement, from: ShrineFrom = 'title', view?: ShrineView, focus?: string, tier?: Difficulty): void {
   const r = liveRoom(from);
   if (from === 'room' && !r) return titleScreen(root);
   if (r && !r.asHost) return roomShrineGuest(root);
   if (!r) leaveNet();
   applyLanguage(settings.language);
-  const back = () => (r ? townLobby(root) : from === 'town' ? townScreen(root, SHRINE_TILE) : titleScreen(root));
+  const back = () => (r ? townLobby(root) : from === 'town' ? townScreen(root, SHRINE_TILE) : from === 'moon' ? townScreen(root, MOON_TILE) : titleScreen(root));
   const shrine = shrineWindow({
     shrine: readShrine(store),
     beaten: beatenBosses(readRecords(store)),
+    nightmare: nightmareWon(readRecords(store), readShrine(store)),
     heralds: readBestiary(store),
     // A room's tier is the host's for the room (the town's tier row too).
-    difficulty: r ? r.session.difficulty() : settings.difficulty,
+    difficulty: tier ?? (r ? r.session.difficulty() : settings.difficulty),
     sheets: sheetsReady(),
     onTier: (difficulty) => {
+      // Lunatic belongs to the shrine: a run never takes it.
+      if (!isRunTier(difficulty)) return;
       r?.session.setDifficulty(difficulty);
       update({ difficulty });
     },
@@ -1804,8 +1810,8 @@ function shrineStep(root: HTMLElement, from: ShrineFrom, step: ShrineStep): void
   const r = liveRoom(from);
   if (step.screen === 'shrine') {
     // The tier picked is already the remembered one (`onTier`); kept explicit.
-    if (step.difficulty !== settings.difficulty) update({ difficulty: step.difficulty });
-    return shrineScreen(root, from, step.view, step.focus);
+    if (isRunTier(step.difficulty) && step.difficulty !== settings.difficulty) update({ difficulty: step.difficulty });
+    return shrineScreen(root, from, step.view, step.focus, step.difficulty);
   }
   if (step.screen === 'trial') return r ? startRoomTrial(root, step.request, step) : void playTrial(root, step.request, from, step);
   const { request, stage } = step;
@@ -1814,7 +1820,7 @@ function shrineStep(root: HTMLElement, from: ShrineFrom, step: ShrineStep): void
       stage,
       species: settings.species,
       loadout: settings.loadout,
-      roster: selectableOf(loadSave(store)),
+      roster: r ? selectableOf(loadSave(store)) : oathRoster(request, selectableOf(loadSave(store))),
       sheets: sheetsReady(),
       ...tutorView(settings.species),
       ...skins(() => r?.session.repick(settings.species, settings.loadout, skinOn(), femaleOn())),
@@ -1941,7 +1947,8 @@ function startRoomTrial(root: HTMLElement, request: TrialRequest, pick: TrialPic
   if (!r) return titleScreen(root);
   const dungeon = request.stops[0]!.dungeon;
   r.session.repick(pick.species, pick.loadout, skinOn(pick.species), femaleOn(pick.species));
-  r.session.setDifficulty(request.difficulty);
+  // Lunatic travels in the trial alone: the room's tier stays a run's.
+  if (isRunTier(request.difficulty)) r.session.setDifficulty(request.difficulty);
   r.session.begin(dungeon, r.seed, roomTrialOf(request));
   const group = r.session.roster().length > 1;
   void play(root, { session: r.session, role: 'host', localId: 'p1', seed: r.seed, floor: 1, dungeon, difficulty: request.difficulty, online: true }, dungeon, undefined, { request, from: 'room', pick, group });
@@ -1963,7 +1970,7 @@ function trialEnd(root: HTMLElement, run: TrialRun, result: GameResult, summary:
   const view = viewOf(request);
   const herald = heraldName(request);
   // An online room goes back to its town (the host reopens it, the guests follow); no retry from here.
-  const actions = from === 'room' ? { onBack: () => backToRoom(root) } : { onRetry: () => void playTrial(root, request, from, pick), onBack: () => shrineScreen(root, from, view, request.id) };
+  const actions = from === 'room' ? { onBack: () => backToRoom(root) } : { onRetry: () => void playTrial(root, request, from, pick), onBack: () => shrineScreen(root, from, view, request.id, request.difficulty) };
   show(root, [shrineResultScreen({ request, victory, trial, before, coins, balance, sheets: sheetsReady(), ...actions }, herald)], false, victory ? 'victory' : 'defeat', true);
 }
 
@@ -2066,7 +2073,7 @@ async function openLobby(root: HTMLElement, code: string, asHost: boolean, trans
     // The host began a shrine trial for the room: its arenas, with this player's own Pokémon and moves.
     const request = trialRequestOf(start.trial);
     if (!request) return messageScreen(root, t('shrine.unknown'));
-    void play(root, join, request.stops[0]!.dungeon, undefined, { request, from: 'room', pick: { species: settings.species, loadout: [...settings.loadout] }, group: session.roster().length > 1 });
+    void play(root, { ...join, difficulty: request.difficulty }, request.stops[0]!.dungeon, undefined, { request, from: 'room', pick: { species: settings.species, loadout: [...settings.loadout] }, group: session.roster().length > 1 });
   });
   // The host brought the room back to the town after a run: a run still going here ends first (its end runs once, paid);
   // its end screen then leads back to the town. Anywhere else, follow it there (unless already walking it).
@@ -2151,7 +2158,7 @@ function townLobby(root: HTMLElement): void {
       .replace('{names}', misfits.map((i) => nameOf(roster[i]!)).join(', '));
   };
   const dungeons = townDungeons();
-  void openTown({ sheets: sheetsReady(), species: settings.species, shiny: skinOn(), female: femaleOn(), dungeons, show: showTown, onDepart: depart, departBlock, openPokemon: () => pokemonScreen(root, () => townLobby(root), () => session.repick(settings.species, settings.loadout, skinOn(), femaleOn())), onQuit: leave, openShop: townShop, openTutor: townTutor, openGacha: townGacha, openItems: townItems, openEvolve: townEvolve, openBoard: townBoard, openChallenges: townChallenges, openShrine: () => shrineScreen(root, 'room'), openAchievements: townAchievements, openSettings: townSettings, openControls: townControls, openAccount: townAccount, openFriends: townFriends(root), openGallery: townGallery(root), story: loadSave(store).story, globalBoard, lobby });
+  void openTown({ sheets: sheetsReady(), species: settings.species, shiny: skinOn(), female: femaleOn(), dungeons, show: showTown, onDepart: depart, departBlock, openPokemon: () => pokemonScreen(root, () => townLobby(root), () => session.repick(settings.species, settings.loadout, skinOn(), femaleOn())), onQuit: leave, openShop: townShop, openTutor: townTutor, openGacha: townGacha, openItems: townItems, openEvolve: townEvolve, openBoard: townBoard, openChallenges: townChallenges, openShrine: (lunatic) => (lunatic ? shrineScreen(root, 'room', 'gauntlets', undefined, 'lunatic') : shrineScreen(root, 'room')), openAchievements: townAchievements, openSettings: townSettings, openControls: townControls, openAccount: townAccount, openFriends: townFriends(root), openGallery: townGallery(root), story: loadSave(store).story, globalBoard, lobby });
 }
 
 /** After a shared run: the host reopens the room's lobby with a new seed (guests follow), a guest goes ahead to wait in the town. */
@@ -2279,7 +2286,7 @@ async function play(root: HTMLElement, join?: NetJoin, dungeon: DungeonId = devD
       trial?.from === 'room' || townOf({ inRoom: online && room !== null && current === room.session }) === 'room'
         ? backToRoom(root)
         : trial
-          ? shrineScreen(root, trial.from, viewOf(trial.request), trial.request.id)
+          ? shrineScreen(root, trial.from, viewOf(trial.request), trial.request.id, trial.request.difficulty)
           : hub(root),
     playCinematic: (request, onDone) => guardianCinematic(root, request, onDone),
     ...(story ? { story } : {}),

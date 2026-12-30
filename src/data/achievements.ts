@@ -1,4 +1,4 @@
-import { DIFFICULTIES, type Difficulty } from './difficulty';
+import { DIFFICULTIES, type RunTier } from './difficulty';
 import { CHALLENGES, DUNGEONS, guardianOf, type DungeonDef, type DungeonId } from './dungeons';
 import { lineRoot, PLAYER_AWAKENINGS, PLAYER_EVOLUTIONS } from './player-evolutions';
 import { SIMA_BANDS } from './sima';
@@ -15,7 +15,7 @@ import { PLAYABLE_SPECIES, type SpeciesId } from './species';
  */
 export type AchievementRule =
   /** Win `dungeon` on `tier` or above. */
-  | { kind: 'clear'; dungeon: DungeonId; tier: Difficulty }
+  | { kind: 'clear'; dungeon: DungeonId; tier: RunTier }
   /** Win `dungeon` taking no hit on its guardian's floor. */
   | { kind: 'flawless'; dungeon: DungeonId }
   /** Reach `floor` of the endless `dungeon`, any outcome. */
@@ -55,7 +55,7 @@ export interface AchievementDef {
 }
 
 export const ACHIEVEMENT_REWARDS = {
-  clear: { easy: 0, normal: 20, hard: 40, nightmare: 80 } as Readonly<Record<Difficulty, number>>,
+  clear: { easy: 0, normal: 20, hard: 40, nightmare: 80 } as Readonly<Record<RunTier, number>>,
   flawless: 50,
   depth: 30,
   species: 0,

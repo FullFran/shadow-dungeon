@@ -9,7 +9,7 @@ import { PIXEL_ICONS } from '../../src/ui/pixel-icons';
 
 /** The hall of oaths (owner, 2026-11-04: "rediseña el santuario"): every guardian and gauntlet gets a card. */
 const allBeaten = new Set<string>(SHRINE_BOSSES.map((b) => b.boss));
-const input = (over: Partial<HallInput> = {}): HallInput => ({ shrine: EMPTY_SHRINE, beaten: allBeaten, heralds: [], tier: 'normal', ...over });
+const input = (over: Partial<HallInput> = {}): HallInput => ({ shrine: EMPTY_SHRINE, beaten: allBeaten, nightmare: new Set(), heralds: [], tier: 'normal', ...over });
 
 describe('hall of oaths cards', () => {
   // Owner 2026-11-08: "los jefes que salga la silueta en negro": a sealed boss keeps its species so the view can draw its black silhouette.

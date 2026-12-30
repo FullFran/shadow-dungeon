@@ -7,7 +7,7 @@ import { cardWorld, CARD_BOSSES, fightIn, judgeCard, proofFailures, REUSED_BOSSE
  * An older boss met again as a gacha Senda's mid-boss (Nihilego in Abra's and
  * Shinx's third road, Trevenant in Axew's second) is proven at that road's
  * own reference level, on the tiers that road is played (I Easy and Normal,
- * II Hard, III Nightmare). Its arena is its home arena's geometry (the rift
+ * II Hard, III Nightmare) and in the line's Lunatic oath. Its arena is its home arena's geometry (the rift
  * with a way on, the hollow itself), so the witnesses `npm run prove` stored
  * for it there (reports/proof/witnesses.json) are replayed on the engine
  * here: survivability is the arena's, the kill margin is the road's level.

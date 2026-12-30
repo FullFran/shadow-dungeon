@@ -37,7 +37,7 @@ export function challengeMisfits(dungeon: DungeonDef, party: readonly SpeciesId[
 /** The collection after a run in `dungeon` on `difficulty`: unchanged unless it is an owned line's challenge, won above Easy. */
 export function challengeReward<C extends Collection>(collection: C, dungeon: DungeonDef, victory: boolean, difficulty: Difficulty): C {
   const reward = dungeon.challenge;
-  if (!victory || !reward || difficulty === 'easy' || !challengeOpen(dungeon, collection.owned ?? [])) return collection;
+  if (!victory || !reward || difficulty === 'easy' || difficulty === 'lunatic' || !challengeOpen(dungeon, collection.owned ?? [])) return collection;
   const have = collection.materials?.[reward.line] ?? {};
   return { ...collection, materials: { ...collection.materials, [reward.line]: { ...have, [difficulty]: (have[difficulty] ?? 0) + reward.materials } } };
 }

@@ -220,6 +220,19 @@ describe('a run survives a reload', () => {
     });
   }
 
+  it('restores a Lunatic oath, and refuses a Lunatic run without one', () => {
+    const stops = gauntletStops('guardians');
+    const t = startTrial(9, { difficulty: 'lunatic' }, stops);
+    const base = recordOf({ run: t.run, world: t.world, trial: t.trial }, stops[0]!.dungeon) as Extract<ResumeRecord, { kind: 'run' }>;
+    const launch = { dungeon: stops[0]!.dungeon, seed: 9, difficulty: 'lunatic' as const };
+    const oath = { request: { kind: 'gauntlet' as const, id: 'guardians', stops, difficulty: 'lunatic' as const }, from: 'moon' as const, pick: { species: 'mimikyu' as const, loadout: t.world.player.loadout } };
+    const restored = roundTrip({ ...base, launch: { ...launch, trial: oath } });
+    if (restored?.kind !== 'run') throw new Error('not restored');
+    expect(restored.launch).toMatchObject({ difficulty: 'lunatic', trial: { from: 'moon' } });
+    expect(restored.part.world.difficulty).toBe('lunatic');
+    expect(roundTrip({ ...base, launch })).toBeNull();
+  });
+
   it('keeps the run meta the end screen and "Reiniciar planta" read', () => {
     const started = startRun(3, {}, 1, 'crypt-of-the-sword-king');
     const play = advance({ run: started.run, world: started.world, trial: null }, 30);

@@ -5,7 +5,7 @@ import { PLAYER_SLOT_LAYOUT, type SlotKind } from '../data/slots';
 import { isPlayable, SPECIES, STARTER_SPECIES, type SpeciesId } from '../data/species';
 import { lineRoot, PLAYER_EVOLUTIONS } from '../data/player-evolutions';
 import { padLoadout, validateLoadout } from '../core/loadout';
-import { NEW_PLAYER_DIFFICULTY, isDifficulty, type Difficulty } from '../data/difficulty';
+import { NEW_PLAYER_DIFFICULTY, isRunTier, type Difficulty } from '../data/difficulty';
 import { LOCK_TYPES, type LockType } from '../core/state';
 import { LANGUAGES, type Language } from '../i18n';
 import type { KeyValueStore } from '../adapters/storage';
@@ -212,7 +212,7 @@ export function loadSettings(store: KeyValueStore, fallback: Settings, roster: r
     touchOpacity: offered(stored.touchOpacity, TOUCH_OPACITIES, fallback.touchOpacity),
     touchLeftHanded: typeof stored.touchLeftHanded === 'boolean' ? stored.touchLeftHanded : fallback.touchLeftHanded,
     nickname: typeof stored.nickname === 'string' ? sanitizeNickname(stored.nickname) : fallback.nickname,
-    difficulty: isDifficulty(stored.difficulty) ? stored.difficulty : fallback.difficulty,
+    difficulty: isRunTier(stored.difficulty) ? stored.difficulty : fallback.difficulty,
     figurations: FIGURATION_MODES.find((m) => m === stored.figurations) ?? fallback.figurations,
     showHints: typeof stored.showHints === 'boolean' ? stored.showHints : fallback.showHints,
     bossPhaseTipSeen: typeof stored.bossPhaseTipSeen === 'boolean' ? stored.bossPhaseTipSeen : fallback.bossPhaseTipSeen,

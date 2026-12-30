@@ -3,7 +3,7 @@ import { familyProgress } from '../core/achievements';
 import { ACHIEVEMENT_FAMILIES, ACHIEVEMENTS, type AchievementDef, type AchievementFamily } from '../data/achievements';
 import { dungeonById, guardianOf } from '../data/dungeons';
 import { awakeningsOf } from '../data/player-evolutions';
-import type { Difficulty } from '../data/difficulty';
+import type { RunTier } from '../data/difficulty';
 import { getLanguage, t } from '../i18n';
 import '../styles/achievements-news.css';
 import { cursorList } from '../ui/cursor-list';
@@ -180,7 +180,7 @@ export const FAMILY_COLORS: Record<AchievementFamily, string> = {
 };
 
 /** The accent of a clear's difficulty chip and the stripe of its tile (the CSS chips use the same hues). */
-const TIER_COLORS: Record<Difficulty, string> = { easy: '#7fe08a', normal: '#8fd3ff', hard: '#ffbf5e', nightmare: '#ff8a7a' };
+const TIER_COLORS: Record<RunTier, string> = { easy: '#7fe08a', normal: '#8fd3ff', hard: '#ffbf5e', nightmare: '#ff8a7a' };
 
 /** One achievement as its tile shows it. */
 export interface AchievementTile {
@@ -196,7 +196,7 @@ export interface AchievementTile {
   /** "20 P", null when it pays nothing. */
   reward: string | null;
   /** Difficulty (a clear) or depth (the Sima) chip; `tier` colours the difficulty ones. */
-  chip: { label: string; tier?: Difficulty } | null;
+  chip: { label: string; tier?: RunTier } | null;
 }
 
 /** A tile's name: a clear names its dungeon and a flawless its guardian (the chip and the icon carry the rest), the rest their title. */

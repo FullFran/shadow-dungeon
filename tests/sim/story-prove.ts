@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ChallengeLine } from '../../src/data/dungeons';
-import type { Difficulty } from '../../src/data/difficulty';
+import { OATH_TIERS, type Difficulty } from '../../src/data/difficulty';
 import { cardWorld, FIGHT_SEEDS, fightIn, proofFailures, proveCard, SHADOW_BOSSES, solveFight, startsOf, type BossCase } from '../../src/sim/prove';
 
 /**
@@ -10,13 +10,13 @@ import { cardWorld, FIGHT_SEEDS, fightIn, proofFailures, proveCard, SHADOW_BOSSE
  * Every card of every new mid-boss of every chapter road, on every tier (a
  * shadow fights with cards on every tier), from every start: got through
  * without a hit, with punish windows and the tier's kill margin; the solver
- * bot clears the whole Nightmare fight. A new shadow is covered by being on
+ * bot clears the whole Nightmare and Lunatic fights. A new shadow is covered by being on
  * a road (src/sim/prove.ts `SHADOW_BOSSES`); the shards
  * (story-prove-<line>.test.ts) split the work per line.
  */
 export const SHADOWS: readonly BossCase[] = SHADOW_BOSSES;
 
-const TIERS: readonly Difficulty[] = ['easy', 'normal', 'hard', 'nightmare'];
+const TIERS: readonly Difficulty[] = OATH_TIERS;
 
 /** Proves every shadow of `line`'s Senda. */
 export function proveShadows(line: ChallengeLine): void {
@@ -37,9 +37,9 @@ export function proveShadows(line: ChallengeLine): void {
         });
       }
       // One test per seed: a single long synchronous test starves the worker's RPC ("Timeout calling onTaskUpdate").
-      for (const seed of FIGHT_SEEDS) {
-        it(`${s.species} nightmare: the solver bot clears the whole fight without a hit (seed ${seed})`, () => {
-          expect(solveFight(s, 'nightmare', seed).cleared).toBe(true);
+      for (const tier of ['nightmare', 'lunatic'] as const) for (const seed of FIGHT_SEEDS) {
+        it(`${s.species} ${tier}: the solver bot clears the whole fight without a hit (seed ${seed})`, () => {
+          expect(solveFight(s, tier, seed).cleared).toBe(true);
         }, 600_000);
       }
     }

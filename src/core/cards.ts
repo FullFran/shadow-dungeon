@@ -544,7 +544,7 @@ export function updateCapture(state: WorldState, events: GameEvent[]): WorldStat
       const outcome = !boss ? null : !boss.alive ? (fadedOut ? 'timeout' : 'broken') : declaring ? boss.ai.attack : null;
       const won = !watched.hit && !hurt && player.hp > 0 && (outcome === 'broken' || outcome === 'survived');
       if (won) {
-        const heal = Math.min(player.maxHp - player.hp, Math.round(player.maxHp * CAPTURE.healShare));
+        const heal = Math.min(player.maxHp - player.hp, Math.round(player.maxHp * (TIERS[worldDifficulty(state)].captureHeal ?? CAPTURE.healShare)));
         player = { ...player, hp: player.hp + heal };
         events.push({ type: 'cardCaptured', enemyId: watched.enemyId, card: watched.card, heal });
       }

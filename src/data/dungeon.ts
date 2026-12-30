@@ -45,6 +45,8 @@ export const FLOOR_SHAPES: Readonly<Record<Difficulty, FloorShape>> = {
   normal: { cols: 44, rows: 30, cellCols: 3, cellRows: 2, rooms: { min: 4, max: 6 }, roomWidth: { min: 5, max: 10 }, roomHeight: { min: 4, max: 9 }, extraLoops: { min: 1, max: 2 }, walkScale: 1.15 },
   hard: { cols: 52, rows: 38, cellCols: 4, cellRows: 3, rooms: { min: 4, max: 6 }, roomWidth: { min: 5, max: 10 }, roomHeight: { min: 4, max: 9 }, extraLoops: { min: 2, max: 3 }, walkScale: 1.4 },
   nightmare: { cols: 58, rows: 40, cellCols: 4, cellRows: 3, rooms: { min: 4, max: 6 }, roomWidth: { min: 5, max: 11 }, roomHeight: { min: 4, max: 9 }, extraLoops: { min: 2, max: 3 }, walkScale: 1.55 },
+  // Oaths load fixed arenas; the generator's floor is Nightmare's.
+  lunatic: { cols: 58, rows: 40, cellCols: 4, cellRows: 3, rooms: { min: 4, max: 6 }, roomWidth: { min: 5, max: 11 }, roomHeight: { min: 4, max: 9 }, extraLoops: { min: 2, max: 3 }, walkScale: 1.55 },
 };
 
 /**

@@ -3,7 +3,7 @@ import { BESTIARY_SIZE } from '../town/bestiary';
 import { parseBoard, type ScoreEntry } from '../town/leaderboard';
 import { tierRecord, type DungeonRecord, type Records, type TierRecord } from '../town/records';
 import type { ShrineRecords, TrialBest } from '../town/shrine-records';
-import { DIFFICULTIES, type Difficulty } from '../data/difficulty';
+import { DIFFICULTIES, OATH_TIERS, type Difficulty } from '../data/difficulty';
 import { cleanProfile, hashText, type Profile } from './profile';
 import { sanitize } from './save';
 import type { SaveData } from './save';
@@ -115,7 +115,7 @@ function mergeTable(a: Table, b: Table): Record<string, Partial<Record<Difficult
   const out: Record<string, Partial<Record<Difficulty, TrialBest>>> = {};
   for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const tiers: Partial<Record<Difficulty, TrialBest>> = {};
-    for (const d of DIFFICULTIES) {
+    for (const d of OATH_TIERS) {
       const merged = mergeTrial(a[id]?.[d], b[id]?.[d]);
       if (merged) tiers[d] = merged;
     }

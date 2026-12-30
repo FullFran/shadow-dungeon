@@ -98,6 +98,9 @@ describe('settings', () => {
     const store = memoryStore();
     store.set('mazmorra-sombria.settings', JSON.stringify({ difficulty: 'nightmare' }));
     expect(loadSettings(store, defaultSettings('es')).difficulty).toBe('nightmare');
+    // Lunatic is an oath's tier, never the run's.
+    store.set('mazmorra-sombria.settings', JSON.stringify({ difficulty: 'lunatic' }));
+    expect(loadSettings(store, defaultSettings('es')).difficulty).toBe('normal');
     store.set('mazmorra-sombria.settings', JSON.stringify({ difficulty: 'legendary' }));
     expect(loadSettings(store, defaultSettings('es')).difficulty).toBe('normal');
   });

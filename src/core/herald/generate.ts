@@ -54,6 +54,7 @@ const TIER_KNOBS: Readonly<Record<Difficulty, { density: number; speed: number; 
   normal: { density: 1, speed: 1, extraCards: 0 },
   hard: { density: 1.15, speed: 1.08, extraCards: 0 },
   nightmare: { density: 1.3, speed: 1.12, extraCards: 1 },
+  lunatic: { density: 1.5, speed: 1.25, extraCards: 1 },
 };
 
 /** HP multiplier of a herald with `count` cards (each card is a segment of the bar). */

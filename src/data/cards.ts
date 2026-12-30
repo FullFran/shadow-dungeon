@@ -142,7 +142,7 @@ export const ECHO_CARDS = { phase2FromFloor: 25, fullFromFloor: 35, timerScale: 
  * keep their rule, and the last card has no hold (core/cards.ts `isLastSegment`: the hit that takes the boss's last HP
  * kills it). Easy keeps its classic balance.
  */
-export const CARD_FLOOR: Readonly<Record<Difficulty, number>> = { easy: 0, normal: 0.35, hard: 0.35, nightmare: 0.35 };
+export const CARD_FLOOR: Readonly<Record<Difficulty, number>> = { easy: 0, normal: 0.35, hard: 0.35, nightmare: 0.35, lunatic: 0.35 };
 
 /** Where card `index` of a fight with these HP shares ends, as a share of max HP (shares are normalised; the last ends at 0). */
 export function segmentFloorShare(shares: readonly number[], index: number): number {

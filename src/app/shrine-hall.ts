@@ -1,6 +1,6 @@
 import { gauntletStops, heraldStop, SHRINE_BOSSES, type BossStop } from '../core/shrine';
 import type { Difficulty } from '../data/difficulty';
-import { GAUNTLETS, type GauntletId } from '../data/shrine';
+import { gauntletsOn } from '../data/shrine';
 import type { SpeciesId } from '../data/species';
 import type { BestiaryEntry } from '../town/bestiary';
 import { gauntletReward, gauntletUnlocked, trialBest, type ShrineRecords, type TrialBest } from '../town/shrine-records';
@@ -17,6 +17,8 @@ export type OathState = 'sworn' | 'beaten' | 'open' | 'locked';
 export interface HallInput {
   shrine: ShrineRecords;
   beaten: ReadonlySet<string>;
+  /** Bosses and gauntlets won on Nightmare: what Lunatic opens for. */
+  nightmare: ReadonlySet<string>;
   heralds: readonly BestiaryEntry[];
   tier: Difficulty;
 }
@@ -28,7 +30,7 @@ export interface OathCard {
   state: OathState;
   /** Sworn: a record on this tier. Beaten: a boss that fell, no record on the tier. Open: a gauntlet or herald you may fight, never won on the tier. Locked: sealed. */
   icon: PixelIconId;
-  /** The boss shown (null for a gauntlet or a herald); a sealed boss keeps it for its silhouette. */
+  /** The boss shown, or the Pokémon of a Senda's last oath (null for the other gauntlets and a herald); a sealed boss keeps it for its silhouette. */
   species: SpeciesId | null;
   /** Draw `species` as a black silhouette, unnamed (a boss not beaten yet; owner 2026-11-08). */
   silhouette: boolean;
@@ -40,6 +42,8 @@ export interface OathCard {
   rewardTaken: boolean;
   /** Bosses still to beat (gauntlets), else 0. */
   missing: number;
+  /** Locked only because it was never won on Nightmare (a Lunatic oath). */
+  needsNightmare: boolean;
 }
 
 const MAX_HERALDS = 8;
@@ -51,49 +55,55 @@ export const metHeralds = (heralds: readonly BestiaryEntry[], max = MAX_HERALDS)
 const stateOf = (unlocked: boolean, best: TrialBest | null, kind: 'boss' | 'gauntlet'): OathState => (!unlocked ? 'locked' : best ? 'sworn' : kind === 'boss' ? 'beaten' : 'open');
 
 export function hallCards(tab: HallTab, input: HallInput): OathCard[] {
-  const { shrine, beaten, tier } = input;
+  const { shrine, beaten, nightmare, tier } = input;
+  const ready = (id: string): boolean => tier !== 'lunatic' || nightmare.has(id);
   if (tab === 'reflections') {
     return SHRINE_BOSSES.map((stop): OathCard => {
       const best = trialBest(shrine, 'boss', stop.boss, tier);
-      const state = stateOf(beaten.has(stop.boss), best, 'boss');
+      const known = beaten.has(stop.boss);
+      const state = stateOf(known && ready(stop.boss), best, 'boss');
       return {
         id: stop.boss,
         kind: 'boss',
         state,
         icon: state === 'locked' ? 'seal' : 'reflexes',
         species: stop.boss,
-        silhouette: state === 'locked',
+        silhouette: !known,
         stops: [stop],
         best,
         group: trialBest(shrine, 'boss', stop.boss, tier, true),
         reward: null,
         rewardTaken: false,
         missing: 0,
+        needsNightmare: known && state === 'locked',
       };
     });
   }
   if (tab === 'gauntlets') {
-    return GAUNTLETS.map((g): OathCard => {
+    return gauntletsOn(tier).map((g): OathCard => {
       const best = trialBest(shrine, 'gauntlet', g.id, tier);
-      const state = stateOf(gauntletUnlocked(g.id, beaten), best, 'gauntlet');
+      // A Senda's bosses are not the shrine's: its Nightmare chapter alone opens its oath.
+      const unlocked = g.line !== undefined || gauntletUnlocked(g.id, beaten);
+      const state = stateOf(unlocked && ready(g.id), best, 'gauntlet');
       return {
         id: g.id,
         kind: 'gauntlet',
         state,
         icon: state === 'locked' ? 'seal' : 'challenges',
-        species: null,
+        species: g.line ?? null,
         silhouette: false,
         stops: gauntletStops(g.id),
         best,
         group: trialBest(shrine, 'gauntlet', g.id, tier, true),
-        reward: gauntletReward(g.id as GauntletId, tier),
+        reward: gauntletReward(g.id, tier),
         rewardTaken: best !== null,
-        missing: g.bosses.filter((b) => !beaten.has(b)).length,
+        missing: unlocked ? 0 : g.bosses.filter((b) => !beaten.has(b)).length,
+        needsNightmare: unlocked && state === 'locked',
       };
     });
   }
   return metHeralds(input.heralds).map(
-    (e): OathCard => ({ id: String(e.seed), kind: 'herald', state: 'open', icon: 'mirror', species: null, silhouette: false, stops: [heraldStop(e.seed)], best: null, group: null, reward: null, rewardTaken: false, missing: 0 }),
+    (e): OathCard => ({ id: String(e.seed), kind: 'herald', state: 'open', icon: 'mirror', species: null, silhouette: false, stops: [heraldStop(e.seed)], best: null, group: null, reward: null, rewardTaken: false, needsNightmare: false, missing: 0 }),
   );
 }
 
@@ -150,6 +160,11 @@ export const SHRINE_HALL_KEYS = [
   'shrine.gauntlets.text',
   'shrine.heralds.text',
   'shrine.locked',
+  'shrine.locked.nightmare',
+  'shrine.gauntlet.senda',
+  'shrine.gauntlet.line',
+  'shrine.carry.none',
+  'shrine.lunatic.text',
   'shrine.carry',
   'shrine.best',
   'shrine.clears',

@@ -191,4 +191,4 @@ export function storyKeyList(quest: StoryQuest): string[] {
 /** A Senda's last boss: the line's own Pokémon as its wound (data/story/<line>.ts), drawn huge and corrupted. */
 export const isWound = (species: string): boolean => species.endsWith('-wound');
 /** How much bigger a wound is drawn than its sheet: it grows chapter by chapter (owner 2026-10-26), a lesser form on chapter I's tier, the whole of it on chapter III's. */
-export const woundScale = (difficulty: Difficulty): number => ({ easy: 1.7, normal: 1.7, hard: 1.95, nightmare: 2.2 })[difficulty];
+export const woundScale = (difficulty: Difficulty): number => ({ easy: 1.7, normal: 1.7, hard: 1.95, nightmare: 2.2, lunatic: 2.2 })[difficulty];

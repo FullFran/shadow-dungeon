@@ -1,8 +1,9 @@
 import type { KeyValueStore } from '../adapters/storage';
 import { SHRINE_BOSSES } from '../core/shrine';
 import { COINS } from '../data/coins';
-import { DIFFICULTIES, type Difficulty } from '../data/difficulty';
-import { gauntletById, GAUNTLETS, type GauntletId } from '../data/shrine';
+import { DIFFICULTIES, OATH_TIERS, type Difficulty } from '../data/difficulty';
+import { CHALLENGES } from '../data/dungeons';
+import { ALL_GAUNTLETS, gauntletById, GAUNTLETS, type GauntletId } from '../data/shrine';
 import { isPlayable, type SpeciesId } from '../data/species';
 import { clearedDungeons, tierRecord, type Records } from './records';
 
@@ -77,6 +78,25 @@ export function beatenBosses(records: Records): Set<SpeciesId> {
 
 export const gauntletUnlocked = (id: GauntletId, beaten: ReadonlySet<string>): boolean => gauntletById(id).bosses.every((b) => beaten.has(b));
 
+/**
+ * What Lunatic opens for: the bosses and gauntlets this player already won on
+ * Nightmare. A boss by its reflection or by a Nightmare run that got past it,
+ * a gauntlet by its own Nightmare clear, a Senda's by its last chapter.
+ */
+export function nightmareWon(records: Records, shrine: ShrineRecords): Set<string> {
+  const won = new Set<string>();
+  const sworn = (kind: TrialResult['kind'], id: string): boolean => trialBest(shrine, kind, id, 'nightmare') !== null || trialBest(shrine, kind, id, 'nightmare', true) !== null;
+  for (const stop of SHRINE_BOSSES) {
+    const run = tierRecord(records.dungeons[stop.dungeon], 'nightmare');
+    if (sworn('boss', stop.boss) || (run && (run.clears > 0 || (stop.role === 'midboss' && run.bestFloor > stop.floor)))) won.add(stop.boss);
+  }
+  for (const g of ALL_GAUNTLETS) {
+    const road = g.line && CHALLENGES.find((d) => d.challenge?.line === g.line);
+    if (road ? (tierRecord(records.dungeons[road.id], 'nightmare')?.clears ?? 0) > 0 : sworn('gauntlet', g.id)) won.add(g.id);
+  }
+  return won;
+}
+
 /** Pokémonedas of a gauntlet's first clear on tier `d` (its reward times the tier's multiplier); reflections pay none. */
 export const gauntletReward = (id: GauntletId, d: Difficulty): number => Math.floor(gauntletById(id).reward * COINS.difficulty[d]);
 
@@ -86,7 +106,7 @@ export function trialBest(records: ShrineRecords, kind: TrialResult['kind'], id:
   return table?.[d] ?? null;
 }
 
-const isGauntlet = (id: string): id is GauntletId => GAUNTLETS.some((g) => g.id === id);
+const isGauntlet = (id: string): id is GauntletId => ALL_GAUNTLETS.some((g) => g.id === id);
 
 /** Pure: the records after one more trial, and whether it was the first clear of that trial on that tier. */
 export function recordTrial(records: ShrineRecords, result: TrialResult): { records: ShrineRecords; firstClear: boolean } {
@@ -119,7 +139,7 @@ const count = (value: unknown, min: number): number | null => (typeof value === 
 function parseTiers(raw: unknown): ByTier | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
   const out: ByTier = {};
-  for (const d of DIFFICULTIES) {
+  for (const d of OATH_TIERS) {
     const entry = (raw as Record<string, unknown>)[d];
     if (typeof entry !== 'object' || entry === null) continue;
     const f = entry as Record<string, unknown>;

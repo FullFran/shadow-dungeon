@@ -1,4 +1,4 @@
-import type { Difficulty } from './difficulty';
+import type { RunTier } from './difficulty';
 
 /**
  * Missions (misiones, odd/tasks/achievements-missions.md): the town notice
@@ -21,11 +21,11 @@ export const MISSIONS = {
   /** How often each kind of daily goal is drawn. */
   kindWeights: { floor: 3, clear: 3, defeat: 3, species: 2 } as Readonly<Record<MissionKind, number>>,
   /** The minimum tier of a daily mission; the weekly one draws from Normal up. */
-  tierWeights: { easy: 4, normal: 4, hard: 2, nightmare: 1 } as Readonly<Record<Difficulty, number>>,
+  tierWeights: { easy: 4, normal: 4, hard: 2, nightmare: 1 } as Readonly<Record<RunTier, number>>,
   /** Base Pokémonedas per goal kind (a defeat goal's grow with its count, per 10 enemies). */
   coins: { floor: 40, clear: 70, defeat: 40, species: 30 } as Readonly<Record<MissionKind, number>>,
   /** Pay multiplier by the mission's tier. */
-  tierPay: { easy: 1, normal: 1.5, hard: 2, nightmare: 3 } as Readonly<Record<Difficulty, number>>,
+  tierPay: { easy: 1, normal: 1.5, hard: 2, nightmare: 3 } as Readonly<Record<RunTier, number>>,
   /** Enemies of a type a daily defeat goal asks for (both inclusive). */
   defeatCount: { min: 8, max: 20 },
   /** The Sima floor goals: multiples of `step`, up to `max`. */

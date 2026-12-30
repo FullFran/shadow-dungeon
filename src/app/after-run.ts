@@ -101,7 +101,7 @@ export const victoryLine = (dungeon: DungeonDef, result: string): string | null 
 
 export function materialsEarned(dungeon: DungeonDef, difficulty: Difficulty, before: Pick<Collection, 'materials'>, after: Pick<Collection, 'materials'>, tr: (key: string) => string): string | null {
   const line = dungeon.challenge?.line;
-  if (!line || difficulty === 'easy') return null;
+  if (!line || difficulty === 'easy' || difficulty === 'lunatic') return null;
   const count = (c: Pick<Collection, 'materials'>) => c.materials?.[line]?.[difficulty] ?? 0;
   const earned = count(after) - count(before);
   if (earned <= 0) return null;

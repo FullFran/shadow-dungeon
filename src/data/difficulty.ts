@@ -4,21 +4,35 @@
  * longer combos on top of stat changes. Content gates extra patterns with
  * `minDifficulty` and reads the current tier through `atLeast`.
  */
-export type Difficulty = 'easy' | 'normal' | 'hard' | 'nightmare';
+export type RunTier = 'easy' | 'normal' | 'hard' | 'nightmare';
 
-export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'normal', 'hard', 'nightmare'];
+/**
+ * `lunatic` (issue #68) is above Nightmare and only for oaths: the Shrine's
+ * bosses and gauntlets (data/shrine.ts). No run, mission, ranking or setting
+ * takes it (`RunTier`); every other rule reads it like any tier.
+ */
+export type Difficulty = RunTier | 'lunatic';
+
+/** The tiers a run is played on. */
+export const DIFFICULTIES: readonly RunTier[] = ['easy', 'normal', 'hard', 'nightmare'];
+
+/** The tiers an oath is sworn on. */
+export const OATH_TIERS: readonly Difficulty[] = [...DIFFICULTIES, 'lunatic'];
 
 export const DEFAULT_DIFFICULTY: Difficulty = 'easy';
 
 /** Tier a new player starts on (settings default). DEFAULT_DIFFICULTY stays the meaning of an absent field in state, saves and the wire. */
 export const NEW_PLAYER_DIFFICULTY: Difficulty = 'normal';
 
-export const difficultyRank = (d: Difficulty): number => DIFFICULTIES.indexOf(d);
+export const difficultyRank = (d: Difficulty): number => OATH_TIERS.indexOf(d);
 
 /** True when `current` is `min` or harder. */
 export const atLeast = (current: Difficulty, min: Difficulty): boolean => difficultyRank(current) >= difficultyRank(min);
 
-export const isDifficulty = (value: unknown): value is Difficulty => DIFFICULTIES.some((d) => d === value);
+export const isDifficulty = (value: unknown): value is Difficulty => OATH_TIERS.some((d) => d === value);
+
+/** Whether a stored or received value is a tier a run can be played on (settings, rankings). */
+export const isRunTier = (value: unknown): value is RunTier => DIFFICULTIES.some((d) => d === value);
 
 /** The tier `delta` steps from `d`: clamped at both ends, or wrapping around (a confirm press cycles). */
 export function stepDifficulty(d: Difficulty, delta: -1 | 1, wrap = false): Difficulty {
@@ -26,6 +40,9 @@ export function stepDifficulty(d: Difficulty, delta: -1 | 1, wrap = false): Diff
   const i = difficultyRank(d) + delta;
   return DIFFICULTIES[wrap ? (i + n) % n : Math.min(n - 1, Math.max(0, i))]!;
 }
+
+/** A run's tier from the wire: Lunatic is never one. */
+export const toRunTier = (value: unknown): RunTier => (isRunTier(value) ? value : DEFAULT_DIFFICULTY);
 
 /** A stored or received value as a tier: anything unknown (an older peer, a broken save) is the default. */
 export const toDifficulty = (value: unknown): Difficulty => (isDifficulty(value) ? value : DEFAULT_DIFFICULTY);
@@ -85,6 +102,8 @@ export interface TierDef {
    * Read through core/difficulty.ts `tierHealing`.
    */
   healing?: { floorHeal: number; berryChance: number; sustainPerSecond: number };
+  /** Share of max HP a captured card gives back; absent = data/cards.ts `CAPTURE.healShare`. */
+  captureHeal?: number;
 }
 
 export const TIERS: Readonly<Record<Difficulty, TierDef>> = {
@@ -96,6 +115,10 @@ export const TIERS: Readonly<Record<Difficulty, TierDef>> = {
     // odd/tasks/nightmare-tuning.md (owner option 5(a)): every elite trait, less free healing, the turn at its floor, ×2.5 coins.
     eliteTraits: ['tough', 'frenzied', 'swift', 'volley', 'armored', 'enrage'],
     healing: { floorHeal: 0.15, berryChance: 0.2, sustainPerSecond: 0.015 } },
+  // Issue #68: denser, faster cards (data/lunatic.ts), harder hits, a roll that forgives less, and nothing heals.
+  lunatic: { hp: 1.45, damage: 1.8, telegraph: 0.8, extraPerRoom: 0, cooldown: 0.6, eliteChance: 0.4, restartsPerFloor: 0, bonfireRespawns: 0, coins: 4, encounters: { frequency: 2, extraWaves: 1 }, roll: { iframes: 0.7, stamina: 1.3 }, coopRevive: false, turnMs: 700,
+    eliteTraits: ['tough', 'frenzied', 'swift', 'volley', 'armored', 'enrage'],
+    healing: { floorHeal: 0, berryChance: 0, sustainPerSecond: 0 }, captureHeal: 0 },
 };
 
 /**

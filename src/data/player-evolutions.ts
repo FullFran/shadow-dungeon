@@ -1,4 +1,4 @@
-import type { Difficulty } from './difficulty';
+import type { RunTier } from './difficulty';
 import type { MoveId } from './moves';
 import type { SpeciesId } from './species';
 
@@ -25,7 +25,7 @@ export interface PlayerEvolution {
  * none). User decision 2026-10-26: the final evolution needs Pesadilla
  * materials, so it cannot happen without clearing at the top difficulty.
  */
-export type MaterialTier = Exclude<Difficulty, 'easy'>;
+export type MaterialTier = Exclude<RunTier, 'easy'>;
 export const MATERIAL_TIERS: readonly MaterialTier[] = ['normal', 'hard', 'nightmare'];
 
 const SECOND = { coins: 400, materials: { normal: 3, hard: 2 }, bonus: { hp: 0.06, damage: 0.06 } } as const;

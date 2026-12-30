@@ -59,7 +59,7 @@ export const BANDS = {
   blindHits: 0,
   averageClearsEasy: 0.8,
   bossTtkSec: [45, 150] as const,
-  hpLossPerFloor: { easy: 0.25, normal: 0.35, hard: 0.5, nightmare: 0.65 } as Readonly<Record<Difficulty, number>>,
+  hpLossPerFloor: { easy: 0.25, normal: 0.35, hard: 0.5, nightmare: 0.65, lunatic: 0.65 } as Readonly<Record<Difficulty, number>>,
   perfectClearsNightmare: 0.8,
 } as const;
 

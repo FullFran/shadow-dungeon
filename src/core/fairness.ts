@@ -1,5 +1,5 @@
 import { MAX_HIT_SHARE, type Difficulty } from '../data/difficulty';
-import { dungeonById, floorsOf, planAt, roadFor, type DungeonId } from '../data/dungeons';
+import { dungeonById, floorsOf, planAt, roadFor, type DungeonDef, type DungeonId } from '../data/dungeons';
 import { LEADER } from '../data/encounters';
 import { PROGRESSION } from '../data/progression';
 import { ROOMS } from '../data/rooms';
@@ -37,7 +37,10 @@ const xpOf = (species: SpeciesId, floor: number, leader?: true): number =>
 /** The experience of clearing floor `floor` of `dungeon` at tier `d` (mean over the reference seeds on generated floors). */
 export function expectedFloorXp(dungeon: DungeonId, floor: number, d: Difficulty): number {
   // A Senda's challenge on Hard or Nightmare is that chapter's road (data/dungeons.ts `roadFor`), as a run walks it.
-  const def = roadFor(dungeonById(dungeon), d);
+  return floorXp(roadFor(dungeonById(dungeon), d), floor, d);
+}
+
+function floorXp(def: DungeonDef, floor: number, d: Difficulty): number {
   const plan = planAt(def, floor);
   if (!plan) return 0;
   if (plan.kind === 'room') return ROOMS[plan.room].spawns.reduce((sum, s) => sum + xpOf(s.species, floor), 0);
@@ -51,17 +54,19 @@ export function expectedFloorXp(dungeon: DungeonId, floor: number, d: Difficulty
 /** Memo per dungeon and tier: the expected level of each floor so far (index 0 is floor 1) and the experience up to the last one. */
 const levels = new Map<string, { byFloor: number[]; xp: number }>();
 
-/** The level a player who cleared every floor before `floor` would have on it (1 on floor 1; capped). */
-export function expectedLevel(dungeon: DungeonId, floor: number, d: Difficulty): number {
-  const key = `${dungeon}/${d}`;
+/** The level a player who cleared every floor before `floor` would have on it (1 on floor 1; capped). Lunatic has no runs: it is fought at Nightmare's level. */
+export function expectedLevel(dungeon: DungeonId, floor: number, tier: Difficulty): number {
+  const key = `${dungeon}/${tier}`;
   const memo = levels.get(key) ?? { byFloor: [1], xp: 0 };
   levels.set(key, memo);
-  const def = roadFor(dungeonById(dungeon), d);
+  // An oath's Senda boss is fought on its own chapter's road, so the road is the tier's and only the experience is Nightmare's.
+  const def = roadFor(dungeonById(dungeon), tier);
+  const d = tier === 'lunatic' ? 'nightmare' : tier;
   const last = def.endless ? Number.POSITIVE_INFINITY : floorsOf(def);
   const target = Math.max(1, Math.min(Math.floor(floor), last));
   while (memo.byFloor.length < target) {
     const reached = memo.byFloor[memo.byFloor.length - 1]!;
-    if (reached < MAX_LEVEL) memo.xp += expectedFloorXp(dungeon, memo.byFloor.length, d);
+    if (reached < MAX_LEVEL) memo.xp += floorXp(def, memo.byFloor.length, d);
     memo.byFloor.push(reached < MAX_LEVEL ? levelForXp(memo.xp) : MAX_LEVEL);
   }
   return memo.byFloor[target - 1]!;

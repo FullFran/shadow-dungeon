@@ -1,7 +1,6 @@
 import { PROGRESSION } from '../data/progression';
 import { DUNGEONS, ECLIPSE, type DungeonId } from '../data/dungeons';
-import { ROOMS } from '../data/rooms';
-import { gauntletById, SHRINE, type GauntletId } from '../data/shrine';
+import { gauntletById, planBosses, sendaBosses, SHRINE, shrineHeal, type GauntletId } from '../data/shrine';
 import type { SpeciesId } from '../data/species';
 import { worldDifficulty } from './difficulty';
 import { expectedLevel } from './fairness';
@@ -21,7 +20,7 @@ import type { WorldOptions } from './world';
  * the one-hit cap's `referenceLevel` are those of the real fight; the
  * player stands at that floor's expected level (core/fairness.ts) with no
  * items and no shop upgrades. Between two arenas of a gauntlet HP carries
- * over (as a share of max HP) plus `SHRINE.heal`, after `SHRINE.pauseMs`.
+ * over (as a share of max HP) plus `shrineHeal` (none on Lunatic), after `SHRINE.pauseMs`.
  * Every arena opens behind its fog wall (core/fog-wall.ts), like the bosses
  * of a run (odd/tasks/shrine-fog.md): the party gathers in the antechamber
  * and crosses together; the trial's time does not run there (`trialStepMs`).
@@ -38,20 +37,18 @@ export interface BossStop {
 }
 
 /** Every mid-boss and guardian of the story dungeons, in dungeon order. */
-export const SHRINE_BOSSES: readonly BossStop[] = DUNGEONS.filter((d) => !d.endless).flatMap((d) =>
-  d.plan.flatMap((plan, i): BossStop[] => {
-    if (plan.kind !== 'room' || plan.role === 'echo') return [];
-    const boss = ROOMS[plan.room].spawns[0]?.species;
-    return boss ? [{ boss, dungeon: d.id, floor: i + 1, role: plan.role === 'midboss' ? 'midboss' : 'guardian' }] : [];
-  }),
-);
+export const SHRINE_BOSSES: readonly BossStop[] = DUNGEONS.filter((d) => !d.endless).flatMap(planBosses);
 
 export const bossStop = (boss: string): BossStop | undefined => SHRINE_BOSSES.find((b) => b.boss === boss);
 
 /** Herald `seed` on its Sima floor. */
 export const heraldStop = (seed: number): BossStop => ({ boss: 'sima-herald', dungeon: ECLIPSE.id, floor: devHeraldFloor(SHRINE.heraldFloor), role: 'herald', heraldSeed: seed >>> 0 });
 
-export const gauntletStops = (id: GauntletId): BossStop[] => gauntletById(id).bosses.flatMap((boss) => bossStop(boss) ?? []);
+/** A gauntlet's arenas: a Senda's own, or each boss's place in the story. */
+export function gauntletStops(id: GauntletId): BossStop[] {
+  const def = gauntletById(id);
+  return def.line ? sendaBosses(def.line) : def.bosses.flatMap((boss) => bossStop(boss) ?? []);
+}
 
 export interface TrialState {
   stops: readonly BossStop[];
@@ -109,7 +106,7 @@ function nextArena(trial: TrialState, run: RunState, world: WorldState): TrialPr
   const stop = trial.stops[index]!;
   const share = world.player.maxHp > 0 ? world.player.hp / world.player.maxHp : 1;
   const raised = atLevel(world.player, levelOf(stop, world));
-  const hp = Math.min(raised.maxHp, Math.round((share + SHRINE.heal) * raised.maxHp));
+  const hp = Math.min(raised.maxHp, Math.round((share + shrineHeal(worldDifficulty(world))) * raised.maxHp));
   const nextRun = stopRun(run.seed, stop);
   // A guest catching up may still stand behind the last arena's fog: the next arena brings its own.
   const { fogWall: _left, ...open } = world;

@@ -28,6 +28,12 @@ describe('endless leaderboard', () => {
     expect(parseBoard(JSON.stringify([entry()]))[0]!.build).toBeUndefined();
   });
 
+  it('keeps the tier of a run, and never Lunatic (only oaths are fought on it)', () => {
+    const read = (difficulty: string) => parseBoard(JSON.stringify([{ ...entry(), difficulty }]))[0]!.difficulty;
+    expect(read('nightmare')).toBe('nightmare');
+    expect(read('lunatic')).toBeUndefined();
+  });
+
   it('ranks by deepest floor, then by time left', () => {
     let board: ScoreEntry[] = [];
     for (const e of [entry({ floor: 5 }), entry({ floor: 9, clockMs: 1000 }), entry({ floor: 9, clockMs: 30_000 }), entry({ floor: 2 })]) board = recordScore(board, e).board;

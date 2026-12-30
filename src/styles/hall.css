@@ -224,3 +224,8 @@
   html.touch .bd-card-title { font-size: 12px; line-height: 1.05; } html.touch .bd-card-text { gap: 1px; } html.touch .bd-card-sub { font-size: 10px; }
   html.touch .bd-window .hl-back { min-height: 40px; }
 }
+/* Small phones: five tiers leave the tabs little room, so the names stay whole and the icons go. */
+@media (max-width: 700px) and (max-height: 480px) {
+  .oa-tab { padding: 2px 5px; justify-content: center; } .oa-tab-icon { display: none; }
+  .oa-tier { padding: 0 2px; } .oa-tier-btn { padding: 0 4px; font-size: 13px; }
+}

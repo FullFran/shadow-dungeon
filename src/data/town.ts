@@ -140,7 +140,7 @@ export interface TownProp {
   y: number;
 }
 
-export type TownNpcRole = 'gacha' | 'shop' | 'items' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee' | 'drifter' | 'kindler' | 'waker' | 'keys' | 'sister' | 'dozer';
+export type TownNpcRole = 'gacha' | 'shop' | 'items' | 'storyteller' | 'fisher' | 'keeper' | 'oracle' | 'hermit' | 'tutor' | 'sleeper' | 'fox' | 'proud' | 'watcher' | 'trainee' | 'drifter' | 'kindler' | 'waker' | 'keys' | 'moon' | 'sister' | 'dozer';
 
 /** Species an NPC or a wandering Pokémon can use: any existing sprite (public/sprites). */
 export type NpcSpecies = keyof typeof SPRITE_KEYS;
@@ -172,8 +172,8 @@ export interface TownNpc {
   lines: readonly string[];
   /** One line per talk, in turn, instead of all of them. */
   rotate?: boolean;
-  /** A window opens when the dialog ends (Poochyena's upgrade shop, Smeargle's move tutor, Mimikyu's gacha stall, Kecleon's item stall, the Lago oracle Phantump's evolutions). */
-  opens?: 'shop' | 'tutor' | 'gacha' | 'items' | 'evolve';
+  /** A window opens when the dialog ends (Poochyena's upgrade shop, Smeargle's move tutor, Mimikyu's gacha stall, Kecleon's item stall, the Lago oracle Phantump's evolutions, Lunatone's shrine on Lunatic). */
+  opens?: 'shop' | 'tutor' | 'gacha' | 'items' | 'evolve' | 'lunatic';
   /** Asleep: it does not turn towards the player (Abra). */
   asleep?: true;
   /** The Senda this NPC's wound is. */

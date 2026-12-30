@@ -135,8 +135,8 @@ export interface TownOptions {
   lobby?: TownLobby;
   /** The tier picked now (solo: the player's last; a room: the host's), for the notice board's records. */
   difficulty?: () => Difficulty;
-  /** The hub's altar: opens the Santuario de los Juramentos (alone, or the room's shared trial in a lobby). */
-  openShrine?: () => void;
+  /** The hub's altar: opens the Santuario de los Juramentos (alone, or the room's shared trial in a lobby). `lunatic`: opened by Lunatone, on that tier. */
+  openShrine?: (lunatic?: boolean) => void;
   /** The hub's signal pillar, alone: opens the online room window (create a room, or join one by code). */
   openOnline?: () => void;
   /** The achievements window over the town (its Esc menu), like `openShop`. */
@@ -367,7 +367,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
   let viewHeight = 320;
   let stopped = false;
   let raf = 0;
-  let dialog: { speaker: string; state: DialogState; opens?: 'shop' | 'tutor' | 'gacha' | 'items' | 'evolve' | 'shrine' | 'online' | 'board'; portrait?: string } | null = null;
+  let dialog: { speaker: string; state: DialogState; opens?: 'shop' | 'tutor' | 'gacha' | 'items' | 'evolve' | 'shrine' | 'lunatic' | 'online' | 'board'; portrait?: string } | null = null;
   /** The villagers' pleas before the first descent (data/sima-plea.ts), while they play; then where the player was going. */
   let plea: PleaState | null = null;
   let pleaThen: (() => void) | null = null;
@@ -534,9 +534,9 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
       if (!next && opens === 'items') openShopWindow(options.openItems);
       if (!next && opens === 'evolve') openShopWindow(options.openEvolve);
       if (!next && opens === 'board') openShopWindow(options.openBoard);
-      if (!next && opens === 'shrine' && options.openShrine) {
+      if (!next && (opens === 'shrine' || opens === 'lunatic') && options.openShrine) {
         handle.stop();
-        options.openShrine();
+        options.openShrine(opens === 'lunatic');
       }
       if (!next && opens === 'online' && options.openOnline) {
         handle.stop();
@@ -953,7 +953,7 @@ export async function openTown(options: TownOptions): Promise<TownHandle> {
       case 'controls':
         return openShopWindow(options.openControls);
       case 'shrine':
-        return leaveTown(options.openShrine);
+        return leaveTown(options.openShrine && (() => options.openShrine?.()));
       case 'online':
         return leaveTown(options.openOnline);
       case 'friends':

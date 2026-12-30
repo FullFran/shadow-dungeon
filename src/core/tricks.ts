@@ -7,6 +7,8 @@ import { SWAMP_TRICKS } from '../data/swamp-tricks';
 import { OSSUARY_TRICKS } from '../data/ossuary-tricks';
 import { PARTY_TRICKS } from '../data/party-tricks';
 import { GUARDIAN_TRICKS } from '../data/guardian-tricks';
+import { bandFight } from '../data/cards';
+import { lunaticBehaviour } from '../data/lunatic';
 import type { SpeciesId } from '../data/species';
 
 /** Every dungeon's trick table, then the guardians' spell cards (data/guardian-tricks.ts); a species' tricks are their concatenation, in this order. */
@@ -26,12 +28,20 @@ export function behaviourFor(species: SpeciesId, difficulty: Difficulty): EnemyD
   if (cache.has(key)) return cache.get(key);
   const base = ENEMY_BEHAVIOUR[species];
   const tricks = TRICK_TABLES.flatMap((table) => table[species] ?? []).filter((t) => atLeast(difficulty, t.minDifficulty));
-  const def = base && tricks.length > 0 ? tricks.reduce<EnemyDef>((d, t) => ({ ...d, ...t.patch }) as EnemyDef, base) : base;
+  const patched = base && tricks.length > 0 ? tricks.reduce<EnemyDef>((d, t) => ({ ...d, ...t.patch }) as EnemyDef, base) : base;
+  // Lunatic has no tricks of its own: it is the Nightmare fight under one rule (data/lunatic.ts).
+  const def = patched && difficulty === 'lunatic' ? lunaticBehaviour(patched, species, bandFight) : patched;
   cache.set(key, def);
   return def;
 }
 
 const partyCache = new Map<string, EnemyDef | undefined>();
+
+/** Drops the cached behaviours: only for a tool that changes their data as it measures (tools/lunatic-band.ts). */
+export function forgetBehaviours(): void {
+  cache.clear();
+  partyCache.clear();
+}
 
 /**
  * An enemy's behaviour at a tier for a party of `party` players: the tier's

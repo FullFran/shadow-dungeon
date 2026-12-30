@@ -1,5 +1,5 @@
 import type { RunRift } from '../core/sima-rifts';
-import { DEFAULT_DIFFICULTY, toDifficulty, type Difficulty } from '../data/difficulty';
+import { DEFAULT_DIFFICULTY, toRunTier, type Difficulty } from '../data/difficulty';
 import type { MoveId } from '../data/moves';
 import type { SpeciesId } from '../data/species';
 import type { GameEvent, HitClaim, WorldState } from '../core/state';
@@ -553,7 +553,7 @@ export function createSession(options: SessionOptions): NetSession {
         if (role === 'host') return;
         pending.delete(from);
         if (!sameVersion(message.v, message.c)) return refused('version', message.b);
-        tier = toDifficulty(message.difficulty);
+        tier = toRunTier(message.difficulty);
         picked = parseRoomTrial(message.trial);
         setRoster(message.players.map((r) => ({ ...r, ...(r.name !== undefined ? { name: sanitizeNickname(r.name) } : {}) })));
         if (started && roster.some((r) => r.peer === transport.selfId)) {
@@ -619,7 +619,7 @@ export function createSession(options: SessionOptions): NetSession {
         role = 'guest';
         localId = me.id;
         seed = message.seed;
-        tier = toDifficulty(message.difficulty);
+        tier = toRunTier(message.difficulty);
         running = parseRoomTrial(message.trial);
         rift = message.rift;
         for (const handler of startHandlers) handler({ seed, floor: message.floor, ...(typeof message.dungeon === 'string' ? { dungeon: message.dungeon } : {}), ...tierField(), localId: me.id, ...(running ? { trial: running } : {}), ...(rift ? { rift } : {}) });

@@ -1,10 +1,10 @@
 import { expect } from 'vitest';
-import type { Difficulty } from '../../src/data/difficulty';
+import { OATH_TIERS, type Difficulty } from '../../src/data/difficulty';
 import { HERALD_ARENA, HERALD_RADIUS } from '../../src/data/herald';
 import { checkCard } from '../../src/core/herald/fairness';
 import { generateBoss, originsOf } from '../../src/core/herald/generate';
 
-const TIERS: readonly Difficulty[] = ['easy', 'normal', 'hard', 'nightmare'];
+const TIERS: readonly Difficulty[] = OATH_TIERS;
 
 /**
  * Seeds per shard: 80 by default (240 over the three shards, about 1500

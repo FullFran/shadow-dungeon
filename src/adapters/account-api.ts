@@ -1,5 +1,5 @@
 import type { SaveData } from '../app/save';
-import { isDifficulty, type Difficulty } from '../data/difficulty';
+import { isRunTier, type Difficulty } from '../data/difficulty';
 import { request } from './http';
 import type { ErrorKind } from './net-error';
 
@@ -129,7 +129,7 @@ function publicProfile(raw: unknown): PublicProfile | null {
 }
 
 function simaRanking(body: unknown): SimaRanking | null {
-  if (!isObject(body) || !isDifficulty(body.tier) || !Array.isArray(body.entries)) return null;
+  if (!isObject(body) || !isRunTier(body.tier) || !Array.isArray(body.entries)) return null;
   return { tier: body.tier, entries: body.entries.flatMap((e) => rankingEntry(e) ?? []) };
 }
 
@@ -231,7 +231,7 @@ export function httpAccountApi(base: string, fetchFn: FetchFn = (input, init) =>
       return done(call('DELETE', `/api/collections/users/records/${userId}`, { token }, () => true));
     },
     async ranking(tier) {
-      if (!isDifficulty(tier)) return fail('rejected');
+      if (!isRunTier(tier)) return fail('rejected');
       return call('GET', `/api/sd/ranking/sima?tier=${tier}`, {}, simaRanking);
     },
     async getProfile(token, userId) {

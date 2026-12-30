@@ -3,7 +3,7 @@
  * The pay grows with what the run actually played (floors, enemies, minutes),
  * so a short easy run is never the best way to farm (GDD §9).
  */
-import { DIFFICULTIES, TIERS, type Difficulty } from './difficulty';
+import { OATH_TIERS, TIERS, type Difficulty } from './difficulty';
 
 export type { Difficulty };
 
@@ -32,5 +32,5 @@ export const COINS = {
   /** Share kept on defeat (lo que llevas ganado se queda, con un recorte). */
   defeatShare: 0.75,
   /** Whole-run multiplier by difficulty tier (GDD §9, data/difficulty.ts `TIERS`): easy pays as the game always did. */
-  difficulty: Object.fromEntries(DIFFICULTIES.map((d) => [d, TIERS[d].coins])) as Record<Difficulty, number>,
+  difficulty: Object.fromEntries(OATH_TIERS.map((d) => [d, TIERS[d].coins])) as Record<Difficulty, number>,
 } as const;

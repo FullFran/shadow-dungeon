@@ -1,6 +1,7 @@
 import type { CardFightDef, SpellCardDef } from '../data/cards';
 import { TIERS, type Difficulty } from '../data/difficulty';
 import { NIGHTMARE_BAND } from '../data/nightmare-band';
+import { LUNATIC_BAND, LUNATIC_KILL_GAPS } from '../data/lunatic-band';
 import { CHALLENGES, challengeOfRoad, DUNGEONS, ECLIPSE, guardianOf, roadFor, SENDA_ROADS, type ChallengeLine, type DungeonId } from '../data/dungeons';
 import { SIMA_SHADOWS, SIMA_STORY, SIMA_WOUNDS, type SimaStoryBoss } from '../data/sima-story';
 import { MOVES, type MoveDef } from '../data/moves';
@@ -63,9 +64,9 @@ const DIRS: readonly Vec2[] = [vec(0, 0), ...Array.from({ length: 8 }, (_, i) =>
 /** A window at least this long counts as a punish opportunity. */
 export const PUNISH_MIN_MS = 600;
 /** Kill-feasibility targets: timer / estimated time to break, per tier. */
-export const KILL_MARGIN: Readonly<Record<Difficulty, number>> = { easy: 1.5, normal: 1.5, hard: 1.3, nightmare: NIGHTMARE_BAND.min };
+export const KILL_MARGIN: Readonly<Record<Difficulty, number>> = { easy: 1.5, normal: 1.5, hard: 1.3, nightmare: NIGHTMARE_BAND.min, lunatic: LUNATIC_BAND.min };
 /** Kill-margin ceilings (the Nightmare card HP band, data/nightmare-band.ts): checked on the cases marked `band`. */
-export const KILL_CEILING: Readonly<Partial<Record<Difficulty, number>>> = { nightmare: NIGHTMARE_BAND.max };
+export const KILL_CEILING: Readonly<Partial<Record<Difficulty, number>>> = { nightmare: NIGHTMARE_BAND.max, lunatic: LUNATIC_BAND.max };
 
 /** A card boss in its arena. */
 export interface BossCase {
@@ -812,13 +813,14 @@ export const WOUND_BOSSES: readonly (BossCase & { line: ChallengeLine })[] = CHA
 
 /** A wound on a tier: at the end of the road that tier plays (a Senda's chapter road: its reference level is that road's). */
 export const woundOnTier = (w: BossCase, tier: Difficulty): BossCase => {
-  const road = roadFor(CHALLENGES.find((d) => d.id === w.where!.dungeon)!, tier);
+  // An oath meets the wound at the end of the last chapter's road.
+  const road = roadFor(CHALLENGES.find((d) => d.id === w.where!.dungeon)!, tier === 'lunatic' ? 'nightmare' : tier);
   return { ...w, where: { dungeon: road.id, floor: road.plan.length } };
 };
 
 /**
  * Older bosses met again as a gacha Senda's mid-boss (tests/sim/story-prove-reused.test.ts),
- * on the tiers their road is played; proven from their home arena's stored witnesses.
+ * on the tiers their road is played and in the line's Lunatic oath; proven from their home arena's stored witnesses.
  */
 export const REUSED_BOSSES: readonly { boss: BossCase; tiers: readonly Difficulty[] }[] = (() => {
   const gacha = new Set<string>(GACHA_POOL.map((e) => e.species));
@@ -831,7 +833,7 @@ export const REUSED_BOSSES: readonly { boss: BossCase; tiers: readonly Difficult
       return d.plan.flatMap((p, i) => {
         if (p.kind !== 'room' || p.role !== 'midboss') return [];
         const species = ROOMS[p.room].spawns[0]!.species;
-        return story.has(species) ? [] : [{ boss: { species, room: p.room, where: { dungeon: d.id, floor: i + 1 } }, tiers: on }];
+        return story.has(species) ? [] : [{ boss: { species, room: p.room, where: { dungeon: d.id, floor: i + 1 } }, tiers: [...on, 'lunatic' as const] }];
       });
     });
 })();
@@ -859,7 +861,8 @@ export const SIMA_STORY_CASES: readonly BossCase[] = [
 ];
 
 export const PROOF_CASES: readonly ProofCase[] = [
-  ...CARD_BOSSES.map((c) => ({ case: c, tiers: CARD_TIERS, fights: ['nightmare'] as const })),
+  // Lunatic is only for oaths (data/shrine.ts): the guardians in their own arenas, no Sima echo.
+  ...CARD_BOSSES.map((c) => ({ case: c, tiers: [...CARD_TIERS, 'lunatic'] as const, fights: ['nightmare', 'lunatic'] as const })),
   ...ECHO_BOSSES.map((c) => ({ case: c, tiers: CARD_TIERS, fights: [] as const })),
 ];
 
@@ -880,7 +883,13 @@ export interface KillGap {
   why: string;
 }
 
-export const KNOWN_KILL_GAPS: readonly KillGap[] = KILL_GAPS;
+export const KNOWN_KILL_GAPS: readonly KillGap[] = [
+  ...KILL_GAPS,
+  ...LUNATIC_KILL_GAPS.map((id): KillGap => {
+    const [boss, card] = id.split('/') as [string, string];
+    return { boss, tier: 'lunatic', card, why: 'Lunatic: no turn long enough for a melee starter to reach it at any ease (tools/lunatic-band.ts); line of fire is open.' };
+  }),
+];
 
 const gapOf = (p: Pick<CardProof, 'boss' | 'tier' | 'card'>): KillGap | undefined => KNOWN_KILL_GAPS.find((g) => g.boss === p.boss && g.tier === p.tier && g.card === p.card);
 

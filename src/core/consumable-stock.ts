@@ -1,6 +1,6 @@
 import { BAG, CONSUMABLE_IDS, CONSUMABLES, ITEM_GACHA, STARTER_CONSUMABLES, type ConsumableId } from '../data/consumables';
 import type { Rarity } from '../data/items';
-import type { Difficulty } from '../data/difficulty';
+import { atLeast, type Difficulty } from '../data/difficulty';
 import { nextRandom } from './rng';
 
 /**
@@ -101,7 +101,7 @@ export function buyConsumable<W extends ConsumableWallet>(wallet: W, id: Consuma
 }
 
 /** Whether a kind may be packed for a run at `tier`: the revive never on Nightmare (owner's option 3b). */
-export const packable = (id: ConsumableId, tier: Difficulty): boolean => !(id === 'second-sprout' && tier === 'nightmare');
+export const packable = (id: ConsumableId, tier: Difficulty): boolean => !(id === 'second-sprout' && atLeast(tier, 'nightmare'));
 
 /** Whether a run has a bag at all: the Shrine's trials never do (owner's option 4a; they stay "without items"). */
 export const bagAllowed = (run: { trial: boolean }): boolean => !run.trial;

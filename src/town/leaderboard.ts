@@ -1,6 +1,6 @@
 import type { KeyValueStore } from '../adapters/storage';
 import { clockText } from '../core/endless';
-import { DEFAULT_DIFFICULTY, isDifficulty, type Difficulty } from '../data/difficulty';
+import { DEFAULT_DIFFICULTY, isRunTier, type Difficulty } from '../data/difficulty';
 
 /**
  * The endless dungeon's local leaderboard (docs/gdd.md §3 "La Sima del
@@ -67,7 +67,7 @@ function parseEntry(raw: unknown): ScoreEntry | null {
   if (!whole(e.floor, 1) || !whole(e.clockMs, 0) || !whole(e.level, 1) || !whole(e.seed, -(2 ** 31))) return null;
   if ((e.mode !== 'daily' && e.mode !== 'free') || typeof e.date !== 'string' || !DATE.test(e.date) || typeof e.species !== 'string' || !ID.test(e.species)) return null;
   // A tier other than easy is kept; anything else (absent, unknown) reads as easy.
-  const tier = isDifficulty(e.difficulty) && e.difficulty !== DEFAULT_DIFFICULTY ? { difficulty: e.difficulty } : {};
+  const tier = isRunTier(e.difficulty) && e.difficulty !== DEFAULT_DIFFICULTY ? { difficulty: e.difficulty } : {};
   const build = typeof e.build === 'string' && BUILD.test(e.build) ? { build: e.build } : {};
   return { floor: e.floor, clockMs: e.clockMs, mode: e.mode, date: e.date, seed: e.seed, species: e.species, level: e.level, ...tier, ...build };
 }

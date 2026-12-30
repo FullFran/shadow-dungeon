@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { scaledTelegraphMs, type Difficulty } from '../../src/data/difficulty';
+import { OATH_TIERS, scaledTelegraphMs, type Difficulty } from '../../src/data/difficulty';
 import { ENEMY_SHOT_CAP } from '../../src/data/enemies';
 import { HERALD_ANIMS, HERALD_FAIRNESS, HERALD_SPECIES } from '../../src/data/herald';
 import { SPRITE_KEYS, SPRITES } from '../../src/data/sprites';
 import { generateBoss, heraldCardCount, heraldDef, heraldPool, heraldWear } from '../../src/core/herald/generate';
 import { asksChoice } from '../../src/core/herald/patterns';
 
-const TIERS: readonly Difficulty[] = ['easy', 'normal', 'hard', 'nightmare'];
+const TIERS: readonly Difficulty[] = OATH_TIERS;
 
 describe('herald generator', () => {
   it('is deterministic: the same seed, depth and tier make the same boss; other seeds make others', { timeout: 60_000 }, () => {
@@ -45,7 +45,7 @@ describe('herald generator', () => {
     expect(heraldCardCount(22, 'nightmare')).toBe(4);
     expect(heraldCardCount(90, 'nightmare')).toBe(5);
     for (let s = 0; s < 24; s++) {
-      const tier = TIERS[s % 4]!;
+      const tier = TIERS[s % TIERS.length]!;
       const depth = 22 + s * 5;
       const def = generateBoss(s + 300, depth, tier);
       expect(def.cards).toHaveLength(heraldCardCount(depth, tier));

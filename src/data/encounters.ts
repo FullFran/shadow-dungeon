@@ -191,7 +191,7 @@ export interface EncounterBudget {
 }
 
 /** Roles one room may mix, by tier (research P2: two up to Normal, three from Hard). */
-export const ROLES_PER_ROOM: Readonly<Record<Difficulty, number>> = { easy: 2, normal: 2, hard: 3, nightmare: 3 };
+export const ROLES_PER_ROOM: Readonly<Record<Difficulty, number>> = { easy: 2, normal: 2, hard: 3, nightmare: 3, lunatic: 3 };
 
 /**
  * Experience per defeat, by role, on top of the species' own

@@ -1,8 +1,8 @@
 import { gauntletStops, heraldStop, SHRINE_BOSSES, type BossStop } from '../core/shrine';
 import type { Difficulty } from '../data/difficulty';
-import { DIFFICULTIES } from '../data/difficulty';
+import { OATH_TIERS } from '../data/difficulty';
 import { dungeonById } from '../data/dungeons';
-import { GAUNTLETS, type GauntletId } from '../data/shrine';
+import { ALL_GAUNTLETS, gauntletById, type GauntletId } from '../data/shrine';
 import { SPECIES } from '../data/species';
 import { t } from '../i18n';
 import type { BestiaryEntry } from '../town/bestiary';
@@ -43,9 +43,10 @@ export type ShrineView = 'main' | 'reflections' | 'gauntlets' | 'heralds';
 export interface ShrineOptions {
   shrine: ShrineRecords;
   beaten: ReadonlySet<string>;
+  nightmare: ReadonlySet<string>;
   heralds: readonly BestiaryEntry[];
   difficulty: Difficulty;
-  /** The tier row changed (remembered as the player's tier). */
+  /** The tier row changed (a run's tier is remembered as the player's; Lunatic is only the shrine's). */
   onTier?(d: Difficulty): void;
   onFight(request: TrialRequest): void;
   onBack(): void;
@@ -71,7 +72,11 @@ export function trialTime(ms: number | null | undefined): string {
 export const heraldEntries = (heralds: readonly BestiaryEntry[], max = 8): BestiaryEntry[] => [...heralds].reverse().slice(0, max);
 
 const bossName = (boss: string): string => t(`species.${boss}`);
-const gauntletName = (id: GauntletId): string => t(`shrine.gauntlet.${id}`);
+/** A Senda's last oath is named after its Senda. */
+function gauntletName(id: GauntletId): string {
+  const line = gauntletById(id).line;
+  return line ? t('shrine.gauntlet.senda').replace('{name}', t(`challenge.${line}.name`)) : t(`shrine.gauntlet.${id}`);
+}
 
 /** "1:23.4 · ✦3 · Zorua" (time, captures and the species of the time) for a best, "-" before the first clear. */
 export function bestText(best: TrialBest | null): string {
@@ -85,7 +90,7 @@ const MAX_HERALDS = 8;
 export function shrineFocus(view: ShrineView, focus: string | undefined, heralds: readonly BestiaryEntry[]): number | undefined {
   if (focus === undefined) return undefined;
   const ids: readonly string[] | null =
-    view === 'reflections' ? SHRINE_BOSSES.map((b) => b.boss) : view === 'gauntlets' ? GAUNTLETS.map((g) => g.id) : view === 'heralds' ? heraldEntries(heralds, MAX_HERALDS).map((e) => String(e.seed)) : null;
+    view === 'reflections' ? SHRINE_BOSSES.map((b) => b.boss) : view === 'gauntlets' ? ALL_GAUNTLETS.map((g) => g.id) : view === 'heralds' ? heraldEntries(heralds, MAX_HERALDS).map((e) => String(e.seed)) : null;
   const at = ids?.indexOf(focus) ?? -1;
   return at < 0 ? undefined : at + 1;
 }
@@ -104,12 +109,12 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
   let tab: HallTab = tabOf(options.view ?? 'main', options.heralds.length > 0);
   let focused: string | undefined = options.focus;
   let cards: OathCard[] = [];
-  const hall = (): HallInput => ({ shrine: options.shrine, beaten: options.beaten, heralds: options.heralds, tier });
+  const hall = (): HallInput => ({ shrine: options.shrine, beaten: options.beaten, nightmare: options.nightmare, heralds: options.heralds, tier });
 
   const tabBar = h('div', { className: 'oa-tabs' });
   tabBar.setAttribute('role', 'tablist');
   const tierBar = h('div', { className: 'oa-tier' }, [h('span', { className: 'oa-tier-label', textContent: t('difficulty.label') })]);
-  const tierButtons = DIFFICULTIES.map((d) => {
+  const tierButtons = OATH_TIERS.map((d) => {
     const b = h('button', { className: 'oa-tier-btn', type: 'button', textContent: t(`difficulty.${d}`) });
     b.addEventListener('click', () => {
       tier = d;
@@ -157,17 +162,20 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
       h('div', { className: `hl-stage-art sprite-box${card.silhouette ? ' is-silhouette' : ''}` }, [card.species && options.sheets ? portrait(options.sheets, card.species, 4) : pixelIconSvg(card.icon, 'px-icon hl-stage-icon')]),
       h('div', { className: 'hl-stage-sign' }),
     );
-    name.textContent = sealed ? t('shrine.sealed.name') : title;
+    const hidden = sealed && !card.needsNightmare;
+    name.textContent = hidden ? t('shrine.sealed.name') : title;
     state.replaceChildren(chip(t(`shrine.state.${card.state}`), `is-${card.state}`), ...(card.best?.noHit ? [chip(t('shrine.noHit'), 'is-nohit')] : []));
     const stop = card.stops[0];
     const rule: (Node | string)[] = [];
     if (card.kind === 'boss') {
-      rule.push(sealed ? t('shrine.sealed.boss') : t(`shrine.role.${stop!.role}`).replace('{dungeon}', t(dungeonById(stop!.dungeon).lore.nameKey)), t('shrine.reflections.text'));
+      rule.push(card.needsNightmare ? t('shrine.locked.nightmare') : sealed ? t('shrine.sealed.boss') : t(`shrine.role.${stop!.role}`).replace('{dungeon}', t(dungeonById(stop!.dungeon).lore.nameKey)), t('shrine.reflections.text'));
     } else if (card.kind === 'gauntlet') {
-      rule.push(sealed ? t('shrine.locked').replace('{count}', String(card.missing)) : t('shrine.gauntlets.text'), t('shrine.carry'));
+      const line = gauntletById(card.id as GauntletId).line;
+      rule.push(card.needsNightmare ? t('shrine.locked.nightmare') : sealed ? t('shrine.locked').replace('{count}', String(card.missing)) : line ? t('shrine.gauntlet.line').replace('{name}', t(`species.${line}`)) : t('shrine.gauntlets.text'), t(tier === 'lunatic' ? 'shrine.carry.none' : 'shrine.carry'));
     } else rule.push(t('shrine.heralds.text'), t('shrine.herald.seed').replace('{seed}', card.id));
+    if (tier === 'lunatic') rule.push(t('shrine.lunatic.text'));
     rules.replaceChildren(h('h3', { textContent: t('shrine.rules') }), ...rule.map((r) => (typeof r === 'string' ? h('p', { textContent: r }) : r)));
-    if (card.kind === 'gauntlet' && !sealed) {
+    if (card.kind === 'gauntlet' && !hidden) {
       rules.append(h('p', { className: 'hl-order', textContent: `${t('shrine.gauntlet.order')}: ${card.stops.map((s) => bossName(s.boss)).join(' → ')}` }));
     }
     const rows: HTMLElement[] = [];
@@ -200,13 +208,13 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
   const buildCards = (): void => {
     cardEls = cards.map((card) => {
       const sealed = card.state === 'locked';
-      const label = sealed ? t('shrine.sealed.name') : card.kind === 'herald' ? (options.heralds.find((e) => String(e.seed) === card.id)?.name ?? '') : card.kind === 'gauntlet' ? gauntletName(card.id as GauntletId) : bossName(card.id);
+      const label = sealed && !card.needsNightmare ? t('shrine.sealed.name') : card.kind === 'herald' ? (options.heralds.find((e) => String(e.seed) === card.id)?.name ?? '') : card.kind === 'gauntlet' && !card.species ? gauntletName(card.id as GauntletId) : bossName(card.species ?? card.id);
       const art = h('span', { className: `hl-card-art sprite-box${card.silhouette ? ' is-silhouette' : ''}` }, [
         card.species && options.sheets ? portrait(options.sheets, card.species, 2) : pixelIconSvg(card.icon, 'px-icon hl-card-icon'),
         ...(card.silhouette ? [pixelIconSvg('seal', 'px-icon hl-card-seal')] : []),
       ]);
       const sub = sealed
-        ? card.kind === 'gauntlet'
+        ? card.kind === 'gauntlet' && !card.needsNightmare
           ? t('shrine.locked').replace('{count}', String(card.missing))
           : t('shrine.state.locked')
         : card.best
@@ -246,7 +254,7 @@ export function shrineWindow(options: ShrineOptions): { element: HTMLElement; di
     const infos = hallTabs(input);
     if (!infos.some((i) => i.id === tab)) tab = 'reflections';
     for (const [i, b] of tierButtons.entries()) {
-      const on = DIFFICULTIES[i] === tier;
+      const on = OATH_TIERS[i] === tier;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', String(on));
     }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ChallengeLine } from '../../src/data/dungeons';
-import type { Difficulty } from '../../src/data/difficulty';
+import { OATH_TIERS, type Difficulty } from '../../src/data/difficulty';
 import { cardWorld, FIGHT_SEEDS, fightIn, proofFailures, proveCard, solveFight, startsOf, woundOnTier, WOUND_BOSSES, type BossCase } from '../../src/sim/prove';
 
 /**
@@ -17,7 +17,7 @@ import { cardWorld, FIGHT_SEEDS, fightIn, proofFailures, proveCard, solveFight, 
  */
 export const WOUNDS: readonly (BossCase & { line: ChallengeLine })[] = WOUND_BOSSES;
 
-const TIERS: readonly Difficulty[] = ['easy', 'normal', 'hard', 'nightmare'];
+const TIERS: readonly Difficulty[] = OATH_TIERS;
 
 const onTier = woundOnTier;
 
@@ -38,9 +38,9 @@ export function proveWounds(lines: readonly ChallengeLine[]): void {
         });
       }
       // One test per seed: a single long synchronous test starves the worker's RPC ("Timeout calling onTaskUpdate").
-      for (const seed of FIGHT_SEEDS) {
-        it(`${w.species} nightmare: the solver bot clears the whole fight without a hit (seed ${seed})`, () => {
-          expect(solveFight(onTier(w, 'nightmare'), 'nightmare', seed).cleared).toBe(true);
+      for (const tier of ['nightmare', 'lunatic'] as const) for (const seed of FIGHT_SEEDS) {
+        it(`${w.species} ${tier}: the solver bot clears the whole fight without a hit (seed ${seed})`, () => {
+          expect(solveFight(onTier(w, tier), tier, seed).cleared).toBe(true);
         }, 600_000);
       }
     }

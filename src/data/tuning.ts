@@ -54,7 +54,7 @@ export const TUNING = {
    */
   counter: {
     /** From the roll's start, per tier: harder tiers leave less time. */
-    windowMs: { easy: 180, normal: 160, hard: 140, nightmare: 120 },
+    windowMs: { easy: 180, normal: 160, hard: 140, nightmare: 120, lunatic: 105 },
     /** The roll must head within this angle of where the hit comes from. */
     maxAngleDeg: 60,
     /** A strike is counterable only this close to its attacker's body (zones away from it are ground, not strikes). */

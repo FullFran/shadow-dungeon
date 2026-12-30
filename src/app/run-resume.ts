@@ -12,7 +12,7 @@ import type { WorldState } from '../core/state';
 import { step } from '../core/step';
 import { FIXED_DT_MS } from '../core/timestep';
 import { isWall } from '../core/tiles';
-import { DIFFICULTIES, type Difficulty } from '../data/difficulty';
+import { isDifficulty, isRunTier, type Difficulty } from '../data/difficulty';
 import { dungeonById, floorsOf, isDungeonId, type DungeonId } from '../data/dungeons';
 import { ITEMS } from '../data/items';
 import { MOVES, type MoveId } from '../data/moves';
@@ -37,7 +37,7 @@ export const RESUME_KEY = 'mazmorra-sombria.resume';
 export const RESUME_VERSION = 1;
 
 /** Where a shrine trial returns to when it ends. */
-export type TrialFrom = 'title' | 'town' | 'room';
+export type TrialFrom = 'title' | 'town' | 'moon' | 'room';
 
 /** What `play()` needs to relaunch a solo run exactly as it was started. */
 export interface RunLaunch {
@@ -132,7 +132,7 @@ const vecOk = (v: unknown): boolean => isRecord(v) && num(v.x) && num(v.y);
 const numbers = (v: unknown): v is number[] => Array.isArray(v) && v.every(num);
 const FLOOR_KINDS = ['normal', 'collapse', 'fog', 'flood', 'gas'];
 const TRIAL_ROLES = ['midboss', 'guardian', 'herald'];
-const FROMS: readonly TrialFrom[] = ['title', 'town', 'room'];
+const FROMS: readonly TrialFrom[] = ['title', 'town', 'moon', 'room'];
 const moveOk = (m: unknown): boolean => m === null || (typeof m === 'string' && Object.hasOwn(MOVES, m));
 
 function playerOk(p: unknown): boolean {
@@ -158,7 +158,7 @@ function worldOk(w: unknown): boolean {
   if (!isRecord(w) || !count(w.tick) || !num(w.timeMs) || !num(w.rng) || !count(w.nextId) || !num(w.depth) || typeof w.localId !== 'string') return false;
   // A shared run is never restored: only a lone host (solo) world qualifies.
   if (w.role !== 'host' || !Array.isArray(w.remotes) || w.remotes.length > 0 || (w.party !== undefined && (!num(w.party) || w.party > 1))) return false;
-  if (w.difficulty !== undefined && !DIFFICULTIES.some((d) => d === w.difficulty)) return false;
+  if (w.difficulty !== undefined && !isDifficulty(w.difficulty)) return false;
   if (!Array.isArray(w.appliedClaims) || !Array.isArray(w.credited) || !Array.isArray(w.berries) || !Array.isArray(w.events) || !num(w.slowMoMs) || !isRecord(w.lock)) return false;
   if (!arenaOk(w.arena) || !playerOk(w.player)) return false;
   if (!Array.isArray(w.enemies) || !w.enemies.every((e) => isRecord(e) && typeof e.id === 'string' && vecOk(e.pos) && num(e.hp) && num(e.maxHp) && typeof e.alive === 'boolean' && isRecord(e.ai) && vecOk(e.knockback))) return false;
@@ -207,12 +207,13 @@ function trialOk(t: unknown): boolean {
 }
 
 function launchOk(l: unknown): boolean {
-  if (!isRecord(l) || !isDungeonId(l.dungeon) || !num(l.seed) || !DIFFICULTIES.some((d) => d === l.difficulty)) return false;
-  if (l.trial === undefined) return true;
+  if (!isRecord(l) || !isDungeonId(l.dungeon) || !num(l.seed) || !isDifficulty(l.difficulty)) return false;
+  // Lunatic is only for the shrine's oaths.
+  if (l.trial === undefined) return isRunTier(l.difficulty);
   const t = l.trial;
   if (!isRecord(t) || !FROMS.some((f) => f === t.from) || !isRecord(t.request) || !isRecord(t.pick)) return false;
   const r = t.request;
-  if (!['boss', 'gauntlet', 'herald'].includes(String(r.kind)) || typeof r.id !== 'string' || !stopsOk(r.stops) || !DIFFICULTIES.some((d) => d === r.difficulty)) return false;
+  if (!['boss', 'gauntlet', 'herald'].includes(String(r.kind)) || typeof r.id !== 'string' || !stopsOk(r.stops) || r.difficulty !== l.difficulty) return false;
   return isPlayable(t.pick.species) && Array.isArray(t.pick.loadout) && t.pick.loadout.every(moveOk);
 }
 
