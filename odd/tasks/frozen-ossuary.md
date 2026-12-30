@@ -22,20 +22,20 @@ Related: #68 (now in scope, L4); #70 stays pending. Runners: `npx vitest`, `npm 
 - [x] T3 S6, S7 Sima: biome draw, both bosses in the draw, resume of old runs. inline, bb4c7c44
 - [x] T4 S2 (inline, edc9e6ef) overworld map, entrance, unlock chain, records, shrine, music.
 - [x] T5 S4, S5 (inline, edc9e6ef) story: guardian cinematics, the answered plea, town reactions, i18n es/en.
-- T7 S8, S9 Lunatic tier and the villager who offers it. Before T6.
-- T6 GDD, lore references, browser check, gate.
+- [ ] T7 S8, S9 (inline, 17a47858, 4cb5aea1) Lunatic tier and the villager who offers it. Before T6.
+- [ ] T6 (inline, c629df1e) GDD, lore references, browser check, gate.
 
 ## Parity checklist
 
-- [ ] Solo, co-op host and guest, late joiner, reconnect, retry
-- [ ] Save, migrate, sanitize, resume (runs started before this version included)
-- [ ] All tiers, urgent floors, gates, events, altars
-- [ ] Every enemy and boss: brain, telegraph, tier trick, sprites, i18n es/en, proof
-- [ ] Sima: biome, enemies, both bosses, music, names, daily descent
-- [ ] Shrine, records, coins, essences, tutor, evolutions
-- [ ] Map, waystone, plaque, icon, report form, server lists
-- [ ] GDD, lore references, sim and prove
-- [ ] Lunatic: every challenge, dungeon and boss it covers, solo and co-op, records, server lists, i18n
+- [x] Solo, co-op host and guest, late joiner, reconnect, retry: `tests/net/ossuary-coop.test.ts` (same ice, own cold), `tests/net/*` over every dungeon's shared path; no new wire field.
+- [x] Save, migrate, sanitize, resume (runs started before this version included): `tests/app/run-resume.test.ts` (Lunatic oath restored, Lunatic run refused), `tests/app/lunatic-oaths.test.ts` (records merged).
+- [x] All tiers, urgent floors, gates, events, altars: `tests/core/{ossuary,gates,dungeon-events,altar,encounters}.test.ts`.
+- [x] Every enemy and boss: brain, telegraph, tier trick, sprites, i18n es/en, proof: `tests/core/ossuary-enemies.test.ts`, `npm run prove` 642/642 cards and 60/60 fights.
+- [x] Sima: biome, enemies, both bosses, music, names, daily descent: `tests/core/sima-strata.test.ts`, seen in the browser (seed 1, floor 3).
+- [x] Shrine, records, coins, essences, tutor, evolutions: `tests/town/shrine-records.test.ts`, `tests/app/shrine-hall.test.ts`; tutor unchanged (D2).
+- [x] Map, waystone, plaque, icon, report form, server lists: `tests/town/{invierno,world}.test.ts`, `tests/ui/location-plaque-model.test.ts`; parchment map seen; `go test ./...` green, the server lists no dungeon.
+- [x] GDD, lore references, sim and prove: `node tools/lore-graph-check.mjs` OK (295 nodes, 623 edges).
+- [ ] Lunatic: every challenge, dungeon and boss it covers, solo and co-op, records, server lists, i18n: `tests/core/lunatic.test.ts`, `tests/app/lunatic-oaths.test.ts`, an oath fought in the browser. Waits for the heavy Senda proofs.
 
 ## Log
 
@@ -52,3 +52,4 @@ Related: #68 (now in scope, L4); #70 stays pending. Runners: `npx vitest`, `npm 
 - D4 agent: `tools/lunatic-band.ts` measures how much of the rule each card takes and its HP. 352 factors, 94 cards eased, 4 gaps where no melee opening exists (Aegislash 3, Decidueye 1; survivable, their timer ends them). Dhelmise takes none of the pattern (ease 0 on her six moves): on Lunatic she keeps the Nightmare pattern with 1 to 1.57 times the HP.
 - D5 agent: an oath opens on Lunatic once won on Nightmare; a Senda's oath opens with its chapter III on Nightmare. It pays coins once (600, 1200, 800 a Senda). No shiny moved: #68 asks the owner.
 - D6 agent: a Senda's oath card shows its Pokémon and name; eleven cards read «Último...» before (seen in the browser). On phones under 700 px the tabs drop their icon to fit five tiers.
+- D7 agent: a Senda's oath is sealed when nobody of its family is in the roster (its Nightmare can be won in a room with another Pokémon; the picker opened empty and crashed, seen in the browser).

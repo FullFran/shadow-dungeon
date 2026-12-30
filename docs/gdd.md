@@ -660,6 +660,7 @@ Fuera por hojas incompletas en SpriteCollab: Golurk y Grimmsnarl (su "Shoot" es 
 - **Plantas** (provisional): diez. 1 a 4 generadas, 5 el ventisquero de Mightyena (jefa intermedia, con salida), 6 a 9 generadas, 10 la sala de Froslass. Cada planta tiene su línea.
 - **Placas de hielo** (`src/data/ossuary.ts`, `src/core/ice.ts`): seis de cada diez salas (nunca la de entrada) tienen una. Al andar sobre ella se conserva el impulso: girar cuesta y al soltar sigues resbalando. La voltereta mantiene su línea y lo que queda de ella resbala. Los de tipo Hielo andan como sobre piedra. Salen de la semilla, así que en cooperativo todos ven las mismas.
 - **El frío**: pararse más de 3,5 s en estas plantas deja entrar el frío (un 2,5 % de la vida cada 0,9 s; nunca quita la última). Andar, rodar o atacar lo sacude cuatro veces más rápido de lo que entró. Los de tipo Hielo no lo notan.
+- **Música**: "Cold Sanctuary" (Jonathan Shaw, CC BY 3.0) en las plantas, con un filtro paso bajo en la ventisca (`src/data/music.ts`).
 - **Prisa**: ventisca (la niebla de siempre, vista entre nieve) desde la planta 2 (20 a 40 %) y derrumbe desde la 3 (8 a 15 %).
 - **Enemigos**: Duskull y Bronzor de siempre, y seis nuevos:
 
