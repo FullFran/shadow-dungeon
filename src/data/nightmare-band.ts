@@ -184,6 +184,7 @@ export const NIGHTMARE_CARD_HP: Readonly<Partial<Record<SpellCardId, number>>> =
   'sc-nih-wormhole': 1.64,
   'sc-osf-aurora': 1.94,
   'sc-osf-hanging': 1.28,
+  'sc-osf-last': 1.2,
   'sc-osf-mirrors': 1.16,
   'sc-osf-sleepers': 1.04,
   'sc-osm-circle': 1.31,
@@ -343,5 +344,6 @@ export const NIGHTMARE_CARD_HP: Readonly<Partial<Record<SpellCardId, number>>> =
 export const NIGHTMARE_ECHO_CARD_HP: Readonly<Partial<Record<SpellCardId, number>>> = {
   // echo:begin
   'sc-dhe-chain': 2.12,
+  'sc-osf-last': 1.03,
   // echo:end
 };

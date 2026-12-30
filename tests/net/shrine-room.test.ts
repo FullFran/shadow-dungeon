@@ -99,7 +99,7 @@ describe('shrine trials in an online room', () => {
     expect(parseRoomTrial({ kind: 'herald', id: '12345', difficulty: 'nope' })).toEqual({ kind: 'herald', id: '12345', difficulty: 'easy' });
     for (const bad of [null, 'x', 3, [], { kind: 'run', id: 'a' }, { kind: 'boss', id: 'BAD ID' }, { kind: 'boss', id: 'x'.repeat(41) }, { kind: 'boss' }]) expect(parseRoomTrial(bad)).toBeNull();
     expect(trialRequestOf({ kind: 'boss', id: 'nobody', difficulty: 'easy' })).toBeNull();
-    expect(trialRequestOf({ kind: 'gauntlet', id: 'guardians', difficulty: 'easy' })?.stops.length).toBe(4);
+    expect(trialRequestOf({ kind: 'gauntlet', id: 'guardians', difficulty: 'easy' })?.stops.length).toBe(5);
     expect(trialRequestOf({ kind: 'herald', id: 'abc', difficulty: 'easy' })).toBeNull();
     expect(trialRequestOf({ kind: 'herald', id: '12', difficulty: 'easy' })?.stops[0]?.heraldSeed).toBe(12);
   });

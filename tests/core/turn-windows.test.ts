@@ -31,6 +31,8 @@ const CARD_BOSSES: readonly { species: SpeciesId; room: RoomId }[] = [
   { species: 'dhelmise', room: 'wreck' },
   { species: 'salazzle', room: 'den' },
   { species: 'nihilego', room: 'rift' },
+  { species: 'ossuary-mightyena', room: 'snowdrift' },
+  { species: 'ossuary-froslass', room: 'ossuary' },
 ];
 const CARD_TIERS: readonly Difficulty[] = ['normal', 'hard', 'nightmare'];
 

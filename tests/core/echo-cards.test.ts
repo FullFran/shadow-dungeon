@@ -51,7 +51,8 @@ describe('echo cards: the stages', () => {
         // A full echo keeps the whole bar, but for the cards it plays at its own Nightmare band factor (data/nightmare-band.ts `NIGHTMARE_ECHO_CARD_HP`).
         const total = f.cards.reduce((sum, c) => sum + c.hpShare, 0);
         expect(echoShare(f, 3), `${species} ${d}`).toBeCloseTo(f.cards.reduce((sum, c) => sum + c.hpShare * (f.echoHp?.[c.id] ?? 1), 0) / total, 10);
-        if (d !== 'nightmare') expect(f.echoHp).toBeUndefined();
+        // Below Nightmare only the Ossuary's sisters give an echo an HP of its own (data/ossuary-cards.ts).
+        if (d !== 'nightmare') expect(Object.keys(f.echoHp ?? {}), `${species} ${d}`).toEqual(species === 'ossuary-mightyena' && d === 'hard' ? ['sc-osm-sisters'] : []);
         expect(echoShare(f, 1)).toBeLessThanOrEqual(1);
         if (f.cards.some((c) => (c.phase2 || c.lastSpell) && c.hpShare > 0)) expect(echoShare(f, 1)).toBeLessThan(1);
         // The same object every time (cached), so the bar, the brain and the renderer agree.

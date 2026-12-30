@@ -102,6 +102,8 @@ const ROOMS: readonly { species: SpeciesId; room: RoomId }[] = [
   { species: 'dhelmise', room: 'wreck' },
   { species: 'salazzle', room: 'den' },
   { species: 'nihilego', room: 'rift' },
+  { species: 'ossuary-mightyena', room: 'snowdrift' },
+  { species: 'ossuary-froslass', room: 'ossuary' },
 ];
 
 describe('in a fight (host step, a guest\'s claimed hit)', () => {

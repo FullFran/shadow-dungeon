@@ -70,9 +70,9 @@ describe('the Sima del Eclipse (data)', () => {
 
   it('the pool is one appendable list: an entry shows up from its min depth with its weight', () => {
     const at1 = endlessSpawns(ENDLESS, 1).pool.map((e) => e.species);
-    expect(at1).toEqual(ENDLESS_POOL.filter((e) => e.minDepth <= 1).map((e) => e.species));
+    expect(at1).toEqual(ENDLESS_POOL.filter((e) => !e.late && e.minDepth <= 1).map((e) => e.species));
     expect(at1).not.toContain('pumpkaboo-super');
-    expect(endlessSpawns(ENDLESS, 40).pool.map((e) => e.species)).toEqual(ENDLESS_POOL.map((e) => e.species));
+    expect(endlessSpawns(ENDLESS, 41).pool.map((e) => e.species)).toEqual(ENDLESS_POOL.map((e) => e.species));
     const appended = endlessSpawns({ ...ENDLESS, pool: [...ENDLESS_POOL, { species: 'trevenant', minDepth: 12, weight: 1 }] }, 12);
     expect(appended.pool.at(-1)).toEqual({ species: 'trevenant', weights: [1] });
     expect(endlessSpawns(ENDLESS, 1).pool.find((e) => e.species === 'pumpkaboo-small')?.pack).toBe(3);

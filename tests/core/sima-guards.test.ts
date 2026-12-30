@@ -21,13 +21,13 @@ const roomAt = (seed: number, floor: number): RoomId => {
 const ECHO_ROOMS = ENDLESS.echoes.map((e) => e.room);
 
 describe('the Sima: shuffled bosses', () => {
-  it('the pool holds the five guardians, the three mid-bosses and every shadow, and all of them come out', () => {
-    expect(ECHO_ROOMS).toEqual(['boss', 'hollow', 'roost', 'wreck', 'rift', 'vault', 'grotto', 'den']);
+  it('the pool holds the six guardians, the four mid-bosses and every shadow, and all of them come out', () => {
+    expect(ECHO_ROOMS).toEqual(['boss', 'hollow', 'roost', 'wreck', 'rift', 'vault', 'grotto', 'den', 'snowdrift', 'ossuary']);
     const met = new Set(SEEDS.flatMap((s) => guardFloors(125).map((f) => roomAt(s, f))));
     expect(met).toEqual(new Set([...ECHO_ROOMS, ...SIMA_SHADOWS.map((b) => b.room)]));
   });
 
-  it('floor 5 is any of the eight guardians and mid-bosses, never a shadow', () => {
+  it('floor 5 is any of the ten guardians and mid-bosses, never a shadow', () => {
     expect(new Set(SEEDS.map((s) => roomAt(s, 5)))).toEqual(new Set(ECHO_ROOMS));
   });
 

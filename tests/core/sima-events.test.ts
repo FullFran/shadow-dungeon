@@ -1,3 +1,4 @@
+import { disguiseOf } from '../../src/core/activation';
 import { describe, expect, it } from 'vitest';
 import { endlessSpawns } from '../../src/core/endless';
 import type { Floor } from '../../src/core/dungeon';
@@ -159,7 +160,8 @@ describe('Sima floor events: rules', () => {
     expect(sleepers(world).length).toBeGreaterThanOrEqual(DEF.monsterHouse.extra);
     expect(sleepers(world).every((e) => e.ai.mode === 'asleep')).toBe(true);
     const inside = step(at(world, { x: event.rect.x + 40, y: event.rect.y + 40 }), IDLE, FIXED_DT_MS);
-    expect(sleepers(inside).every((e) => e.ai.mode !== 'asleep')).toBe(true);
+    // A mimic (Yamask) keeps its disguise until somebody stands beside it.
+    expect(sleepers(inside).every((e) => e.ai.mode !== 'asleep' || disguiseOf(e.species) !== undefined)).toBe(true);
     expect(inside.simaEvent!.woke).toBe(true);
   });
 

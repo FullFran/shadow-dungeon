@@ -3,7 +3,8 @@ import { dungeonById, DUNGEONS, ECLIPSE, planAt, type DungeonId } from '../../sr
 import { ENDLESS_POOL } from '../../src/data/endless';
 import { roleOf, SPECIES_ROLE, threatOf } from '../../src/data/encounters';
 import { EVOLUTIONS, isEvolved, lineRoot } from '../../src/data/evolutions';
-import { SIMA_BANDS } from '../../src/data/sima';
+import { bandsOf, SIMA_BIOMES } from '../../src/data/sima';
+import { firstFloorOf } from '../../src/core/endless';
 import { weightAt, type Floor, type FloorSpawn } from '../../src/core/dungeon';
 import { generatedFloor } from '../../src/core/floor-spawns';
 import { assignLeaders } from '../../src/core/leaders';
@@ -21,6 +22,7 @@ const HOME_BAND: Readonly<Partial<Record<DungeonId, string>>> = {
   'misty-forest': 'forest',
   'flooded-caves': 'caves',
   'toxic-swamp': 'swamp',
+  'frozen-ossuary': 'ossuary',
   'eclipse-chasm': 'forest',
 };
 
@@ -56,9 +58,18 @@ describe('evolved forms: where they walk', () => {
     it(`${species}: in the Sima from the late floors of its stratum`, () => {
       const entry = ENDLESS_POOL.find((e) => e.species === species);
       expect(entry, species).toBeDefined();
-      const band = SIMA_BANDS.find((b) => b.id === HOME_BAND[home])!;
-      expect(entry!.minDepth).toBeGreaterThanOrEqual(band.fromFloor + 5);
-      expect(entry!.minDepth).toBeLessThanOrEqual(band.fromFloor + 8);
+      // Floors 6 to 9 of its stratum, wherever the seed puts it; the Sima's own keeps one floor.
+      for (let i = 0; i < 4; i++) {
+        const strata = SIMA_BIOMES.map((_, k) => SIMA_BIOMES[(k + i) % SIMA_BIOMES.length]!);
+        const bands = bandsOf(home === 'eclipse-chasm' ? SIMA_BIOMES : strata);
+        const first = firstFloorOf(entry!, bands);
+        const band = bands.find((b) => b.id === HOME_BAND[home]);
+        if (!band) expect(first).toBe(41);
+        else {
+          expect(first).toBeGreaterThanOrEqual(band.fromFloor + 5);
+          expect(first).toBeLessThanOrEqual(band.fromFloor + 8);
+        }
+      }
       expect(entry!.pack ?? 1).toBe(1);
     });
   }

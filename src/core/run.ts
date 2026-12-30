@@ -8,7 +8,7 @@ import { chanceAt, CRYPT, dungeonById, floorsOf, musicFor, planAt, roadFor, type
 import type { MusicContext } from '../data/music';
 import { ROOMS, type RoomRect } from '../data/rooms';
 import { addTime, depthScale, descendBonusMs, tickClock } from './endless';
-import { eliteRuleAt } from './sima';
+import { drawStrata, eliteRuleAt, simaBandAt, withStrata } from './sima';
 import { chooseSimaEvent, descendPact, eventBonusMs, placeSimaEvent, rewardOffer } from './sima-events';
 import { insideRect } from './geometry';
 import type { ItemId } from '../data/items';
@@ -93,7 +93,16 @@ export interface RunProgress {
 /** Seed of one generated floor of a run. */
 export const floorSeed = (runSeed: number, floor: number): number => deriveSeed(runSeed, floor);
 
-export const dungeonOf = (run: Pick<RunState, 'dungeon'>): DungeonDef => dungeonById(run.dungeon);
+export function dungeonOf(run: Pick<RunState, 'dungeon'> & Partial<Pick<RunState, 'seed'>>): DungeonDef {
+  const def = dungeonById(run.dungeon);
+  // The Sima of this run: its strata hold the biomes its seed drew (core/sima.ts `drawStrata`).
+  if (!def.endless?.bands || run.seed === undefined) return def;
+  if (lastSima?.def !== def || lastSima.seed !== run.seed) lastSima = { def, seed: run.seed, own: withStrata(def, drawStrata(run.seed)) };
+  return lastSima.own;
+}
+
+/** The last run's Sima, kept so every frame reads the same object (the answer depends on the seed only). */
+let lastSima: { def: DungeonDef; seed: number; own: DungeonDef } | undefined;
 
 /** The plan of the run's floor; with the run seed, the Sima's Senda bosses too (core/sima-story.ts: a wound on its echo floors, a lost shadow on a stray floor). */
 export const floorPlanOf = (run: Pick<RunState, 'floor' | 'dungeon'> & Partial<Pick<RunState, 'seed'>>): FloorPlan => runPlanAt(dungeonOf(run), run.floor, run.seed)!;
@@ -300,7 +309,8 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
   const water = dungeonOf(run).water;
   const wet = water ? { ...loaded.arena, water: shallowWater(floor, water) } : loaded.arena;
   // The Frozen Ossuary's ice sheets and its cold (core/ice.ts), from the floor seed too.
-  const arena = dungeonOf(run).ice ? { ...wet, ice: iceSheets(floor), cold: true as const } : wet;
+  const band = endless?.bands ? simaBandAt(endless.bands, run.floor) : undefined;
+  const arena = dungeonOf(run).ice || band?.ice ? { ...wet, ice: iceSheets(floor), cold: true as const } : wet;
   const placed = wisp ? { ...loaded, arena, berries: [...berries, ...wisp.berries], wisp: { cache: wisp.cache } } : { ...loaded, arena, berries };
   // The Toxic Swamp's pools come from the floor seed too, so every peer places the same ones.
   const pooled = dungeonOf(run).toxicPools ? { ...placed, pools: placePools(floor, seed) } : placed;
@@ -310,7 +320,9 @@ function enterFloor(entering: WorldState, run: RunState, party = presentPartySiz
   const event = floorEventOf(run, floor, tier);
   const withEvent = event && eventRules ? placeSimaEvent(pooled, event, floor, seed, run.floor, eventRules, floorEventPool(dungeonOf(run), run.floor, tier), tier) : pooled;
   // Outside the Sima the event names its dungeon: the step and the HUD follow that dungeon's rules.
-  const evented = withEvent.simaEvent && !endless ? { ...withEvent, simaEvent: { ...withEvent.simaEvent, dungeon: run.dungeon } } : withEvent;
+  // In the Sima it carries the run's strata instead, so what it brings later comes from the same pool.
+  const origin = endless ? (endless.bands ? { strata: endless.bands.map((b) => b.id) } : {}) : { dungeon: run.dungeon };
+  const evented = withEvent.simaEvent ? { ...withEvent, simaEvent: { ...withEvent.simaEvent, ...origin } } : withEvent;
   // The hunter already pushes (no gate then); a key gate beside a wave room becomes a seal (their doors must not mix).
   const gate = event?.kind === 'hunter' ? null : drawnGate === 'key' && event?.kind === 'waves' ? 'seal' : drawnGate;
   return gate ? placeGate(evented, gate, floor) : evented;

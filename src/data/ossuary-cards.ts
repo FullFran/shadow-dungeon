@@ -142,7 +142,9 @@ const lastWord = (hpShare: number): SpellCardDef =>
     step(900, { kind: 'fan', fans: 4, perFan: 5, spreadDeg: 60, gapMs: 560, aim: 'each', shot: wisp(17, 200) }),
   ], { lastSpell: true });
 
-const fight = (k: Tier, hpScale: Tier4<number>, cards: readonly SpellCardDef[]): CardFightDef => registerCards({ ...FIGHT, maxShots: MAX_SHOTS[k], power: POWER[k], hpScale: hpScale[k], cards });
+/** In a Sima echo the sisters hold half their HP: its shorter timer leaves too few openings for the whole segment. */
+const ECHO_HP = { 'sc-osm-sisters': 0.48 } as const;
+const fight = (k: Tier, hpScale: Tier4<number>, cards: readonly SpellCardDef[]): CardFightDef => registerCards({ ...FIGHT, ...(k === 2 && cards.some((c) => c.id in ECHO_HP) ? { echoHp: ECHO_HP } : {}), maxShots: MAX_SHOTS[k], power: POWER[k], hpScale: hpScale[k], cards });
 const perTier = (cards: (k: Tier) => readonly SpellCardDef[], hpScale: Tier4<number>): Tier4<CardFightDef> => TIERS.map((k) => fight(k, hpScale, cards(k))) as unknown as Tier4<CardFightDef>;
 
 const MIGHTYENA_CARDS: Tier4<readonly SpellCardDef[]> = [
@@ -155,7 +157,7 @@ const FROSLASS_CARDS: Tier4<readonly SpellCardDef[]> = [
   [hanging(0, 0.34), mirrors(0, 0.33), aurora(0, 0.33)],
   [hanging(1, 0.25), mirrors(1, 0.25), callers(1, 0.25), aurora(1, 0.25)],
   [hanging(2, 0.2), mirrors(2, 0.2), callers(2, 0.2), aurora(2, 0.2), whiteout(2), sleepers(2, 0.2)],
-  [hanging(3, 0.18), mirrors(3, 0.18), callers(3, 0.19), aurora(3, 0.18), whiteout(3), sleepers(3, 0.18), lastWord(0.09)],
+  [hanging(3, 0.185), mirrors(3, 0.185), callers(3, 0.1924), aurora(3, 0.185), whiteout(3), sleepers(3, 0.185), lastWord(0.0676)],
 ];
 
 export type OssuaryBossId = 'ossuary-mightyena' | 'ossuary-froslass';
@@ -163,5 +165,5 @@ export type OssuaryBossId = 'ossuary-mightyena' | 'ossuary-froslass';
 /** Both bosses' fights, Easy to Nightmare (`hpScale` fitted so every card meets its kill margin, src/sim/prove.ts). */
 export const OSSUARY_FIGHTS: Readonly<Record<OssuaryBossId, Tier4<CardFightDef>>> = {
   'ossuary-mightyena': perTier((k) => MIGHTYENA_CARDS[k], [0.7, 0.9, 0.95, 0.95]),
-  'ossuary-froslass': perTier((k) => FROSLASS_CARDS[k], [0.65, 0.85, 0.9, 0.9]),
+  'ossuary-froslass': perTier((k) => FROSLASS_CARDS[k], [0.65, 0.85, 0.9, 0.878]),
 };

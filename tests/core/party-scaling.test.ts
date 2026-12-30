@@ -80,7 +80,7 @@ describe('party size (core/party.ts)', () => {
   });
 
   it('classes guardians, mid-bosses and echoes as bosses, the rest as regular enemies', () => {
-    for (const s of ['aegislash', 'sableye', 'trevenant', 'decidueye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego', 'eclipse-echo'] as const) expect(isBossClass(s)).toBe(true);
+    for (const s of ['aegislash', 'sableye', 'trevenant', 'decidueye', 'lanturn', 'dhelmise', 'salazzle', 'nihilego', 'ossuary-mightyena', 'ossuary-froslass', 'eclipse-echo'] as const) expect(isBossClass(s)).toBe(true);
     for (const s of ['poochyena', 'gastly', 'pawniard'] as const) expect(isBossClass(s)).toBe(false);
   });
 

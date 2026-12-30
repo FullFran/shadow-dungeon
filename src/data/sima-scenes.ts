@@ -1,4 +1,4 @@
-import type { SimaBandId } from './sima';
+import type { SimaStratumScene } from './sima';
 
 /**
  * The Sima del Eclipse's cinematics (docs/sima-redesign.md §5) as data: still
@@ -78,7 +78,7 @@ export interface SimaBeat {
 
 export type SimaSceneId =
   | 'mouth'
-  | `stratum-${Exclude<SimaBandId, 'crypt'>}`
+  | SimaStratumScene
   | 'own-shadow'
   | 'first-name'
   | 'someone'
@@ -92,7 +92,7 @@ const b = (stage: SimaStage, pose?: SimaBeat['pose'], key?: string): SimaBeat =>
 export const SIMA_SCENES: Record<SimaSceneId, readonly SimaBeat[]> = {
   // 5.1 The mouth: before the first descent (after the villagers' pleas in the town).
   mouth: [b('rim'), b('fall'), b('rim-shadow', 'Idle'), b('black'), b('voice')],
-  // 5.2 The strata: the first time you reach 11, 21, 31 and 41.
+  // 5.2 The strata: the first time you reach 11, 21, 31 and 41. They belong to the stage of the fall, whatever biome the run drew there; the ids keep the names of the first order (they are saved as seen).
   'stratum-forest': [b('roots'), b('loop'), b('back', 'Walk')],
   'stratum-caves': [b('bell'), b('names'), b('bell')],
   'stratum-swamp': [b('mirror'), b('backs'), b('backs')],

@@ -1,6 +1,6 @@
 import { TIERS, type Difficulty, type EliteRule } from '../data/difficulty';
-import { dungeonById, type TilePalette } from '../data/dungeons';
-import { SQUAD_CHANCE, type SimaBand, type SimaElites, type SimaSquad } from '../data/sima';
+import { dungeonById, type DungeonDef, type TilePalette } from '../data/dungeons';
+import { bandsOf, SIMA_ABYSS, SIMA_BIOMES, SIMA_STRATA, SQUAD_CHANCE, type SimaBand, type SimaBandId, type SimaElites, type SimaSquad } from '../data/sima';
 import type { Floor, FloorSpawn } from './dungeon';
 import { deriveSeed, nextRandom } from './rng';
 
@@ -20,6 +20,26 @@ export function simaBandIndex(bands: readonly SimaBand[], floor: number): number
 }
 
 export const simaBandAt = (bands: readonly SimaBand[], floor: number): SimaBand => bands[simaBandIndex(bands, floor)]!;
+
+const BIOME_SALT = 0xb10e;
+
+/**
+ * The biomes of a run's strata, top to bottom (odd/tasks/frozen-ossuary.md S7):
+ * its seed shuffles them and none repeats; the abyss is always the bottom. A
+ * function of the seed only: every peer of a shared run, and everyone on the
+ * daily descent, goes down through the same places.
+ */
+export const drawStrata = (seed: number): SimaBandId[] => [
+  ...SIMA_BIOMES.map((b, i) => ({ id: b.id, key: nextRandom(deriveSeed(deriveSeed(seed, BIOME_SALT), i)).value }))
+    .sort((x, y) => x.key - y.key)
+    .slice(0, SIMA_STRATA.length - 1)
+    .map((d) => d.id),
+  SIMA_ABYSS.id,
+];
+
+/** An endless dungeon whose strata hold these biomes. */
+export const withStrata = (def: DungeonDef, strata: readonly SimaBandId[]): DungeonDef =>
+  def.endless ? { ...def, endless: { ...def.endless, bands: bandsOf(strata.flatMap((id) => SIMA_BIOMES.find((b) => b.id === id) ?? [])) } } : def;
 
 /** True on the first floor of a new band (floor 1 opens with the dungeon's own title instead). */
 export const bandStartsAt = (bands: readonly SimaBand[], floor: number): boolean => floor > 1 && simaBandIndex(bands, floor) !== simaBandIndex(bands, floor - 1);

@@ -9,7 +9,7 @@ import type { GateKind } from '../data/encounters';
 import { chooseGate } from './gates';
 import { assignLeaders } from './leaders';
 import { deriveSeed } from './rng';
-import { simaSquads } from './sima';
+import { simaSquads, withStrata } from './sima';
 import { simaEventKind, type RiftRoll, type SimaEventState } from './sima-events';
 import { giftOn, riftRules, type RunRift } from './sima-rifts';
 import type { SpeciesId } from '../data/species';
@@ -65,6 +65,12 @@ export function holdsWaveRoom(def: DungeonDef, runSeed: number, floor: number, k
 
 /** The rules of an event on the floor: its dungeon's; one that names none is the Sima's. */
 export const eventRulesOf = (event: Pick<SimaEventState, 'dungeon'>): SimaEvents => floorEventRules(event.dungeon ? dungeonById(event.dungeon) : ECLIPSE)!;
+
+/** The dungeon an event stands in: the one it names, or the Sima with the strata of its run. */
+export function eventDungeonOf(event: Pick<SimaEventState, 'dungeon' | 'strata'>): DungeonDef {
+  if (event.dungeon) return dungeonById(event.dungeon);
+  return event.strata ? withStrata(ECLIPSE, event.strata) : ECLIPSE;
+}
 
 /** The species an event's own enemies are drawn from at this floor (`weights[0]`, core/sima-events.ts): the depth's pool at the tier, by the dungeon's weights there. */
 export function floorEventPool(def: DungeonDef, floor: number, tier: Difficulty): readonly { species: SpeciesId; weights: readonly number[] }[] {

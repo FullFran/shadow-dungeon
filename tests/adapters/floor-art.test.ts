@@ -7,7 +7,7 @@ import { isWall, TILE } from '../../src/core/tiles';
 import { iceSheets } from '../../src/core/ice';
 import { shallowWater } from '../../src/core/water';
 import { CAVES, CHALLENGES, DUNGEONS, SENDA_ROADS, TUTORIAL } from '../../src/data/dungeons';
-import { SIMA_BANDS } from '../../src/data/sima';
+import { bandsOf, SIMA_BANDS, SIMA_BIOMES } from '../../src/data/sima';
 import { ART_THEMES, artThemeOf, floorProps, floorVariant, floorSignature, THEME_SETS } from '../../src/adapters/floor-art';
 
 /** The dungeon art pass (odd/tasks/dungeon-art-pass.md): presentation only, placed from the floor every peer shares. */
@@ -40,7 +40,7 @@ describe('dungeon art sets', () => {
   });
 
   it('gives every Sima band a decoration set, the abyss its own', () => {
-    for (const band of SIMA_BANDS) {
+    for (const band of [...SIMA_BANDS, ...bandsOf(SIMA_BIOMES.slice(1))]) {
       const theme = artThemeOf(band.decor ?? null, band.abyss === true);
       expect(ART_THEMES, band.id).toContain(theme);
       expect(theme).toBe(band.abyss ? 'abyss' : band.decor);

@@ -9,27 +9,45 @@ import type { SpeciesId } from './species';
  * core/sima.ts.
  */
 
-export type SimaBandId = 'crypt' | 'forest' | 'caves' | 'swamp' | 'abyss';
+/** The five biomes a run can meet on its way down, and the abyss under them. */
+export type SimaBandId = 'crypt' | 'forest' | 'caves' | 'swamp' | 'ossuary' | 'abyss';
 
 /**
- * A depth band: the look of a stretch of floors. The first ones borrow a
- * dungeon's palette (and decoration); the abyss has its own palette and
- * floats its rooms over the void (presentation only: walls still block).
+ * A biome of the Sima: the look and the enemies of a stretch of floors
+ * (data/endless.ts `ENDLESS_POOL` `bands`). The first ones borrow a dungeon's
+ * palette (and decoration); the abyss has its own palette and floats its
+ * rooms over the void (presentation only: walls still block).
  */
-export interface SimaBand {
+export interface SimaBiome {
   id: SimaBandId;
-  /** First floor of the band; it lasts until the next band's. */
-  fromFloor: number;
-  /** A dungeon's palette (by id) or the band's own. */
+  /** A dungeon's palette (by id) or the biome's own. */
   palette: DungeonId | TilePalette;
   decor?: DungeonDef['decor'];
   /** Rooms are rock islands over the void, with red light falling through it. */
   abyss?: true;
+  /** Its floors keep their dungeon's ice sheets and cold (core/ice.ts). */
+  ice?: true;
   nameKey: string;
-  subtitleKey: string;
-  /** One line per floor on the floor card, in turn. */
+  /** What the place itself says; the stratum adds the lines of its stage. */
   loreKeys: readonly string[];
 }
+
+/** A stage of the fall: tied to the depth, whatever biome the run meets there. */
+export interface SimaStratum {
+  /** First floor of the stratum; it lasts until the next one's. */
+  fromFloor: number;
+  /** "Estrato II". */
+  stratumKey: string;
+  subtitleKey: string;
+  loreKeys: readonly string[];
+  /** The scene of its threshold (data/sima-scenes.ts); none on the first. */
+  scene?: SimaStratumScene;
+}
+
+export type SimaStratumScene = 'stratum-forest' | 'stratum-caves' | 'stratum-swamp' | 'stratum-abyss';
+
+/** A depth band: a stratum and the biome that fills it. */
+export type SimaBand = SimaBiome & SimaStratum;
 
 /** The abyss: violet void, rust-red rock, the eclipse's light on the rims. */
 export const ABYSS_PALETTE: TilePalette = {
@@ -48,17 +66,40 @@ export const ABYSS_PALETTE: TilePalette = {
   pillarSide: '#331c2a',
 };
 
-const loreKeys = (band: SimaBandId, count: number): string[] => Array.from({ length: count }, (_, i) => `sima.band.${band}.lore.${i + 1}`);
+const lines = (prefix: string, count: number): string[] => Array.from({ length: count }, (_, i) => `${prefix}.lore.${i + 1}`);
+const biome = (id: SimaBandId, palette: SimaBiome['palette'], lore: number, more: Pick<SimaBiome, 'decor' | 'abyss' | 'ice'>): SimaBiome => ({ id, palette, ...more, nameKey: `sima.band.${id}.name`, loreKeys: lines(`sima.band.${id}`, lore) });
 
-/** Bands every 10 floors; append one to deepen the Sima (the last one lasts forever). */
-export const SIMA_BANDS: readonly SimaBand[] = [
-  { id: 'crypt', fromFloor: 1, palette: 'crypt-of-the-sword-king', decor: 'crypt', nameKey: 'sima.band.crypt.name', subtitleKey: 'sima.band.crypt.subtitle', loreKeys: loreKeys('crypt', 4) },
-  { id: 'forest', fromFloor: 11, palette: 'misty-forest', decor: 'forest', nameKey: 'sima.band.forest.name', subtitleKey: 'sima.band.forest.subtitle', loreKeys: loreKeys('forest', 4) },
-  // Integration (2026-10-25): the Flooded Caves and the Toxic Swamp lend their look to the next two strata; the abyss comes after them.
-  { id: 'caves', fromFloor: 21, palette: 'flooded-caves', decor: 'caves', nameKey: 'sima.band.caves.name', subtitleKey: 'sima.band.caves.subtitle', loreKeys: loreKeys('caves', 4) },
-  { id: 'swamp', fromFloor: 31, palette: 'toxic-swamp', decor: 'swamp', nameKey: 'sima.band.swamp.name', subtitleKey: 'sima.band.swamp.subtitle', loreKeys: loreKeys('swamp', 4) },
-  { id: 'abyss', fromFloor: 41, palette: ABYSS_PALETTE, abyss: true, nameKey: 'sima.band.abyss.name', subtitleKey: 'sima.band.abyss.subtitle', loreKeys: loreKeys('abyss', 5) },
+/** The biomes a run draws its strata from (core/sima.ts `drawStrata`): append one to widen the draw. */
+export const SIMA_BIOMES: readonly SimaBiome[] = [
+  biome('crypt', 'crypt-of-the-sword-king', 2, { decor: 'crypt' }),
+  biome('forest', 'misty-forest', 3, { decor: 'forest' }),
+  biome('caves', 'flooded-caves', 3, { decor: 'caves' }),
+  biome('swamp', 'toxic-swamp', 3, { decor: 'swamp' }),
+  biome('ossuary', 'frozen-ossuary', 3, { decor: 'ossuary', ice: true }),
 ];
+
+/** Under every other biome, always the last. */
+export const SIMA_ABYSS: SimaBiome = biome('abyss', ABYSS_PALETTE, 4, { abyss: true });
+
+const stratum = (n: number, fromFloor: number, lore: number, scene?: SimaStratumScene): SimaStratum => ({ fromFloor, stratumKey: `sima.stratum.${n}.name`, subtitleKey: `sima.stratum.${n}.subtitle`, loreKeys: lines(`sima.stratum.${n}`, lore), ...(scene ? { scene } : {}) });
+
+/** The stages of the fall, every 10 floors; the last one lasts forever and is the abyss's. */
+export const SIMA_STRATA: readonly SimaStratum[] = [stratum(1, 1, 3), stratum(2, 11, 1, 'stratum-forest'), stratum(3, 21, 1, 'stratum-caves'), stratum(4, 31, 1, 'stratum-swamp'), stratum(5, 41, 1, 'stratum-abyss')];
+
+/** The bands of a run whose strata hold `biomes` in this order, the abyss under them. A band opens with its biome's line, then its stage's. */
+export const bandsOf = (biomes: readonly SimaBiome[]): SimaBand[] =>
+  SIMA_STRATA.map((s, i) => {
+    const b = i === SIMA_STRATA.length - 1 ? SIMA_ABYSS : biomes[i]!;
+    const [first, ...rest] = b.loreKeys;
+    return { ...b, ...s, loreKeys: [first!, ...s.loreKeys, ...rest] };
+  });
+
+/**
+ * The nominal bands: the yardstick of what a floor is worth (core/fairness.ts
+ * `expectedLevel`) and the depths of the milestones. A run draws its own from
+ * its seed (core/sima.ts `drawStrata`), so the way down is never the same.
+ */
+export const SIMA_BANDS: readonly SimaBand[] = bandsOf(SIMA_BIOMES);
 
 /**
  * Tougher, not more (user feedback 2026-10-25): depth brings elites, tinted
@@ -121,6 +162,9 @@ export const SIMA_SQUADS: readonly SimaSquad[] = [
   // The Crypt's second wave: a ward behind a tank, a boomerang with a gunner.
   { minDepth: 6, members: ['bronzor', 'golett'] },
   { minDepth: 9, members: ['honedge', 'dusclops'] },
+  // The Frozen Ossuary: hanging snowflakes over a slide, a dash past a keystone's slow wisp.
+  { minDepth: 10, members: ['snorunt', 'cryogonal'] },
+  { minDepth: 14, members: ['sneasel', 'spiritomb'] },
 ];
 
 /** Chance that a room with two or more enemies holds a squad instead: from floor 4, rising, capped. */

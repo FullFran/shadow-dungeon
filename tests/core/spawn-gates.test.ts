@@ -3,7 +3,8 @@ import type { SpawnEntry } from '../../src/data/dungeon';
 import { CHALLENGES, CRYPT, DUNGEONS, ECLIPSE, SENDA_ROADS, TUTORIAL, type DungeonDef } from '../../src/data/dungeons';
 import { atLeast, DIFFICULTIES } from '../../src/data/difficulty';
 import { ENDLESS, ENDLESS_POOL } from '../../src/data/endless';
-import { SIMA_BANDS } from '../../src/data/sima';
+import { SIMA_BANDS, SIMA_BIOMES } from '../../src/data/sima';
+import { withStrata } from '../../src/core/sima';
 import type { SpeciesId } from '../../src/data/species';
 import { tieredSpawns } from '../../src/core/difficulty';
 import { generateFloor } from '../../src/core/dungeon';
@@ -52,9 +53,9 @@ describe('difficulty gates on pool entries (minDifficulty)', () => {
 });
 
 describe('Sima strata (bands)', () => {
-  const bandIds = new Set(SIMA_BANDS.map((b) => b.id));
+  const bandIds = new Set([...SIMA_BIOMES, ...SIMA_BANDS].map((b) => b.id));
   /** The band whose look borrows a main dungeon (palette = dungeon id). */
-  const bandOfDungeon = new Map(SIMA_BANDS.filter((b) => !b.abyss).map((b) => [b.palette, b.id]));
+  const bandOfDungeon = new Map(SIMA_BIOMES.map((b) => [b.palette, b.id]));
 
   it('weighs an entry three times inside its bands, half outside, as is without bands', () => {
     expect(bandWeight({ bands: ['crypt'] }, 'crypt', 2)).toBe(6);
@@ -70,13 +71,19 @@ describe('Sima strata (bands)', () => {
     }
   });
 
-  it.each(SIMA_BANDS.filter((b) => !b.abyss).map((b) => [b.id, b] as const))('the %s stratum draws mostly its own biome (at least 40 %% of the weight mid-band)', (id, band) => {
-    const floor = band.fromFloor + 5;
-    const pool = endlessSpawns(ENDLESS, floor).pool;
+  it.each(SIMA_BIOMES.map((b) => b.id))('the %s draws mostly its own biome in any stratum (at least 40 %% of the weight mid-band)', (id) => {
     const own = new Set(ENDLESS_POOL.filter((e) => e.bands?.includes(id)).map((e) => e.species));
-    const total = pool.reduce((s, e) => s + e.weights[0]!, 0);
-    const mine = pool.filter((e) => own.has(e.species)).reduce((s, e) => s + e.weights[0]!, 0);
-    expect(mine / total).toBeGreaterThanOrEqual(0.4);
+    const others = SIMA_BIOMES.map((b) => b.id).filter((b) => b !== id);
+    for (let at = 0; at < 4; at++) {
+      const strata = [...others.slice(0, at), id, ...others.slice(at)].slice(0, 4);
+      const endless = withStrata(ECLIPSE, strata).endless!;
+      const share = (floor: number) => {
+        const pool = endlessSpawns(endless, floor).pool;
+        return pool.filter((e) => own.has(e.species)).reduce((s, e) => s + e.weights[0]!, 0) / pool.reduce((s, e) => s + e.weights[0]!, 0);
+      };
+      expect(share(at * 10 + 6), `stratum ${at + 1}`).toBeGreaterThanOrEqual(0.4);
+      expect(share(at * 10 + 1), `first floor of stratum ${at + 1}`).toBeGreaterThanOrEqual(0.25);
+    }
   });
 });
 

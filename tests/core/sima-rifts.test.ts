@@ -239,6 +239,6 @@ describe('rifts: read from outside', () => {
   it('the wound floors open rifts like any boss', () => {
     expect(isWoundFloor(ENDLESS, 35)).toBe(true);
     expect(roomExits(startRun(5, {}, 35, ECL).run).every((e) => e.rift)).toBe(true);
-    expect(dungeonOf(startRun(5, {}, 35, ECL).run)).toBe(ECLIPSE);
+    expect(dungeonOf(startRun(5, {}, 35, ECL).run).id).toBe(ECLIPSE.id);
   });
 });

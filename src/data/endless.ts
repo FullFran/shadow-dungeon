@@ -31,6 +31,8 @@ export interface EndlessPoolEntry {
    * stratum draws mostly its own biome. Absent = the same everywhere.
    */
   bands?: readonly SimaBandId[];
+  /** `minDepth` counts from the first floor of its biome's stratum (from the abyss on, if the run never crosses that biome): an evolved form shows up late in its own land, however high the seed put it. */
+  late?: true;
   /** Only runs at this tier or harder draw it (as `SpawnEntry.minDifficulty`). */
   minDifficulty?: Difficulty;
   /** A rare spawn (as `SpawnEntry.rare`): weight at most 0.25. */
@@ -46,13 +48,13 @@ export const ENDLESS_POOL: readonly EndlessPoolEntry[] = [
   // The remastered Crypt's new enemies, from the floors they first walk
   // there (CRYPT_SPAWNS): Duskull and a Pawniard pair from 2, Golett from 3.
   // Sableye stays the Crypt's mid-boss (no vault echo).
-  { species: 'duskull', minDepth: 2, weight: 2, bands: ['crypt'] },
+  { species: 'duskull', minDepth: 2, weight: 2, bands: ['crypt', 'ossuary'] },
   { species: 'pawniard', minDepth: 2, weight: 1, pack: 2, perDepth: 0.05, bands: ['crypt'] },
   { species: 'golett', minDepth: 3, weight: 1, perDepth: 0.1, bands: ['crypt'] },
   // The Crypt's second wave (odd/tasks/enemy-variety-crypt.md): its stratum's own, with its tier gates; half weights,
   // the stratum already triples them (the experience per floor stays within the encounters test's bound).
   { species: 'honedge', minDepth: 1, weight: 0.5, bands: ['crypt'] },
-  { species: 'bronzor', minDepth: 2, weight: 0.5, bands: ['crypt'] },
+  { species: 'bronzor', minDepth: 2, weight: 0.5, bands: ['crypt', 'ossuary'] },
   { species: 'yamask', minDepth: 2, weight: 0.5, bands: ['crypt'] },
   { species: 'murkrow', minDepth: 4, weight: 0.5, bands: ['crypt'], minDifficulty: 'normal' },
   { species: 'klefki', minDepth: 4, weight: 0.2, bands: ['crypt'], rare: true, minDifficulty: 'hard' },
@@ -91,29 +93,36 @@ export const ENDLESS_POOL: readonly EndlessPoolEntry[] = [
   { species: 'venipede', minDepth: 9, weight: 1, pack: 2, perDepth: 0.02, bands: ['swamp'] },
   { species: 'salandit', minDepth: 10, weight: 1, perDepth: 0.06, bands: ['swamp'] },
   { species: 'skrelp', minDepth: 11, weight: 1, perDepth: 0.05, bands: ['swamp'] },
-  // Evolved forms (data/evolutions.ts) from the late floors of their dungeon's stratum (data/sima.ts
-  // SIMA_BANDS: I Crypt 1-10, II Forest 11-20, III Caves 21-30, IV Swamp 31-40); Houndoom, the Sima's
-  // own, late in stratum II. One at a time: the Sima's budget is small and they cost one more than their line.
-  { species: 'mightyena', minDepth: 6, weight: 1, perDepth: 0.04, bands: ['crypt'] },
-  { species: 'haunter', minDepth: 7, weight: 1, perDepth: 0.04, bands: ['crypt'] },
-  { species: 'dusclops', minDepth: 7, weight: 1, perDepth: 0.04, bands: ['crypt'] },
-  { species: 'bisharp', minDepth: 8, weight: 1, perDepth: 0.04, bands: ['crypt'] },
-  { species: 'gengar', minDepth: 9, weight: 1, perDepth: 0.04, bands: ['crypt'] },
-  { species: 'breloom', minDepth: 16, weight: 1, perDepth: 0.04, bands: ['forest'] },
-  { species: 'noctowl', minDepth: 16, weight: 1, perDepth: 0.04, bands: ['forest'] },
-  { species: 'drifblim', minDepth: 17, weight: 1, perDepth: 0.04, bands: ['forest'] },
-  { species: 'ariados', minDepth: 17, weight: 1, perDepth: 0.04, bands: ['forest'] },
-  { species: 'morgrem', minDepth: 18, weight: 1, perDepth: 0.04, bands: ['forest'] },
+  // Frozen Ossuary: slides, cuts and hanging snowflakes; Spiritomb waits deeper. Mightyena stays its mid-boss.
+  { species: 'snorunt', minDepth: 1, weight: 1.5, pack: 2, perDepth: -0.02, bands: ['ossuary'] },
+  { species: 'sneasel', minDepth: 3, weight: 1, perDepth: 0.04, bands: ['ossuary'] },
+  { species: 'cryogonal', minDepth: 4, weight: 1, perDepth: 0.05, bands: ['ossuary'] },
+  { species: 'spiritomb', minDepth: 7, weight: 1, perDepth: 0.05, bands: ['ossuary'] },
+  // Evolved forms (data/evolutions.ts): `late`, from the last floors of their biome's stratum, wherever the run's
+  // seed put it; Houndoom, the Sima's own, from floor 18. One at a time: the Sima's budget is small and they cost
+  // one more than their line.
+  { species: 'mightyena', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['crypt'] },
+  { species: 'haunter', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['crypt'] },
+  { species: 'dusclops', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['crypt'] },
+  { species: 'bisharp', minDepth: 8, late: true, weight: 1, perDepth: 0.04, bands: ['crypt'] },
+  { species: 'gengar', minDepth: 9, late: true, weight: 1, perDepth: 0.04, bands: ['crypt'] },
+  { species: 'breloom', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['forest'] },
+  { species: 'noctowl', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['forest'] },
+  { species: 'drifblim', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['forest'] },
+  { species: 'ariados', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['forest'] },
+  { species: 'morgrem', minDepth: 8, late: true, weight: 1, perDepth: 0.04, bands: ['forest'] },
   { species: 'houndoom', minDepth: 18, weight: 1, perDepth: 0.04 },
-  { species: 'golbat', minDepth: 26, weight: 1, perDepth: 0.04, bands: ['caves'] },
-  { species: 'kingler', minDepth: 26, weight: 1, perDepth: 0.04, bands: ['caves'] },
-  { species: 'octillery', minDepth: 27, weight: 1, perDepth: 0.04, bands: ['caves'] },
-  { species: 'crawdaunt', minDepth: 28, weight: 1, perDepth: 0.04, bands: ['caves'] },
-  { species: 'arbok', minDepth: 36, weight: 1, perDepth: 0.04, bands: ['swamp'] },
-  { species: 'skuntank', minDepth: 36, weight: 1, perDepth: 0.04, bands: ['swamp'] },
-  { species: 'weezing', minDepth: 37, weight: 1, perDepth: 0.04, bands: ['swamp'] },
-  { species: 'muk', minDepth: 37, weight: 1, perDepth: 0.04, bands: ['swamp'] },
-  { species: 'toxicroak', minDepth: 38, weight: 1, perDepth: 0.04, bands: ['swamp'] },
+  { species: 'golbat', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['caves'] },
+  { species: 'kingler', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['caves'] },
+  { species: 'octillery', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['caves'] },
+  { species: 'crawdaunt', minDepth: 8, late: true, weight: 1, perDepth: 0.04, bands: ['caves'] },
+  { species: 'arbok', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['swamp'] },
+  { species: 'skuntank', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['swamp'] },
+  { species: 'weezing', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['swamp'] },
+  { species: 'muk', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['swamp'] },
+  { species: 'toxicroak', minDepth: 8, late: true, weight: 1, perDepth: 0.04, bands: ['swamp'] },
+  { species: 'glalie', minDepth: 6, late: true, weight: 1, perDepth: 0.04, bands: ['ossuary'] },
+  { species: 'weavile', minDepth: 7, late: true, weight: 1, perDepth: 0.04, bands: ['ossuary'] },
 ];
 
 /** A guardian echo: the arena of a guardian (or mid-boss) and the track it fights to. */
@@ -198,6 +207,9 @@ export const ENDLESS: EndlessDef = {
     { room: 'vault', music: 'guardian' },
     { room: 'grotto', music: 'caves-guardian' },
     { room: 'den', music: 'forest-guardian' },
+    // The Frozen Ossuary's two.
+    { room: 'snowdrift', music: 'guardian' },
+    { room: 'ossuary', music: 'caves-guardian' },
   ],
   // The Sima's own boss on 10, 20, 30...; the guardian echoes keep 5, 15, 25... in turn.
   eclipseEvery: 10,

@@ -26,7 +26,7 @@ describe('the Sima\'s cinematics', () => {
   });
 
   it('a threshold for every stratum after the first; the mouth, the breaking point and the return', () => {
-    for (const band of SIMA_BANDS.slice(1)) expect(SIMA_SCENE_IDS).toContain(`stratum-${band.id}`);
+    for (const band of SIMA_BANDS.slice(1)) expect(SIMA_SCENE_IDS).toContain(band.scene);
     for (const id of ['mouth', 'own-shadow', 'first-name', 'someone', 'someone-known', 'lost', 'return', 'return-short'] as const) expect(SIMA_SCENES[id].length).toBeGreaterThan(0);
   });
 

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { bandLoreKey, bandStartsAt, simaBandAt, simaBandIndex, simaPalette } from '../../src/core/sima';
 import { CAVES, CRYPT, ECLIPSE, FOREST, SWAMP } from '../../src/data/dungeons';
 import { ENDLESS } from '../../src/data/endless';
-import { SIMA_BANDS } from '../../src/data/sima';
+import { bandsOf, SIMA_BANDS, SIMA_BIOMES } from '../../src/data/sima';
 import { eclipseRadius } from '../../src/adapters/sima-backdrop';
 import { catalog } from '../../src/i18n';
 
 describe('Sima depth bands', () => {
-  it('the Sima carries its bands: 1-10 Crypt, 11-20 Forest, 21-30 Caves, 31-40 Swamp, 41 and deeper the abyss', () => {
+  it('the nominal bands: 1-10 Crypt, 11-20 Forest, 21-30 Caves, 31-40 Swamp, 41 and deeper the abyss', () => {
     expect(ENDLESS.bands).toBe(SIMA_BANDS);
     expect([1, 10, 11, 20, 21, 30, 31, 40, 41, 400].map((f) => simaBandAt(SIMA_BANDS, f).id)).toEqual(['crypt', 'crypt', 'forest', 'forest', 'caves', 'caves', 'swamp', 'swamp', 'abyss', 'abyss']);
     expect([1, 10, 11, 21, 31, 41, 99].map((f) => simaBandIndex(SIMA_BANDS, f))).toEqual([0, 0, 1, 2, 3, 4, 4]);
@@ -32,8 +32,9 @@ describe('Sima depth bands', () => {
 
   it('every band has a name, a subtitle and lore lines that rotate floor by floor', () => {
     const es = catalog('es');
-    for (const band of SIMA_BANDS) {
+    for (const band of [...SIMA_BANDS, ...SIMA_BIOMES.flatMap((b) => bandsOf([b, b, b, b]))]) {
       expect(es[band.nameKey]).toBeTruthy();
+      expect(es[band.stratumKey]).toBeTruthy();
       expect(es[band.subtitleKey]).toBeTruthy();
       expect(band.loreKeys.length).toBeGreaterThanOrEqual(3);
       for (const key of band.loreKeys) expect(es[key]).toBeTruthy();

@@ -3,7 +3,7 @@ import type { DungeonDef } from '../data/dungeons';
 import type { EndlessDef, EndlessPoolEntry } from '../data/endless';
 import type { UpgradeLevels } from '../data/upgrades';
 import type { CoinBreakdown } from './coins';
-import type { SimaBandId } from '../data/sima';
+import type { SimaBand, SimaBandId } from '../data/sima';
 import { deriveSeed } from './rng';
 import { simaBandAt } from './sima';
 
@@ -49,18 +49,28 @@ export const bandWeight = (e: Pick<EndlessPoolEntry, 'bands'>, band: SimaBandId 
 const BAND_IN = 3;
 const BAND_OUT = 0.5;
 
+/** The first floor an entry shows up on in a run with these bands: its `minDepth`, or counted from its biome's stratum (`late`; the last band stands in for a biome the run never crosses). */
+export function firstFloorOf(e: Pick<EndlessPoolEntry, 'minDepth' | 'late' | 'bands'>, bands: readonly SimaBand[] | undefined): number {
+  if (!e.late || !bands || bands.length === 0) return e.minDepth;
+  const home = bands.find((b) => e.bands?.includes(b.id));
+  return home ? home.fromFloor + e.minDepth - 1 : bands[bands.length - 1]!.fromFloor;
+}
+
 /**
- * The spawn tuning of one endless floor: every pool entry whose `minDepth` is
- * reached, with its weight in the floor's stratum (`bandWeight`); tier gates
- * and rare flags carry over (core/difficulty.ts `tieredSpawns` applies the gate).
+ * The spawn tuning of one endless floor: every pool entry whose first floor is
+ * reached (`firstFloorOf`), with its weight in the floor's stratum
+ * (`bandWeight`); tier gates and rare flags carry over (core/difficulty.ts
+ * `tieredSpawns` applies the gate).
  */
 export function endlessSpawns(endless: Pick<EndlessDef, 'pool' | 'spawns' | 'bands'>, depth: number): SpawnTuning {
-  const band = endless.bands && endless.bands.length > 0 ? simaBandAt(endless.bands, depth).id : undefined;
+  const { bands } = endless;
+  const band = bands && bands.length > 0 ? simaBandAt(bands, depth).id : undefined;
   const pool = endless.pool
-    .filter((e) => e.minDepth <= depth && e.weight > 0)
-    .map((e) => ({
+    .map((e) => ({ e, minDepth: firstFloorOf(e, bands) }))
+    .filter(({ e, minDepth }) => minDepth <= depth && e.weight > 0)
+    .map(({ e, minDepth }) => ({
       species: e.species,
-      weights: [bandWeight(e, band, depthWeight(e, depth))],
+      weights: [bandWeight(e, band, depthWeight({ ...e, minDepth }, depth))],
       ...(e.pack ? { pack: e.pack } : {}),
       ...(e.minDifficulty ? { minDifficulty: e.minDifficulty } : {}),
       ...(e.rare ? { rare: true as const } : {}),

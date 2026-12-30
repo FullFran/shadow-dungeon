@@ -107,6 +107,7 @@ export const KNOWN_VIOLATIONS: readonly KnownViolation[] = [
   { band: 'simultaneous-telegraphs', dungeon: 'frozen-ossuary', reason: `${SIMULTANEOUS}; worst with a Snorunt pack (up to 5)` },
   { band: 'unseen-threats', dungeon: 'frozen-ossuary', reason: UNSEEN },
   { band: 'simultaneous-telegraphs', dungeon: 'eclipse-chasm', reason: `${SIMULTANEOUS}; mixed squads` },
+  { band: 'unseen-threats', dungeon: 'eclipse-chasm', reason: UNSEEN },
   { band: 'blind-hits', dungeon: 'eclipse-chasm', reason: 'hits with under 280 ms of warning on deep generated floors (F9)' },
 ];
 

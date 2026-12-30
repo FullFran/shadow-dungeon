@@ -829,7 +829,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     }
     // The Sima's first floor of a new depth band: the band's own title card, and the track note again (Touhou style).
     if (bands && band && bandStartsAt(bands, run.floor)) {
-      intro = { name: t(band.nameKey), subtitle: t(band.subtitleKey), shownAtMs: realMs, place, ...floorLore };
+      intro = { name: `${t(band.stratumKey)} · ${t(band.nameKey)}`, subtitle: t(band.subtitleKey), shownAtMs: realMs, place, ...floorLore };
       card = null;
       if (playing) nowPlaying = { title: trackNote(playing), shownAtMs: realMs };
     }
@@ -1572,7 +1572,7 @@ export function startGame(canvas: HTMLCanvasElement, sheets: SheetStore, options
     const band = simaBand();
     const look = currentLook;
     const due = simaSceneDue(phase, {
-      stratum: bands && band && band.id !== 'crypt' && bandStartsAt(bands, run.floor) ? `stratum-${band.id}` : null,
+      stratum: bands && band && bandStartsAt(bands, run.floor) ? (band.scene ?? null) : null,
       herald: isHeraldFloor(endless, run.floor),
       ownShadow: world.enemies.some((e) => e.species === 'eclipse-echo'),
       stray: strayHere(run) ? (look && !look.silhouette ? 'someone-known' : 'someone') : null,

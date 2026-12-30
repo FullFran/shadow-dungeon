@@ -4,7 +4,7 @@ import type { CoinBreakdown } from './coins';
 import type { FloorKind } from '../data/dungeon';
 import type { DungeonId } from '../data/dungeons';
 import type { ItemId } from '../data/items';
-import type { PactEffect, PactId, SimaEventKind, SimaEvents, SimaPact } from '../data/sima';
+import type { PactEffect, PactId, SimaBandId, SimaEventKind, SimaEvents, SimaPact } from '../data/sima';
 import type { SpeciesId } from '../data/species';
 import { enterMode } from './brain';
 import { roomRect, type Floor, type TileRect } from './dungeon';
@@ -36,6 +36,8 @@ export interface SimaEventState {
   kind: SimaEventKind;
   /** The dungeon whose rules it follows (core/floor-spawns.ts `eventRulesOf`); absent in the Sima. */
   dungeon?: DungeonId;
+  /** The Sima only: the biomes of the run's strata, top to bottom, whose pools its later enemies come from (core/floor-spawns.ts `eventDungeonOf`). */
+  strata?: readonly SimaBandId[];
   /** Index of its room in the floor's rooms. */
   room: number;
   /** That room, in px. */
